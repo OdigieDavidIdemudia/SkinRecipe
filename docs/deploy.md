@@ -29,16 +29,18 @@ safety net rather than a hard requirement.
 ## 2. Render
 
 1. Push the repo to GitHub.
-2. In Render, create a **Blueprint** and point it at the repo. `render.yaml`
-   installs `api/requirements.txt`, downloads the 3.7 MB MediaPipe model with
-   `scripts/fetch_model.py`, and starts Uvicorn.
+2. In Render, create a **Blueprint** and point it at the repo. The service runs
+   as a **Docker** web service: `Dockerfile` installs the EGL/GLES libraries
+   MediaPipe needs, installs `api/requirements.txt`, downloads the 3.7 MB model
+   with `scripts/fetch_model.py`, and starts Uvicorn. The native Python runtime
+   cannot install those system libraries on Render.
 3. Set these environment variables:
 
 | Key | Value |
 |---|---|
 | `SKINRECIPE_DATABASE_URL` | the Neon pooled URL |
 | `SKINRECIPE_PAYSTACK_SECRET_KEY` | `sk_test_...` then `sk_live_...` |
-| `SKINRECIPE_FIREBASE_PROJECT_ID` | the Firebase project id |
+| `SKINRECIPE_FIREBASE_PROJECT_ID` | `skinrecipe-92604` |
 | `SKINRECIPE_FIREBASE_CREDENTIALS_JSON` | the service-account JSON, one line |
 | `SKINRECIPE_ALLOW_INSECURE_AUTH` | `false` |
 | `SKINRECIPE_APP_PUBLIC_URL` | `https://<your-firebase-domain>` |
@@ -51,6 +53,10 @@ safety net rather than a hard requirement.
 The current schema stores recipes under a Firebase UID. If you created a Neon
 database with the older guest-token schema, drop the empty tables and re-run
 `db/schema.sql`; there is no production data yet.
+
+The live service is `skinrecipe-api` on Render. It was created via the Render
+API, so `render.yaml` is for future Blueprint deploys. If you change the Docker
+runtime or the build files, trigger a new deploy.
 
 ## 3. Firebase Auth
 

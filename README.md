@@ -9,19 +9,24 @@ Nigerian partners, inside the user's budget.
 - **Web:** https://skinrecipe-92604.web.app (Firebase Hosting, deployed 2 Dec 2026)
 - **Firebase project:** `skinrecipe-92604` — Email/Password enabled; Google is
   waiting on a console enable; web app `SkinRecipe Web`.
-- **API:** pending Render. The Hosting build points at
-  `https://skinrecipe-api.onrender.com`; the home page and sign-in work, but the
-  scan/unlock need the Render API and Neon before they work end to end.
-- **Service account:** local file in `.secrets/` (gitignored); paste the JSON into
-  Render as `SKINRECIPE_FIREBASE_CREDENTIALS_JSON`.
+- **API:** https://skinrecipe-api.onrender.com (Render Docker, live 2 Dec 2026).
+  Scan, sign-in and the free recipe work end to end on the live domain.
+- **Database:** the live API currently uses the process-local store. Recipes and
+  the 100-recipe promo reset when the service restarts. Connect
+  `SKINRECIPE_DATABASE_URL` to Neon for persistence.
+- **Payments:** the first 100 accounts get a free recipe. Add
+  `SKINRECIPE_PAYSTACK_SECRET_KEY` for paid unlocks.
+- **Service account:** local file in `.secrets/` (gitignored); the same JSON is
+  in Render as `SKINRECIPE_FIREBASE_CREDENTIALS_JSON`.
 
 ## Status
 
 **Direction 02 — Daylight Clinic** is approved. The scan API, the app's
-three-angle → fused profile → reading → paid recipe flow, the sample budget
-engine, Paystack checkout and the Neon-backed promo/recipe records are built.
-The production vendor catalog, the admin dashboard and the external-purchase
-guide are not. Firebase Auth, Paystack and the Neon records are wired.
+three-angle → fused profile → reading → paid recipe flow, the real-product budget
+engine and Paystack checkout are built. Firebase Auth is wired and the live API
+runs on Render. The live recipe/promo store is in memory until Neon is connected;
+the live vendor price/stock feed, admin dashboard and external-purchase guide are
+not built.
 
 Built:
 

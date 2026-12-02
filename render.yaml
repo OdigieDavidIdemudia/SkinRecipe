@@ -1,14 +1,12 @@
 services:
   - type: web
     name: skinrecipe-api
-    runtime: python
+    runtime: docker
     plan: free
-    buildCommand: pip install -r api/requirements.txt && python scripts/fetch_model.py
-    startCommand: uvicorn api.app.main:app --host 0.0.0.0 --port $PORT
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /health
     envVars:
-      - key: PYTHON_VERSION
-        value: "3.13.5"
       - key: SKINRECIPE_ENVIRONMENT
         value: production
       - key: SKINRECIPE_CORS_ORIGINS
