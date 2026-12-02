@@ -1,5 +1,13 @@
 # Deploy the MVP: Firebase, Render, Neon
 
+Current deployment:
+
+- Firebase project: `skinrecipe-92604`
+- Hosting: https://skinrecipe-92604.web.app
+- The previous project `skinrecipe-79565` now serves a redirect to the new site.
+  Its final deletion needs the project owner's Google login in the Firebase
+  console; a service account cannot delete a project.
+
 This is the smallest deployable shape: static React on Firebase Hosting, the
 FastAPI scan/recipe service on Render, and Neon for the recipe + promo records.
 No images are stored, so the database only holds small JSON records.
