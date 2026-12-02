@@ -33,7 +33,7 @@ export default function SiteHeader() {
             (user ? (
               <div className="header-account">
                 <span title={user.email || user.name}>
-                  {user.email || user.name}
+                  {user.name || user.email}
                 </span>
                 <button
                   type="button"

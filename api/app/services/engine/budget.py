@@ -689,27 +689,7 @@ def select_routine(
     budget = max(0, int(budget_ngn))
     signals = derive_scan_signals(scan, normalized_skin, normalized_concerns)
     effective_skin = signals.reconciled_skin_type
-    notes = [
-        "SPF 30+ is required whenever an active treatment is included.",
-    ]
-    if signals.pigment_partial:
-        notes.append(
-            "We couldn't read dark spots on "
-            f"{_zones_text(signals.unassessed_zones)}, so they aren't part of "
-            "this plan."
-        )
-    elif signals.pigment_caveat:
-        notes.append(
-            "We couldn't read dark spots in this light, so they aren't part "
-            "of this plan."
-        )
-    if signals.barrier_priority:
-        notes.append(
-            "Strong exfoliants and retinoids are held back to protect your "
-            "barrier."
-        )
-    if signals.max_weekly_active_frequency == 2:
-        notes.append("Use the targeted step no more than twice a week.")
+    notes: list[str] = []
 
     required, missing_label = _select_required(catalog, effective_skin)
     if required is None:
