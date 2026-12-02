@@ -14,11 +14,12 @@ Nigerian partners, inside the user's budget.
 - **API:** https://skinrecipe-api.onrender.com (Render Docker, live 2 Dec 2026).
   Scan, sign-in and the free recipe work end to end on the live domain.
 - **Database:** Neon PostgreSQL (`neondb`, `us-east-1`) is connected through
-  `SKINRECIPE_DATABASE_URL`. Recipes and the 100-recipe promo survive restarts.
+  `SKINRECIPE_DATABASE_URL`. Recipes and the 25-recipe promo survive restarts.
   The API refuses new recipe inserts once the database reaches 5 GB
   (`SKINRECIPE_DATABASE_SIZE_LIMIT_BYTES`).
-- **Payments:** the first 100 accounts get a free recipe. Add
-  `SKINRECIPE_PAYSTACK_SECRET_KEY` for paid unlocks.
+- **Payments:** the first 25 accounts get a free recipe. A Paystack **test**
+  secret key is configured for paid unlocks; swap it for the live key before
+  taking real money.
 - **Sign-in:** Email/Password and Google are enabled. The live build exposes
   “Continue with Google”.
 - **Service account:** local file in `.secrets/` (gitignored); the same JSON is
@@ -57,7 +58,7 @@ Built:
 - Accounts: guest-first scan, then Firebase Auth (email/password or Google) at
   the unlock boundary. The API verifies the Firebase ID token, stores the user,
   and ties the recipe, payment and promo to the Firebase UID.
-- Checkout: Paystack initialization + verification, a real 100-recipe launch
+- Checkout: Paystack initialization + verification, a real 25-recipe launch
   promo (one per account), and Neon persistence with an in-memory dev fallback.
 - Internal Scan Lab at `web/lab.html`: live yaw, capture-time recheck, three-angle
   comparison, fused routine, per-zone diagnostics, history, notes and JSON export
@@ -258,7 +259,7 @@ the app asks the user to sign in (email/password or Google) when they unlock, so
 Paystack has a real email and the recipe has an owner.
 
 `POST /api/v1/payments/initialize` takes the bearer token, budget, profile and
-scan. The first 100 accounts get a free recipe (one per Firebase UID). After
+scan. The first 25 accounts get a free recipe (one per Firebase UID). After
 that, Paystack initializes a ₦1,500 transaction for that email and returns an
 authorization URL.
 

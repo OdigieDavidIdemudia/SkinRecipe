@@ -47,7 +47,7 @@ safety net rather than a hard requirement.
 | `SKINRECIPE_ALLOW_INSECURE_AUTH` | `false` |
 | `SKINRECIPE_APP_PUBLIC_URL` | `https://<your-firebase-domain>` |
 | `SKINRECIPE_CORS_ORIGINS` | `https://<your-firebase-domain>` |
-| `SKINRECIPE_PROMO_FREE_SLOTS` | `100` |
+| `SKINRECIPE_PROMO_FREE_SLOTS` | `25` |
 | `SKINRECIPE_DEMO_UNLOCK` | `false` |
 
 4. Confirm `GET /health` returns `{"status":"ok","environment":"production"}`.
@@ -149,7 +149,7 @@ static file.
 2. Start with test keys. A test payment uses the Paystack test checkout. The
    callback verifies the reference; the webhook (HMAC SHA-512) covers a closed
    browser and marks the recipe paid.
-3. The recipe fee is ₦1,500. The first 100 signed-in accounts skip Paystack and
+3. The recipe fee is ₦1,500. The first 25 signed-in accounts skip Paystack and
    receive a free launch recipe.
 4. Payment is bound to the Firebase UID, not the browser session. Signing in on
    another device with the same account recovers the recipe. The guest token is

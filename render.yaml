@@ -26,6 +26,6 @@ services:
       - key: SKINRECIPE_APP_PUBLIC_URL
         sync: false
       - key: SKINRECIPE_PROMO_FREE_SLOTS
-        value: "100"
+        value: "25"
       - key: SKINRECIPE_DEMO_UNLOCK
         value: "false"

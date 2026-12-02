@@ -64,8 +64,9 @@ def test_promo_is_one_per_account_and_reports_remaining() -> None:
     )
     assert again.json()["status"] == "free"
     status = client.get("/api/v1/payments/promo").json()
+    assert status["total"] == 25
     assert status["claimed"] == 1
-    assert status["remaining"] == 99
+    assert status["remaining"] == 24
 
 
 def test_recipe_lookup_is_owned_by_the_signed_in_user() -> None:

@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     database_size_limit_bytes: int = 5 * 1024**3
     paystack_secret_key: str | None = None
     app_public_url: str = "http://localhost:5173"
-    promo_free_slots: int = 100
+    promo_free_slots: int = 25
     demo_unlock: bool = False
 
     firebase_project_id: str | None = None

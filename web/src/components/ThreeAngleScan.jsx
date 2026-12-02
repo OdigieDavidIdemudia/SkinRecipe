@@ -14,14 +14,14 @@ const POSES = [
   {
     key: 'left',
     label: 'Turn left',
-    hint: 'About 30°. Keep both eyes in view.',
+    hint: 'Turn until your right cheek is mostly visible.',
     turn: 'left',
     seconds: 3,
   },
   {
     key: 'right',
     label: 'Turn right',
-    hint: 'About 30°. Keep both eyes in view.',
+    hint: 'Turn until your left cheek is mostly visible.',
     turn: 'right',
     seconds: 3,
   },
@@ -34,9 +34,9 @@ const POSE_NAMES = {
 }
 
 const POSE_TARGETS = {
-  front: { min: -10, max: 10 },
-  left: { min: -34, max: -16 },
-  right: { min: 16, max: 34 },
+  front: { min: -14, max: 14 },
+  left: { min: -48, max: -12 },
+  right: { min: 12, max: 48 },
 }
 
 const ZONE_LABELS = {
@@ -152,6 +152,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   const [progress, setProgress] = useState(0)
   const [poseStatus, setPoseStatus] = useState('checking')
   const [poseMessage, setPoseMessage] = useState('Finding your face…')
+  const [poseStuck, setPoseStuck] = useState(false)
   const [flash, setFlash] = useState(false)
   const [error, setError] = useState('')
 
@@ -160,6 +161,10 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   const streamRef = useRef(null)
   const cancelledRef = useRef(false)
   const runRef = useRef(0)
+  // Successful views stay here across retries. Only the derived scan JSON is
+  // kept; the captured photo is discarded after scoring.
+  const collectedRef = useRef([])
+  const skipPoseRef = useRef(false)
 
   function stopStream() {
     if (streamRef.current) {
@@ -249,19 +254,14 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   }
 
   async function waitForPose(token, key) {
-    let readyCount = 0
     let failures = 0
     while (token === runRef.current && !cancelledRef.current) {
+      if (skipPoseRef.current) return true
       const result = await checkPose(token, key)
-      if (result === true) {
-        readyCount += 1
-        if (readyCount >= 2) return true
-      } else if (result === 'error') {
+      if (result === true) return true
+      if (result === 'error') {
         failures += 1
         if (failures >= 2) return true
-        readyCount = 0
-      } else {
-        readyCount = 0
       }
       await wait(550)
     }
@@ -274,22 +274,58 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
       if (token !== runRef.current || cancelledRef.current) return false
       setCountdown(value)
       await wait(850)
-      if (value === 2) {
-        const check = await checkPose(token, POSES[index].key)
-        if (check === false) return false
+      if (value === 2 && !skipPoseRef.current) {
+        const first = await checkPose(token, POSES[index].key)
+        if (first === false) {
+          await wait(350)
+          const second = await checkPose(token, POSES[index].key)
+          if (second === false) return false
+        }
       }
     }
     return true
   }
 
+  async function finishFusion(token) {
+    setStatus('fusing')
+    try {
+      const fused = await fuseScans(collectedRef.current)
+      if (token !== runRef.current) return
+      stopStream()
+      setStatus('done')
+      onComplete?.(mergeViews(collectedRef.current, fused))
+    } catch (fusionError) {
+      if (token !== runRef.current) return
+      stopStream()
+      setStatus('error')
+      setError(
+        fusionError.message ||
+          'We could not finish the scan. Try again in even light.',
+      )
+    }
+  }
+
   async function run() {
     const token = ++runRef.current
     cancelledRef.current = false
+    skipPoseRef.current = false
     setError('')
-    setProgress(0)
-    setPoseIndex(0)
     setPoseStatus('checking')
     setPoseMessage('Finding your face…')
+
+    const existing = collectedRef.current
+    const pending = POSES.map((pose, index) => ({ pose, index })).filter(
+      ({ pose }) => !existing.some((view) => view.pose === pose.key),
+    )
+    setProgress(existing.length)
+    setPoseIndex(pending[0]?.index ?? 0)
+
+    // Every view is already scored. Retry only the fusion step.
+    if (pending.length === 0) {
+      await finishFusion(token)
+      return
+    }
+
     setStatus('requesting')
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -335,11 +371,10 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
         )
       }
 
-      const collected = []
-      for (let index = 0; index < POSES.length; index += 1) {
+      for (const { pose, index } of pending) {
         if (token !== runRef.current || cancelledRef.current) return
         setPoseIndex(index)
-        setProgress(index)
+        setProgress(collectedRef.current.length)
 
         let captured = false
         while (!captured) {
@@ -347,7 +382,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
           setStatus('aligning')
           setPoseStatus('checking')
           setPoseMessage('Finding your face…')
-          const aligned = await waitForPose(token, POSES[index].key)
+          const aligned = await waitForPose(token, pose.key)
           if (!aligned) return
 
           const countdownOk = await runCountdown(token, index)
@@ -361,27 +396,24 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
           const blob = await grabFrame()
           setFlash(true)
           window.setTimeout(() => setFlash(false), 140)
-          const file = new File([blob], `skin-${POSES[index].key}.jpg`, {
+          const file = new File([blob], `skin-${pose.key}.jpg`, {
             type: 'image/jpeg',
           })
           setStatus('reading')
           const scan = await analyzeScan(file)
           if (token !== runRef.current) return
-          collected.push({ pose: POSES[index].key, scan })
-          setProgress(collected.length)
+          collectedRef.current.push({ pose: pose.key, scan })
+          skipPoseRef.current = false
+          setProgress(collectedRef.current.length)
           captured = true
         }
       }
 
-      setStatus('fusing')
-      const fused = await fuseScans(collected)
-      if (token !== runRef.current) return
-      stopStream()
-      setStatus('done')
-      onComplete?.(mergeViews(collected, fused))
+      await finishFusion(token)
     } catch (scanError) {
       if (token !== runRef.current) return
       stopStream()
+      setProgress(collectedRef.current.length)
       setStatus('error')
       setError(
         scanError.message ||
@@ -395,6 +427,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
       cancelledRef.current = true
       runRef.current += 1
       stopStream()
+      collectedRef.current = []
       setStatus('idle')
       return undefined
     }
@@ -403,6 +436,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
       cancelledRef.current = true
       runRef.current += 1
       stopStream()
+      collectedRef.current = []
     }
     // run is intentionally tied to the open state only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -418,6 +452,15 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   }, [active])
 
   useEffect(() => {
+    if (status !== 'aligning') {
+      setPoseStuck(false)
+      return undefined
+    }
+    const timer = window.setTimeout(() => setPoseStuck(true), 8000)
+    return () => window.clearTimeout(timer)
+  }, [status, poseIndex])
+
+  useEffect(() => {
     if (status !== 'idle' && videoRef.current && streamRef.current) {
       videoRef.current.srcObject = streamRef.current
       videoRef.current.play().catch(() => {})
@@ -428,6 +471,13 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
 
   const pose = POSES[poseIndex]
   const poseName = POSE_NAMES[pose.key]
+  const savedViews = collectedRef.current.map(
+    (view) => POSE_NAMES[view.pose],
+  )
+  const nextMissing = POSES.find(
+    (item) =>
+      !collectedRef.current.some((view) => view.pose === item.key),
+  )
   const reading = status === 'reading'
   const aligning = status === 'aligning'
   const stepLabel = reading
@@ -451,7 +501,20 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
     cancelledRef.current = true
     runRef.current += 1
     stopStream()
+    collectedRef.current = []
     onCancel?.()
+  }
+
+  function startOver() {
+    collectedRef.current = []
+    setProgress(0)
+    run()
+  }
+
+  function takeAnyway() {
+    skipPoseRef.current = true
+    setPoseStuck(false)
+    setPoseMessage('Taking it now — hold still')
   }
 
   return createPortal(
@@ -521,35 +584,69 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
 
       <div className="scan-capture-bottom">
         <div className="scan-capture-steps" aria-hidden="true">
-          {POSES.map((item, index) => (
-            <span
-              key={item.key}
-              className={`scan-capture-step${
-                index < progress ? ' is-done' : ''
-              }${index === poseIndex ? ' is-current' : ''}`}
-            >
-              <span className="scan-capture-step-num">
-                {index < progress ? '✓' : index + 1}
+          {POSES.map((item, index) => {
+            const done = collectedRef.current.some(
+              (view) => view.pose === item.key,
+            )
+            return (
+              <span
+                key={item.key}
+                className={`scan-capture-step${done ? ' is-done' : ''}${
+                  index === poseIndex ? ' is-current' : ''
+                }`}
+              >
+                <span className="scan-capture-step-num">
+                  {done ? '✓' : index + 1}
+                </span>
+                {POSE_NAMES[item.key]}
               </span>
-              {POSE_NAMES[item.key]}
-            </span>
-          ))}
+            )
+          })}
         </div>
 
         <p className="scan-capture-title">{stepLabel}</p>
         <p className="scan-capture-hint">{stepHint}</p>
+        {aligning && poseStuck && (
+          <button
+            type="button"
+            className="scan-capture-anyway"
+            onClick={takeAnyway}
+          >
+            Having trouble? Take it anyway
+          </button>
+        )}
         {status === 'error' ? (
           <div className="scan-capture-error" role="alert">
             <strong>We need another go</strong>
             <span>{error}</span>
+            {savedViews.length > 0 && (
+              <p className="scan-capture-note">
+                {progress} of 3 saved: {savedViews.join(' · ')}.{' '}
+                {nextMissing
+                  ? `We’ll continue from ${POSE_NAMES[nextMissing.key].toLowerCase()}.`
+                  : 'All three are saved, so we only need to build the reading again.'}
+              </p>
+            )}
             <div className="scan-capture-error-actions">
               <button
                 type="button"
                 className="button button--primary"
                 onClick={run}
               >
-                <CameraIcon /> Try again
+                <CameraIcon />{' '}
+                {nextMissing
+                  ? `Continue from ${POSE_NAMES[nextMissing.key].toLowerCase()}`
+                  : 'Try again'}
               </button>
+              {savedViews.length > 0 && (
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={startOver}
+                >
+                  Start over
+                </button>
+              )}
               <button
                 type="button"
                 className="button button--secondary"
