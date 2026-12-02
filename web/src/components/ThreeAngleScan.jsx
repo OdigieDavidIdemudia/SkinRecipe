@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { analyzeScan, fuseScans } from '../api.js'
 import { pickCopy } from '../lib/copyBank.js'
 import { CameraIcon } from './Icons.jsx'
@@ -8,21 +9,30 @@ const POSES = [
     key: 'front',
     label: 'Look straight ahead',
     hint: 'Keep your whole face inside the oval.',
+    turn: null,
     seconds: 3,
   },
   {
     key: 'left',
     label: 'Turn your head to the left',
     hint: 'About 30°. Keep both eyes in view.',
+    turn: 'left',
     seconds: 3,
   },
   {
     key: 'right',
     label: 'Turn your head to the right',
     hint: 'About 30°. Keep both eyes in view.',
+    turn: 'right',
     seconds: 3,
   },
 ]
+
+const POSE_NAMES = {
+  front: 'Front',
+  left: 'Left',
+  right: 'Right',
+}
 
 const ZONE_LABELS = {
   forehead: 'forehead',
@@ -110,6 +120,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   const [countdown, setCountdown] = useState(3)
   const [progress, setProgress] = useState(0)
   const [copyLine, setCopyLine] = useState('')
+  const [flash, setFlash] = useState(false)
   const [error, setError] = useState('')
 
   const videoRef = useRef(null)
@@ -126,7 +137,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   }
 
   async function waitForVideoReady() {
-    for (let attempt = 0; attempt < 40; attempt += 1) {
+    for (let attempt = 0; attempt < 60; attempt += 1) {
       if (videoRef.current?.videoWidth) return true
       await wait(100)
     }
@@ -161,6 +172,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
     setError('')
     setProgress(0)
     setPoseIndex(0)
+    setCopyLine('')
     setStatus('requesting')
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -184,6 +196,10 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
         return
       }
       streamRef.current = stream
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+        videoRef.current.play().catch(() => {})
+      }
       setStatus('aim')
     } catch {
       if (token !== runRef.current) return
@@ -208,19 +224,22 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
         setPoseIndex(index)
         setStatus('aim')
         setCopyLine(pickCopy('live_scan_in_progress'))
-        await wait(900)
+        await wait(700)
         for (let value = POSES[index].seconds; value > 0; value -= 1) {
           if (token !== runRef.current || cancelledRef.current) return
           setCountdown(value)
           setStatus('countdown')
-          await wait(800)
+          await wait(850)
         }
         if (token !== runRef.current || cancelledRef.current) return
         setStatus('capturing')
         const blob = await grabFrame()
+        setFlash(true)
+        window.setTimeout(() => setFlash(false), 140)
         const file = new File([blob], `skin-${POSES[index].key}.jpg`, {
           type: 'image/jpeg',
         })
+        setStatus('reading')
         const scan = await analyzeScan(file)
         if (token !== runRef.current) return
         collected.push({ pose: POSES[index].key, scan })
@@ -263,6 +282,15 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   }, [active])
 
   useEffect(() => {
+    if (!active) return undefined
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [active])
+
+  useEffect(() => {
     if (status !== 'idle' && videoRef.current && streamRef.current) {
       videoRef.current.srcObject = streamRef.current
       videoRef.current.play().catch(() => {})
@@ -272,99 +300,152 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   if (!active) return null
 
   const pose = POSES[poseIndex]
+  const poseName = POSE_NAMES[pose.key]
   const busy = ['requesting', 'fusing', 'done'].includes(status)
+  const reading = status === 'reading'
+  const stepLabel = reading
+    ? `Reading the ${poseName.toLowerCase()} view…`
+    : status === 'fusing'
+      ? 'Combining the three views…'
+      : status === 'requesting'
+        ? 'Opening the camera…'
+        : pose.label
+  const stepHint = reading
+    ? 'Checking texture, shine and tone in this light.'
+    : status === 'fusing'
+      ? 'One profile, then one routine.'
+      : status === 'requesting'
+        ? 'Your browser may ask for camera permission.'
+        : pose.hint
 
-  return (
-    <div className="three-angle" aria-live="polite">
-      <div className="three-angle-head">
-        <div>
-          <span className="status status--scan">Three-angle scan</span>
-          <p className="three-angle-title">
-            {status === 'fusing'
-              ? 'Combining the three views…'
-              : status === 'requesting'
-                ? 'Opening the camera…'
-                : pose.label}
-          </p>
-          <p className="form-hint">
-            {status === 'fusing'
-              ? 'One profile, then one routine.'
-              : pose.hint}
-          </p>
-          {copyLine && status !== 'fusing' && (
-            <p className="three-angle-copy">{copyLine}</p>
-          )}
-        </div>
-        <button
-          type="button"
-          className="button button--ghost"
-          onClick={() => {
-            cancelledRef.current = true
-            runRef.current += 1
-            stopStream()
-            onCancel?.()
-          }}
-        >
-          Cancel
-        </button>
-      </div>
+  function cancel() {
+    cancelledRef.current = true
+    runRef.current += 1
+    stopStream()
+    onCancel?.()
+  }
 
-      <div className="three-angle-stage">
+  return createPortal(
+    <div
+      className={`scan-capture${flash ? ' is-flashing' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Three-angle face scan"
+    >
+      <div className="scan-capture-viewport">
         <video
           ref={videoRef}
-          className="three-angle-video"
+          className="scan-capture-video"
           playsInline
           muted
           autoPlay
           aria-label="Camera preview"
         />
-        <div className="three-angle-guide" aria-hidden="true">
-          <div className="three-angle-oval" />
+        <div className="scan-capture-shade" aria-hidden="true" />
+        <div className="scan-capture-guide" aria-hidden="true">
+          <div className="scan-capture-oval">
+            {pose.turn && (
+              <span className={`scan-capture-turn is-${pose.turn}`}>
+                {pose.turn === 'left' ? '←' : '→'}
+              </span>
+            )}
+          </div>
         </div>
         {status === 'countdown' && (
-          <span className="three-angle-count">{countdown}</span>
+          <span className="scan-capture-count" key={countdown}>
+            {countdown}
+          </span>
         )}
         {status === 'capturing' && (
-          <span className="three-angle-count three-angle-count--small">
-            Hold…
+          <span className="scan-capture-pill">Hold still…</span>
+        )}
+        {reading && (
+          <span className="scan-capture-pill">
+            <span className="scan-capture-spinner" aria-hidden="true" />
+            Reading the {poseName.toLowerCase()} view
           </span>
+        )}
+        {status === 'requesting' && (
+          <span className="scan-capture-pill">
+            <span className="scan-capture-spinner" aria-hidden="true" />
+            Opening the camera
+          </span>
+        )}
+        {status === 'fusing' && (
+          <span className="scan-capture-pill">
+            <span className="scan-capture-spinner" aria-hidden="true" />
+            Combining the three views
+          </span>
+        )}
+        {flash && <span className="scan-capture-flash" aria-hidden="true" />}
+      </div>
+
+      <div className="scan-capture-top">
+        <span className="scan-capture-brand">
+          <span className="scan-capture-dot" aria-hidden="true" />
+          Three-angle scan
+        </span>
+        <button
+          type="button"
+          className="scan-capture-cancel"
+          onClick={cancel}
+        >
+          Cancel
+        </button>
+      </div>
+
+      <div className="scan-capture-bottom">
+        <div className="scan-capture-steps" aria-hidden="true">
+          {POSES.map((item, index) => (
+            <span
+              key={item.key}
+              className={`scan-capture-step${
+                index < progress ? ' is-done' : ''
+              }${index === poseIndex ? ' is-current' : ''}`}
+            >
+              <span className="scan-capture-step-num">
+                {index < progress ? '✓' : index + 1}
+              </span>
+              {POSE_NAMES[item.key]}
+            </span>
+          ))}
+        </div>
+
+        <p className="scan-capture-title">{stepLabel}</p>
+        <p className="scan-capture-hint">{stepHint}</p>
+        {copyLine && !busy && !reading && (
+          <p className="scan-capture-copy">{copyLine}</p>
+        )}
+        {status === 'error' ? (
+          <div className="scan-capture-error" role="alert">
+            <strong>We need another go</strong>
+            <span>{error}</span>
+            <div className="scan-capture-error-actions">
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={run}
+              >
+                <CameraIcon /> Try again
+              </button>
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={cancel}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="scan-capture-note">
+            Your photos are read in memory and deleted after scoring.
+          </p>
         )}
       </div>
 
-      <div className="three-angle-progress" aria-hidden="true">
-        {POSES.map((item, index) => (
-          <span
-            key={item.key}
-            className={`three-angle-dot${
-              index < progress ? ' is-done' : ''
-            }${index === poseIndex ? ' is-current' : ''}`}
-          >
-            {item.key === 'front'
-              ? 'Front'
-              : item.key === 'left'
-                ? 'Left'
-                : 'Right'}
-          </span>
-        ))}
-      </div>
-
-      {error && (
-        <div className="error-panel" role="alert">
-          <strong>We need another go</strong>
-          <span>{error}</span>
-          <button type="button" className="button button--secondary" onClick={run}>
-            <CameraIcon /> Try the three views again
-          </button>
-        </div>
-      )}
-
-      {busy && (
-        <p className="form-hint">
-          Your photos are read in memory and deleted after scoring.
-        </p>
-      )}
-
       <canvas ref={canvasRef} className="sr-only" aria-hidden="true" />
-    </div>
+    </div>,
+    document.body,
   )
 }

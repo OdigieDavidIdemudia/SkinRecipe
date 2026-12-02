@@ -19,6 +19,7 @@ from ..schemas.payments import (
 from ..services import paystack
 from ..services.engine.budget import RECIPE_FEE_NGN, select_routine
 from ..services.entitlements import (
+    StorageLimitReached,
     claim_promo,
     create_recipe,
     get_recipe,
@@ -44,6 +45,19 @@ def _routine_for(payload: PaymentInitializeRequest) -> dict[str, object]:
     if not routine["feasible"]:
         raise HTTPException(status_code=400, detail=routine["message"])
     return routine
+
+
+def _store_recipe(**kwargs) -> str:
+    try:
+        return create_recipe(**kwargs)
+    except StorageLimitReached as error:
+        raise HTTPException(
+            status_code=507,
+            detail=(
+                "The recipe store is at capacity right now. "
+                "Please try again later."
+            ),
+        ) from error
 
 
 def _require_email(user: AuthUser) -> str:
@@ -78,7 +92,7 @@ def initialize(
 
     entitled, remaining = claim_promo(user.uid)
     if entitled:
-        recipe_id = create_recipe(
+        recipe_id = _store_recipe(
             firebase_uid=user.uid,
             email=email,
             guest_token=payload.guest_token,
@@ -97,7 +111,7 @@ def initialize(
 
     if settings.paystack_secret_key:
         reference = f"SR-{uuid4().hex[:16].upper()}"
-        recipe_id = create_recipe(
+        recipe_id = _store_recipe(
             firebase_uid=user.uid,
             email=email,
             guest_token=payload.guest_token,
@@ -131,7 +145,7 @@ def initialize(
             "authorization_url": data.get("authorization_url"),
             "access_code": data.get("access_code"),
             "message": (
-                f"Complete the ₦{RECIPE_FEE_NGN:,} payment to open your "
+                f"Complete the â‚¦{RECIPE_FEE_NGN:,} payment to open your "
                 "routine."
             ),
             "promo_remaining": remaining,
@@ -139,7 +153,7 @@ def initialize(
 
     if settings.demo_unlock:
         reference = f"DEMO-{uuid4().hex[:12].upper()}"
-        recipe_id = create_recipe(
+        recipe_id = _store_recipe(
             firebase_uid=user.uid,
             email=email,
             guest_token=payload.guest_token,

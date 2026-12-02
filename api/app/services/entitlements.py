@@ -19,6 +19,11 @@ from ..config import get_settings
 
 settings = get_settings()
 
+
+class StorageLimitReached(RuntimeError):
+    """Raised when the recipe store has reached its configured size cap."""
+
+
 SCHEMA = """
 create table if not exists users (
     firebase_uid text primary key,
@@ -82,6 +87,16 @@ def _ensure_schema(connection) -> None:
             return
         connection.execute(SCHEMA)
         _schema_ready = True
+
+
+def _has_storage_room(connection) -> bool:
+    limit = max(0, settings.database_size_limit_bytes)
+    if not limit:
+        return True
+    row = connection.execute(
+        "select pg_database_size(current_database())"
+    ).fetchone()
+    return int(row[0]) < limit
 
 
 def upsert_user(
@@ -231,6 +246,10 @@ def create_recipe(
 
     with _connect() as connection:
         _ensure_schema(connection)
+        if not _has_storage_room(connection):
+            raise StorageLimitReached(
+                "The recipe store has reached its storage cap."
+            )
         connection.execute(
             """
             insert into recipes

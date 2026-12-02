@@ -40,6 +40,7 @@ safety net rather than a hard requirement.
 | Key | Value |
 |---|---|
 | `SKINRECIPE_DATABASE_URL` | the Neon pooled URL |
+| `SKINRECIPE_DATABASE_SIZE_LIMIT_BYTES` | `5368709120` for a 5 GB soft cap |
 | `SKINRECIPE_PAYSTACK_SECRET_KEY` | `sk_test_...` then `sk_live_...` |
 | `SKINRECIPE_FIREBASE_PROJECT_ID` | `skinrecipe-92604` |
 | `SKINRECIPE_FIREBASE_CREDENTIALS_JSON` | the service-account JSON, one line |
@@ -54,6 +55,10 @@ safety net rather than a hard requirement.
 The current schema stores recipes under a Firebase UID. If you created a Neon
 database with the older guest-token schema, drop the empty tables and re-run
 `db/schema.sql`; there is no production data yet.
+
+Neon does not expose a per-project storage quota through the connection string,
+so the 5 GB cap is enforced by the API before a recipe insert. Set
+`SKINRECIPE_DATABASE_SIZE_LIMIT_BYTES=0` to disable the guard.
 
 The live service is `skinrecipe-api` on Render. It was created via the Render
 API, so `render.yaml` is for future Blueprint deploys. If you change the Docker

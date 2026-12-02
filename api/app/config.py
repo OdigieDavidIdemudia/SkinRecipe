@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     database_url: str | None = None
+    # Soft storage cap enforced before recipe inserts. 0 disables the check.
+    database_size_limit_bytes: int = 5 * 1024**3
     paystack_secret_key: str | None = None
     app_public_url: str = "http://localhost:5173"
     promo_free_slots: int = 100

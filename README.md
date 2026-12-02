@@ -13,11 +13,14 @@ Nigerian partners, inside the user's budget.
   waiting on a console enable; web app `SkinRecipe Web`.
 - **API:** https://skinrecipe-api.onrender.com (Render Docker, live 2 Dec 2026).
   Scan, sign-in and the free recipe work end to end on the live domain.
-- **Database:** the live API currently uses the process-local store. Recipes and
-  the 100-recipe promo reset when the service restarts. Connect
-  `SKINRECIPE_DATABASE_URL` to Neon for persistence.
+- **Database:** Neon PostgreSQL (`neondb`, `us-east-1`) is connected through
+  `SKINRECIPE_DATABASE_URL`. Recipes and the 100-recipe promo survive restarts.
+  The API refuses new recipe inserts once the database reaches 5 GB
+  (`SKINRECIPE_DATABASE_SIZE_LIMIT_BYTES`).
 - **Payments:** the first 100 accounts get a free recipe. Add
   `SKINRECIPE_PAYSTACK_SECRET_KEY` for paid unlocks.
+- **Sign-in:** Email/Password and Google are enabled. The live build exposes
+  “Continue with Google”.
 - **Service account:** local file in `.secrets/` (gitignored); the same JSON is
   in Render as `SKINRECIPE_FIREBASE_CREDENTIALS_JSON`.
 
