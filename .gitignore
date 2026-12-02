@@ -10,7 +10,7 @@ dist/
 .vite/
 .DS_Store
 api/models/*.task
-data/
+/data/
 web/test-artifacts/
 .playwright-mcp/
 moodboard/shot-*.png
