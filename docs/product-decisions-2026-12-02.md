@@ -57,9 +57,10 @@ consolidated.
   platform funds it, treat it as a marketing cost with a cap.
 - The promo counter must be real and atomic. A guest token plus per-device/IP
   limit, not a fake countdown. No phone number required for the free claim.
-- The routine engine uses the sample catalog for the MVP and labels it as a
-  preview. Replace it with the real 15–25 SKUs before charging real customers;
-  the vendor, stock and NAFDAC fields are still required.
+- The routine engine now uses a real 25-product catalogue imported from Open
+  Beauty Facts (names, barcodes, INCI, images). NGN prices and vendors are
+  indicative seeds; connect the live vendor price/stock/NAFDAC feed before
+  charging real customers.
 
 ### Copy and safety
 

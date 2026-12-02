@@ -113,8 +113,9 @@ export default function Legal() {
 
           <h3>Pricing</h3>
           <p>
-            The routine unlock is ₦1,500. Partner products carry a 10–20%
-            discount, and the recipe fee is separate from the product cost. The
+            The routine unlock is ₦1,500. Product prices are indicative until
+            confirmed with the vendor; any partner discount is shown before
+            checkout. The recipe fee is separate from the product cost. The
             first 100 launch recipes are free. Delivery and any other charge are
             shown before checkout.
           </p>

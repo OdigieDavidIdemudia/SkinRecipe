@@ -124,14 +124,15 @@ JSON, status, reference and amounts; no photo is stored.
 
 ## Not built yet
 
-- Production catalog with concentrations, full ingredients, SPF cast/finish,
-  size, NAFDAC status, stock and vendor terms.
+- Live vendor price/stock feed and product-level concentration, size, NAFDAC
+  status and terms. The OBF catalogue currently supplies names, barcodes, INCI
+  and images with indicative NGN prices.
 - WhatsApp handoff, `.ics` export and the external-purchase guide.
 - Admin dashboard, monitoring and the full calibration set.
 
 ## Tests
 
-- 70 backend tests pass.
+- 71 backend tests pass.
 - Scan → recipe tests cover oil control, texture, assessed pigment, unassessed
   pigment, sensitive barrier, high-pigment frequency cap, combination
   reconciliation, clear-scan foundation-only and the endpoint.

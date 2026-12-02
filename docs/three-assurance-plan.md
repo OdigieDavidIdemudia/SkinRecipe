@@ -172,7 +172,7 @@ This is a deterministic rule engine. It can be tested **before** the scanner is
 
 ## Revised order
 
-1. **Fused recipe lab test + app wiring** — **done** 2 Dec 2026; 70 tests pass.
+1. **Fused recipe lab test + app wiring** — **done** 2 Dec 2026; 71 tests pass.
    The app uses the three-angle scan, fuses one profile, builds a partner-price
    budget recipe with AM/PM steps and a timeline, and unlocks through Firebase
    Auth + Paystack or the 100-recipe promo. Neon stores users, recipes and promo

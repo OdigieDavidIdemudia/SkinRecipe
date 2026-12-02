@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { analyzeScan, fuseScans } from '../api.js'
+import { pickCopy } from '../lib/copyBank.js'
 import { CameraIcon } from './Icons.jsx'
 
 const POSES = [
@@ -108,6 +109,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   const [poseIndex, setPoseIndex] = useState(0)
   const [countdown, setCountdown] = useState(3)
   const [progress, setProgress] = useState(0)
+  const [copyLine, setCopyLine] = useState('')
   const [error, setError] = useState('')
 
   const videoRef = useRef(null)
@@ -205,6 +207,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
         if (token !== runRef.current || cancelledRef.current) return
         setPoseIndex(index)
         setStatus('aim')
+        setCopyLine(pickCopy('live_scan_in_progress'))
         await wait(900)
         for (let value = POSES[index].seconds; value > 0; value -= 1) {
           if (token !== runRef.current || cancelledRef.current) return
@@ -288,6 +291,9 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
               ? 'One profile, then one routine.'
               : pose.hint}
           </p>
+          {copyLine && status !== 'fusing' && (
+            <p className="three-angle-copy">{copyLine}</p>
+          )}
         </div>
         <button
           type="button"

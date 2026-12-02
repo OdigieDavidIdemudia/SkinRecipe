@@ -2799,3 +2799,38 @@ h3 {
   border-color: var(--accent);
   font-weight: 600;
 }
+
+.recipe-product-image {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius:8px;
+  background: var(--surface-sunken);
+  object-fit: contain;
+}
+
+.recipe-product-image--empty {
+  border: 1px dashed var(--border-strong);
+}
+
+.recipe-price-source {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.recipe-human {
+  max-width: 68ch;
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: 17px;
+}
+
+.three-angle-copy {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}

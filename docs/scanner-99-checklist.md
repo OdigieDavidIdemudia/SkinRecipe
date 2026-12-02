@@ -44,7 +44,7 @@ Working:
 - Adaptive shine cut, per-zone diagnostics, `region_metrics`, `face_span`.
 - API: `/scan/analyze`, `/scan/settings`, `/scan/pose`.
 - Lab: live yaw, capture-time recheck, three-angle comparison, export.
-- 70 backend tests; Vite build.
+- 71 backend tests; Vite build.
 
 Not proven:
 

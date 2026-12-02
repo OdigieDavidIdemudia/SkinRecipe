@@ -12,6 +12,11 @@ import {
 } from '../api.js'
 import { formatNaira } from '../lib/format.js'
 import { saveRecipe } from '../lib/recipeStore.js'
+import {
+  copyCategoryForScan,
+  copyOptions,
+  pickCopy,
+} from '../lib/copyBank.js'
 import { useScan } from '../state/ScanContext.jsx'
 import { useAuth } from '../state/AuthContext.jsx'
 import { useAuthDialog } from '../state/AuthDialogContext.jsx'
@@ -63,7 +68,7 @@ function shineWord(tZone, uZone) {
 
 function initialBudget(value) {
   const amount = Number(value)
-  if (!Number.isFinite(amount) || amount <= 0) return 25000
+  if (!Number.isFinite(amount) || amount <= 0) return 30000
   return Math.min(100000, Math.max(0, Math.round(amount / 1000) * 1000))
 }
 
@@ -113,11 +118,22 @@ export default function Preview() {
   const [payError, setPayError] = useState('')
   const [pendingUnlock, setPendingUnlock] = useState(false)
   const [promo, setPromo] = useState(null)
+  const [humanLine, setHumanLine] = useState('')
   const unlockButtonRef = useRef(null)
 
   useEffect(() => {
     getPromo().then(setPromo)
   }, [])
+
+  useEffect(() => {
+    if (!result) {
+      setHumanLine('')
+      return
+    }
+    setHumanLine(
+      pickCopy(copyCategoryForScan(result), copyOptions(user)),
+    )
+  }, [result, user?.uid, user?.name])
 
   useEffect(() => {
     if (!result) return undefined
@@ -250,6 +266,7 @@ export default function Preview() {
           recipe: data.recipe,
           status: data.status,
           uid: user?.uid,
+          humanLine,
         })
         setPayOpen(false)
         navigate('/recipe')
@@ -297,7 +314,7 @@ export default function Preview() {
 
       <div className="reading-note">
         <h2>The short version</h2>
-        <p>{result.plain_language_summary}</p>
+        <p>{humanLine || result.plain_language_summary}</p>
         {faceMeasure != null && faceMeasure < faceTarget && (
           <p className="form-hint">
             The face filled {Math.round(faceMeasure * 100)}% of the frame. A
@@ -413,7 +430,7 @@ export default function Preview() {
           <p>
             <strong>{formatNaira(1500)}</strong> unlocks the recipe. The
             products are paid separately, and the budget already fits their
-            partner price.
+            prices.
           </p>
           {freePromo ? (
             <p className="unlock-promo">

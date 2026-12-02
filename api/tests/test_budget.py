@@ -1,5 +1,8 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
+from api.app.config import get_settings
 from api.app.main import app
 from api.app.services.engine.budget import (
     Product,
@@ -48,6 +51,36 @@ def test_catalog_loads() -> None:
     catalog = load_catalog()
     assert len(catalog) >= 10
     assert all(product.category for product in catalog)
+
+
+def test_real_catalog_has_real_brands_and_prices(monkeypatch) -> None:
+    settings = get_settings()
+    real = (
+        Path(__file__).resolve().parents[1]
+        / "app"
+        / "data"
+        / "products.json"
+    )
+    monkeypatch.setattr(settings, "catalog_path", real)
+    load_catalog.cache_clear()
+    catalog = load_catalog()
+    assert len(catalog) >= 20
+    assert {"CeraVe", "The Ordinary", "La Roche-Posay"} <= {
+        product.brand for product in catalog
+    }
+    assert all(product.retail_price_ngn > 0 for product in catalog)
+    assert all(product.barcode for product in catalog)
+
+    result = select_routine(
+        skin_type="normal",
+        concerns=["hyperpigmentation"],
+        budget_ngn=30_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["products"]
+    assert all(product["brand"] for product in result["products"])
+    assert result["total_ngn"] <= 30_000
 
 
 def test_combination_minimum_uses_partner_price() -> None:

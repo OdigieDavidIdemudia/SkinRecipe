@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     environment: str = "local"
 
     model_path: Path = REPO_ROOT / "api" / "models" / "face_landmarker.task"
+    catalog_path: Path = REPO_ROOT / "api" / "app" / "data" / "products.json"
     max_upload_mb: int = 8
     max_image_dim: int = 1280
     crop_size: int = 512
@@ -43,7 +44,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    @field_validator("model_path")
+    @field_validator("model_path", "catalog_path")
     @classmethod
     def _resolve_model_path(cls, value: Path) -> Path:
         return value if value.is_absolute() else (REPO_ROOT / value).resolve()

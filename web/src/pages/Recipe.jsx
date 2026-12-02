@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { lookupRecipe } from '../api.js'
 import { clearRecipe, readRecipe, saveRecipe } from '../lib/recipeStore.js'
+import {
+  copyCategoryForRecipe,
+  copyOptions,
+  pickCopy,
+} from '../lib/copyBank.js'
 import { useAuth } from '../state/AuthContext.jsx'
 import { useAuthDialog } from '../state/AuthDialogContext.jsx'
 import { formatNaira } from '../lib/format.js'
@@ -39,12 +44,27 @@ export default function Recipe() {
   const { user, loading: authLoading, firebaseEnabled } = useAuth()
   const { openSignIn } = useAuthDialog()
   const [bundle, setBundle] = useState(() => readRecipe())
+  const [humanLine, setHumanLine] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   const recipeId = params.get('id')
   const status = bundle?.status || 'paid'
   const recipe = bundle?.recipe
+
+  useEffect(() => {
+    if (!recipe) {
+      setHumanLine('')
+      return
+    }
+    if (bundle?.humanLine) {
+      setHumanLine(bundle.humanLine)
+      return
+    }
+    setHumanLine(
+      pickCopy(copyCategoryForRecipe(recipe), copyOptions(user)),
+    )
+  }, [recipe, bundle?.humanLine, user?.uid, user?.name])
 
   useEffect(() => {
     if (!bundle) return
@@ -137,6 +157,7 @@ export default function Recipe() {
             and a budget of {formatNaira(recipe.budget_ngn)}. One morning
             routine, one night routine, and a plan you can actually keep.
           </p>
+          {humanLine && <p className="recipe-human">{humanLine}</p>}
         </div>
         <span className={`status ${free ? 'status--ready' : 'status--scan'}`}>
           {free ? 'Launch slot' : 'Unlocked'}
@@ -214,12 +235,28 @@ export default function Recipe() {
         <ul className="recipe-products">
           {products.map((product) => (
             <li key={product.id || product.name}>
+              {product.image_url ? (
+                <img
+                  className="recipe-product-image"
+                  src={product.image_url}
+                  alt=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <span className="recipe-product-image recipe-product-image--empty" />
+              )}
               <div>
                 <span className="recipe-product-slot">{product.slot}</span>
                 <strong>{product.name}</strong>
                 <span className="recipe-product-brand">
                   {product.brand} · {product.vendor}
                 </span>
+                {product.price_source?.startsWith('indicative') && (
+                  <span className="recipe-price-source">
+                    Indicative price
+                  </span>
+                )}
               </div>
               <div className="recipe-product-price">
                 <span>{formatNaira(product.retail_price_ngn)}</span>
@@ -240,7 +277,7 @@ export default function Recipe() {
           </div>
           <div>
             <dt>You save</dt>
-            <dd>{formatNaira(totals.savings_ngn)}</dd>
+            <dd>{formatNaira(totals.savings_ngn) || '₦0'}</dd>
           </div>
           <div>
             <dt>Recipe fee</dt>
@@ -252,9 +289,13 @@ export default function Recipe() {
           </div>
         </dl>
         <p className="recipe-note">
-          Preview catalog: final products are confirmed before checkout. The
-          recipe fee is paid separately from the products; the launch slot
+          Prices are indicative and confirmed with the vendor before checkout.
+          The recipe fee is paid separately from the products; the launch slot
           removes the fee only. Delivery is confirmed before checkout.
+        </p>
+        <p className="form-hint">
+          Product data from Open Beauty Facts (ODbL); images CC BY-SA. Product
+          names and INCI are community-maintained and may change.
         </p>
       </section>
 

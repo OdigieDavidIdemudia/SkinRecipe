@@ -1,10 +1,17 @@
 const KEY = 'skinrecipe-recipe'
 
-export function saveRecipe({ recipeId, recipe, status, uid }) {
+export function saveRecipe({ recipeId, recipe, status, uid, humanLine }) {
   try {
     sessionStorage.setItem(
       KEY,
-      JSON.stringify({ recipeId, recipe, status, uid, savedAt: Date.now() }),
+      JSON.stringify({
+        recipeId,
+        recipe,
+        status,
+        uid,
+        humanLine,
+        savedAt: Date.now(),
+      }),
     )
   } catch {
     // The page still renders from in-memory state.

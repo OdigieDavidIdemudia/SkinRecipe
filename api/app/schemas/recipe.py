@@ -78,6 +78,9 @@ class RoutineProduct(BaseModel):
     discounted_price_ngn: int
     payable_price_ngn: int = 0
     usage: str
+    barcode: str = ""
+    image_url: str = ""
+    price_source: str = ""
 
 
 class RoutineTotals(BaseModel):

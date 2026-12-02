@@ -152,8 +152,9 @@ static file.
 
 ## 7. What is still a preview
 
-- The product catalog is the sample catalog. Replace
-  `api/app/data/sample_products.json` with the real vendor SKUs before shipping.
+- Product names, barcodes, INCI and images are real Open Beauty Facts records,
+  but NGN prices and vendors are indicative seeds. Connect the vendor price and
+  stock feed before shipping.
 - The scan is not calibrated to 99%; keep the “still learning” notice.
-- Paystack verification is synchronous on the callback. Add a webhook before
-  high-volume launch.
+- Paystack verification is synchronous on the callback and the webhook covers
+  closed tabs; keep both configured.

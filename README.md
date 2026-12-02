@@ -33,9 +33,16 @@ Built:
 - Budget engine at `/api/v1/recipe/preview-budget`: the partner price is checked
   against the budget, the three basics come first, and a targeted step is added
   only when it fits. No unlock-fee rebate.
-- Paid recipe at `/recipe`: morning and night steps, active nights, named
-  products, retail vs partner price, savings, recipe fee and a 21/42/84-day-style
+- Real catalogue: 25 named products imported from Open Beauty Facts (barcodes,
+  brands, INCI, images), with indicative NGN prices and vendors. The static
+  catalogue is `api/app/data/products.json`; no product data is stored in the
+  database. Product data is ODbL; images are CC BY-SA.
+- Paid recipe at `/recipe`: morning and night steps, active nights, real
+  products, indicative prices, savings, recipe fee and a 21/42/84-day-style
   timeline.
+- Humanized copy bank: 8 diagnostic categories × 100 variations, selected
+  without repetition per session; used in scan progress, the reading and the
+  recipe intro.
 - Accounts: guest-first scan, then Firebase Auth (email/password or Google) at
   the unlock boundary. The API verifies the Firebase ID token, stores the user,
   and ties the recipe, payment and promo to the Firebase UID.
@@ -47,11 +54,12 @@ Built:
 - Deploy config: `render.yaml`, `firebase.json`, `db/schema.sql`,
   `scripts/fetch_model.py`. See `docs/deploy.md`.
 - Calibration and manifest tooling for a consented photo set.
+- Open Beauty Facts importer: `api/tools/import_openbeauty.py`.
 - Visual direction board: `moodboard/README.md`.
 
-Not built yet: the production vendor catalog, the admin dashboard and the
-external-purchase guide. A paid recipe is bound to the signed-in account; the
-guest token is kept only as the scan origin.
+Not built yet: the live vendor price/stock feed (prices are indicative seeds),
+the admin dashboard and the external-purchase guide. A paid recipe is bound to
+the signed-in account; the guest token is kept only as the scan origin.
 
 Pending evidence: calibration on a consented image set, a real-device camera pass,
 TalkBack, 200% zoom, LCP on a throttled phone, Android back behaviour, the five-frame
@@ -283,9 +291,9 @@ tone and lighting. No accuracy claim is made until that review passes.
 
 ## Verification
 
-- Backend: `70 passed` (`pytest -q`).
+- Backend: `71 passed` (`pytest -q`).
 - Web: `vite build` passes with separate app and lab entries; the app loads about
-  112 KB gzipped JS (app + vendor) plus about 6.5 KB gzipped CSS.
+  123 KB gzipped JS (app + vendor) plus about 6.5 KB gzipped CSS.
 - Playwright: 320, 390 and 1440 px; light and dark; no horizontal scroll; every
   visible target ≥44 px; no console errors on load; reduced motion collapses
   transitions; both dialogs close on Escape and return focus.

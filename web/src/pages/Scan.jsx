@@ -196,15 +196,15 @@ export default function Scan() {
                 inputMode="numeric"
                 min="0"
                 step="500"
-                placeholder="e.g. 25000"
+                placeholder="e.g. 30000"
                 value={budget}
                 onChange={(event) => setBudget(event.target.value)}
                 aria-describedby="budget-hint"
               />
             </div>
             <p className="form-hint" id="budget-hint">
-              We fit the partner price inside this number. The ₦1,500 recipe
-              fee is separate.
+              We fit the real product prices inside this number. The ₦1,500
+              recipe fee is separate.
             </p>
           </div>
         </fieldset>

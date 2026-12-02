@@ -140,10 +140,11 @@ export default function Home() {
               </p>
             </li>
             <li className="capability">
-              <h3>Buy through partners at 10–20% off</h3>
+              <h3>Buy the real products</h3>
               <p>
-                Partner pricing is shown before checkout. The ₦1,500 recipe fee
-                is separate, and the first 100 launch recipes are free.
+                Real product names and prices are shown before checkout. The
+                ₦1,500 recipe fee is separate, and the first 100 launch recipes
+                are free.
               </p>
             </li>
             <li className="capability">
@@ -209,10 +210,10 @@ export default function Home() {
             <details>
               <summary>What does ₦1,500 unlock?</summary>
               <p>
-                The full morning and night routine with named products,
-                application steps, an estimated results window and partner
-                pricing. The ₦1,500 is the recipe fee; the products are paid
-                separately. The first 100 launch recipes are free.
+                The full morning and night routine with real named products,
+                application steps, an estimated results window and prices. The
+                ₦1,500 is the recipe fee; the products are paid separately. The
+                first 100 launch recipes are free.
               </p>
             </details>
             <details>

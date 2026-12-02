@@ -5,6 +5,7 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
+from ...config import get_settings
 from ..scan.constants import ZONE_LABELS
 
 CATALOG_PATH = Path(__file__).resolve().parents[2] / "data" / "sample_products.json"
@@ -15,7 +16,14 @@ REQUIRED_SLOTS = (
     ("sunscreen", "Sunscreen"),
 )
 
-RETINOIDS = {"retinol", "retinaldehyde", "adapalene", "tretinoin"}
+RETINOIDS = {
+    "retinol",
+    "retinaldehyde",
+    "adapalene",
+    "tretinoin",
+    "granactive retinoid",
+    "hydroxypinacolone retinoate",
+}
 EXFOLIANTS = {"glycolic acid", "lactic acid", "salicylic acid"}
 BENZOYL_PEROXIDE = {"benzoyl peroxide"}
 BRIGHTENING = {
@@ -116,6 +124,13 @@ class Product:
     in_stock: bool
     spf: int | None
     usage: str
+    barcode: str = ""
+    image_url: str = ""
+    inci: str = ""
+    price_source: str = ""
+    last_verified: str = ""
+    source: str = ""
+    source_url: str = ""
 
 
 def _normalize(values: list[str]) -> tuple[str, ...]:
@@ -124,7 +139,8 @@ def _normalize(values: list[str]) -> tuple[str, ...]:
 
 @lru_cache
 def load_catalog() -> tuple[Product, ...]:
-    raw = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    path = get_settings().catalog_path
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
     return tuple(
         Product(
             id=item["id"],
@@ -140,6 +156,13 @@ def load_catalog() -> tuple[Product, ...]:
             in_stock=bool(item.get("in_stock", True)),
             spf=item.get("spf"),
             usage=item.get("usage", ""),
+            barcode=str(item.get("barcode") or ""),
+            image_url=str(item.get("image_url") or ""),
+            inci=str(item.get("inci") or ""),
+            price_source=str(item.get("price_source") or ""),
+            last_verified=str(item.get("last_verified") or ""),
+            source=str(item.get("source") or ""),
+            source_url=str(item.get("source_url") or ""),
         )
         for item in raw
     )
@@ -471,6 +494,9 @@ def _product_line(slot: str, product: Product) -> dict[str, object]:
         "discounted_price_ngn": discounted,
         "payable_price_ngn": discounted,
         "usage": product.usage,
+        "barcode": product.barcode,
+        "image_url": product.image_url,
+        "price_source": product.price_source,
     }
 
 

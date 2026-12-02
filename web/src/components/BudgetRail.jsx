@@ -64,7 +64,7 @@ export default function BudgetRail({
       <div className="budget-head">
         <div>
           <h2 id="budget-title">What can you spend?</h2>
-          <p>We fit the partner price inside this number.</p>
+          <p>We fit the real product prices inside this number.</p>
         </div>
         <p className="budget-amount">{formatNaira(budget) || '₦0'}</p>
       </div>
@@ -197,8 +197,8 @@ export default function BudgetRail({
       )}
 
       <p className="budget-note">
-        Preview catalog. Final products are confirmed before checkout. The
-        recipe fee is separate from the products.
+        Real product names; prices are indicative until vendor confirmation.
+        The recipe fee is separate from the products.
       </p>
     </section>
   )
