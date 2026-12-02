@@ -1,0 +1,290 @@
+const TOKEN_KEY = 'skinrecipe-guest-token'
+
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+
+function apiUrl(path) {
+  return `${API_BASE}${path}`
+}
+
+let tokenProvider = null
+
+export function setTokenProvider(provider) {
+  tokenProvider = provider
+}
+
+async function authHeaders() {
+  if (!tokenProvider) return {}
+  try {
+    const token = await tokenProvider()
+    return token ? { Authorization: `Bearer ${token}` } : {}
+  } catch {
+    return {}
+  }
+}
+
+export function getGuestToken() {
+  try {
+    let token = sessionStorage.getItem(TOKEN_KEY)
+    if (!token) {
+      token =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+      sessionStorage.setItem(TOKEN_KEY, token)
+    }
+    return token
+  } catch {
+    return null
+  }
+}
+
+export async function previewBudget(
+  { skinType, concerns, budget, scan },
+  includeProducts = false,
+  signal,
+) {
+  const scanPayload = scan
+    ? {
+        texture_score: scan.texture_score ?? null,
+        pore_visibility: scan.pore_visibility ?? null,
+        oiliness_zones: scan.oiliness_zones ?? null,
+        hyperpigmentation_flags: scan.hyperpigmentation_flags ?? null,
+        lighting: scan.lighting ?? null,
+        face_span: scan.face_span ?? null,
+      }
+    : null
+
+  let response
+  try {
+    response = await fetch(apiUrl('/api/v1/recipe/preview-budget'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        skin_type: skinType || null,
+        concerns: concerns || [],
+        budget_ngn: budget,
+        include_products: includeProducts,
+        scan: scanPayload,
+      }),
+      signal,
+    })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    const networkError = new Error(
+      'We could not reach the budget checker. Check your connection and try again.',
+    )
+    networkError.code = 'network'
+    throw networkError
+  }
+
+  const payload = await response.json().catch(() => null)
+  if (!response.ok) {
+    const detail = payload?.detail
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : Array.isArray(detail)
+          ? detail[0]?.msg
+          : detail?.message
+    throw new Error(message || 'We could not check this budget. Try again.')
+  }
+  return payload
+}
+
+export async function fuseScans(views) {
+  let response
+  try {
+    response = await fetch(apiUrl('/api/v1/scan/fuse'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ views }),
+    })
+  } catch {
+    const error = new Error('We could not combine the scan views.')
+    error.code = 'network'
+    throw error
+  }
+
+  const payload = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const detail = payload?.detail
+    const message =
+      typeof detail === 'string' ? detail : detail?.message
+    const error = new Error(message || 'We could not combine the scan views.')
+    error.code = detail?.code || 'unknown'
+    throw error
+  }
+
+  return payload
+}
+
+export async function analyzePose(blob, pose) {
+  const form = new FormData()
+  form.append('image', blob, 'pose.jpg')
+  const query = pose ? `?pose=${encodeURIComponent(pose)}` : ''
+
+  let response
+  try {
+    response = await fetch(apiUrl(`/api/v1/scan/pose${query}`), {
+      method: 'POST',
+      body: form,
+    })
+  } catch {
+    const error = new Error('Pose check unavailable.')
+    error.code = 'network'
+    throw error
+  }
+
+  const payload = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const detail = payload?.detail
+    const message =
+      typeof detail === 'string' ? detail : detail?.message
+    const error = new Error(message || 'Pose check failed.')
+    error.code = detail?.code || 'unknown'
+    throw error
+  }
+
+  return payload
+}
+
+export async function analyzeScan(file) {
+  const form = new FormData()
+  form.append('image', file)
+  const token = getGuestToken()
+  if (token) form.append('guest_session_token', token)
+
+  let response
+  try {
+    response = await fetch(apiUrl('/api/v1/scan/analyze'), {
+      method: 'POST',
+      body: form,
+    })
+  } catch {
+    const error = new Error(
+      'We could not reach the scanner. Check your connection and try again.',
+    )
+    error.code = 'network'
+    error.retake = true
+    throw error
+  }
+
+  const payload = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const detail = payload && payload.detail ? payload.detail : {}
+    const error = new Error(
+      detail.message || 'We could not read that photo. Try another one.',
+    )
+    error.code = detail.code || 'unknown'
+    error.retake = Boolean(detail.retake)
+    error.detail = detail
+    throw error
+  }
+
+  return payload
+}
+
+function routineScanPayload(scan) {
+  if (!scan) return null
+  return {
+    texture_score: scan.texture_score ?? null,
+    pore_visibility: scan.pore_visibility ?? null,
+    oiliness_zones: scan.oiliness_zones ?? null,
+    hyperpigmentation_flags: scan.hyperpigmentation_flags ?? null,
+    lighting: scan.lighting ?? null,
+    face_span: scan.face_span ?? null,
+  }
+}
+
+async function postJson(path, body) {
+  let response
+  try {
+    response = await fetch(apiUrl(path), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(await authHeaders()),
+      },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    const error = new Error('We could not reach the server. Check your connection.')
+    error.code = 'network'
+    throw error
+  }
+  const payload = await response.json().catch(() => null)
+  if (!response.ok) {
+    const detail = payload?.detail
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : Array.isArray(detail)
+          ? detail[0]?.msg
+          : detail?.message
+    const error = new Error(message || 'Something went wrong. Try again.')
+    error.code = detail?.code || 'unknown'
+    throw error
+  }
+  return payload
+}
+
+export function initializePayment({
+  guestToken,
+  budget,
+  skinType,
+  concerns,
+  scan,
+}) {
+  return postJson('/api/v1/payments/initialize', {
+    guest_token: guestToken,
+    budget_ngn: budget,
+    skin_type: skinType || null,
+    concerns: concerns || [],
+    scan: routineScanPayload(scan),
+  })
+}
+
+export function verifyPayment({ reference }) {
+  return postJson('/api/v1/payments/verify', { reference })
+}
+
+export async function lookupRecipe(recipeId) {
+  let response
+  try {
+    response = await fetch(
+      apiUrl(`/api/v1/payments/recipe/${recipeId}`),
+      { headers: await authHeaders() },
+    )
+  } catch {
+    throw new Error('We could not reach the server. Check your connection.')
+  }
+  const payload = await response.json().catch(() => null)
+  if (!response.ok) {
+    const detail = payload?.detail
+    throw new Error(
+      typeof detail === 'string' ? detail : 'Recipe not found.',
+    )
+  }
+  return payload
+}
+
+export async function getAccount() {
+  const response = await fetch(apiUrl('/api/v1/payments/me'), {
+    headers: await authHeaders(),
+  })
+  if (!response.ok) return null
+  return response.json()
+}
+
+export async function getPromo() {
+  try {
+    const response = await fetch(apiUrl('/api/v1/payments/promo'))
+    if (!response.ok) return null
+    return response.json()
+  } catch {
+    return null
+  }
+}

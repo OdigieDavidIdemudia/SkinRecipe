@@ -1,0 +1,385 @@
+{
+  "$schema": "design-project-profile-v1",
+  "profileVersion": "1.0.0",
+  "project": {
+    "name": "Skin Recipe",
+    "oneLine": "Scan your face, set a budget, and get a skincare routine you can buy in Nigeria.",
+    "repository": "",
+    "profileDate": "2026-12-01"
+  },
+  "discovery": {
+    "date": "2026-12-01",
+    "confirmedBy": "product owner, working session",
+    "status": "confirmed",
+    "brief": "A guest-first skincare tool for Nigeria: a face scan returns a free texture, oiliness and pigmentation preview; ₦1,500 unlocks a budget-constrained AM/PM routine built from in-stock partner products, with a results timeline, an .ics schedule, partner discounts and an unlock-fee rebate.",
+    "audience": "Urban Nigerian professionals aged 25–34, on Android at home over Wi-Fi or 4G, comfortable with mobile apps and Paystack, reading plain English.",
+    "surfaces": [
+      {
+        "name": "public homepage",
+        "register": "R2"
+      },
+      {
+        "name": "app (scan, preview, unlock, routine, order)",
+        "register": "R1"
+      },
+      {
+        "name": "admin (catalog, vendors, orders)",
+        "register": "R1"
+      },
+      {
+        "name": "legal pages",
+        "register": "R1"
+      },
+      {
+        "name": "publication",
+        "register": "N/A"
+      }
+    ],
+    "brandAssets": [],
+    "proof": "No real catalog, customer proof, testimonials or usage numbers yet. Seed a small sample catalog and label every seeded product, price and example result 'Sample only'. Omit social proof.",
+    "constraints": [
+      "Guest-first: no account needed to scan or see the free preview",
+      "Guest boundary at unlock: Firebase authentication happens before Paystack; the recipe is created post-auth, so recipes.user_id NOT NULL is satisfied without a schema change",
+      "NGN integer prices; Paystack for unlock and orders; unlock fee ₦1,500",
+      "React (plain JavaScript), FastAPI, Neon PostgreSQL",
+      "Self-hosted scan: adapt DurtyDhiana/skin-scan (MIT; FastAPI + OpenCV + MediaPipe FaceMesh, seven maps); no third-party face API",
+      "Do not ship InsightFace pretrained weights: its code is MIT but models and training data are non-commercial research only",
+      "Scan input JPEG/PNG/WEBP up to 8 MB; lighting gate min brightness 0.25, max glare 0.15; scores only, no heatmap overlays",
+      "Scan visualization is a zone scan, not a heatmap; the face mesh and saffron sweep are product UI, not diagnostic imagery",
+      "Delete the face image immediately after scoring; store only derived scores and the scan record",
+      "Product catalog and prices come from partner vendors with permission; a controlled ingredient-class table drives conflict rules; the Beauty API free sample (CC BY-NC 4.0) is not used in production",
+      "Partner discount 10–20%; rebate is min(₦1,500, bundle subtotal) on platform orders",
+      "Calendar export: RFC 5545 .ics, Africa/Lagos default, AM 07:30 and PM 21:30; in-app authenticated download, not a subscription feed",
+      "Admin dashboard and external-purchase mode are in scope; subscriptions, multi-language and native apps are not",
+      "Online-only: scan, unlock and orders require network; the last routine is read-only cached and the offline state is stated",
+      "Chrome Android primary, iOS Safari tested; Android phone first, 320px floor; plain-English copy",
+      "Deploy: Firebase Hosting (React), Render (FastAPI), Neon Postgres; separate credentials per environment",
+      "Photography: five-frame macro/still-life shoot; no stock or full faces; tonal/typographic bridge until images arrive"
+    ],
+    "legal": {
+      "jurisdiction": "Nigeria",
+      "dataProtectionLaw": "Nigeria Data Protection Act 2023",
+      "regulator": "Nigeria Data Protection Commission",
+      "operator": "UNCONFIRMED",
+      "privacyContact": "UNCONFIRMED"
+    },
+    "outOfScope": [
+      "Subscriptions and recurring billing",
+      "Multi-language (English only)",
+      "Native iOS and Android apps (responsive web/PWA only)"
+    ],
+    "open": []
+  },
+  "interactionThesis": {
+    "required": true,
+    "thesis": "The user answers four plain questions — skin type, concerns and budget — then captures one photo with live framing and lighting feedback. The app returns three readable measurements and a budget-fit preview that covers the required slots first and adds a treatment only if the budget allows. The signature interaction is the budget rail: moving it re-forms the routine in place, showing which slots the budget covers and the minimum viable cost before payment, then swapping in named products and prices after unlock. Nothing important hides behind a spinner; every change is visible.",
+    "signatureInteraction": "Budget rail that re-composes the routine in place, before and after unlock",
+    "approvedBy": "product owner, working session",
+    "approvedDate": "2026-12-01"
+  },
+  "theme": {
+    "primary": "beauty_fashion",
+    "secondary": "commerce_marketplace",
+    "tone": "warm, clinical, specific and unhurried",
+    "emotionalJob": "reassure",
+    "avoid": [
+      "fintech or SaaS dashboard: data-card hero, mono everywhere, borders as decoration",
+      "hospital or lab: cold white, medical blue, clinical distance",
+      "clinical heatmap overlays or diagnostic imagery",
+      "Gen-Z hype: stickers, memes, urgency, exclamation marks",
+      "luxury spa distance: gold, thin serif, soft-focus aspiration",
+      "glass-skin perfection and flawless-model imagery",
+      "stock model faces",
+      "before/after shame and transformation pressure",
+      "pink-washed feminine default (standard ban)",
+      "thin luxury serif everywhere (standard ban)",
+      "countdown urgency and gamified streaks (standard ban)"
+    ]
+  },
+  "brand": {
+    "palette": {
+      "ink": "#211A14",
+      "surface": "#F7F1E7",
+      "surfaceRaised": "#FFFCF7",
+      "surfaceSunken": "#E9DFD0",
+      "accent": "#D99A1A",
+      "accentHover": "#C4880F",
+      "accentInk": "#211A14",
+      "accentTextOnLight": "#8A5200",
+      "accentTextOnDark": "#F2C14E",
+      "accentSoft": "#F6E7C4",
+      "semantic": {
+        "ready": "#2F7A4F",
+        "warning": "#8A4F00",
+        "blocker": "#A62B22"
+      },
+      "semanticDark": {
+        "ready": "#6FCF97",
+        "warning": "#F2B84B",
+        "blocker": "#F08A82"
+      },
+      "semanticSoft": {
+        "ready": "#E4F2E9",
+        "warning": "#F7E8CF",
+        "blocker": "#F7E3E0"
+      },
+      "neutrals": [
+        "#E9DFD0",
+        "#D8C9B6",
+        "#8A735C",
+        "#6B5C4B",
+        "#4A3B2E"
+      ],
+      "neutralsDark": [
+        "#2A2119",
+        "#3D3228",
+        "#8A735C",
+        "#C9BCAE",
+        "#D8C9B6"
+      ],
+      "dark": {
+        "ink": "#F7F1E7",
+        "surface": "#16110D",
+        "surfaceRaised": "#211A14",
+        "surfaceSunken": "#2A2119"
+      },
+      "rationale": "Bone, espresso and saffron come from Nigerian daylight, shea and turmeric. The surface is a low-chroma bone, not a cream default; saffron is a clear marigold used for action, focus and annotation, not large backgrounds. The category's beauty is carried by macro skin and still-life photography, not by pink or a thin luxury serif."
+    },
+    "typography": {
+      "display": "Newsreader",
+      "body": "Public Sans",
+      "numbers": "IBM Plex Mono",
+      "weights": "display 500/600; body 400/500/600; mono 400/600",
+      "rationale": "Newsreader is a warm, low-contrast serif with an editorial voice; it gives the brand care and confidence without the thin-luxury beauty template. Public Sans keeps scores and instructions plain; IBM Plex Mono aligns naira amounts and day counts. None is a reflex default.",
+      "hosting": "self-hosted via Fontsource and cached"
+    },
+    "logo": {
+      "mark": "",
+      "wordmark": "Skin Recipe set in Newsreader 600",
+      "oneColourFallback": "ink only"
+    },
+    "radiusScale": [
+      "2px",
+      "4px",
+      "8px"
+    ],
+    "separation": "border"
+  },
+  "voice": {
+    "language": "English (Nigerian spelling)",
+    "readingLevel": "Plain English at secondary-school level; ingredient names explained on first use",
+    "heroLine": "Skin, read in daylight.",
+    "bannedWords": [
+      "diagnose",
+      "cure",
+      "guaranteed results",
+      "flawless",
+      "glass skin",
+      "AI-powered",
+      "detox",
+      "miracle",
+      "glow",
+      "journey",
+      "transformation"
+    ],
+    "ctaLabels": {
+      "primary": "Scan my skin",
+      "capture": "Use this photo",
+      "unlock": "Unlock my routine",
+      "order": "Order this routine",
+      "calendar": "Add to calendar",
+      "adminSave": "Save product"
+    }
+  },
+  "content": {
+    "proofPolicy": "Every number is real or visibly labelled sample; unknown proof is omitted.",
+    "sampleLabel": "Sample only",
+    "absenceWording": [
+      "This is cosmetic guidance, not a diagnosis.",
+      "The scan cannot detect conditions it was not trained on.",
+      "Lighting or photo quality limited this result. Retake in even daylight, without makeup.",
+      "No routine fits this budget yet. The minimum viable routine is ₦X.",
+      "No records found. This is not a clean bill of health."
+    ],
+    "retentionRules": [
+      "The face image is deleted immediately after scoring; only derived scores and the scan record are kept",
+      "Recipes, routines and orders are kept until the account is deleted",
+      "Payment references are kept for accounting and reconciliation",
+      "Consent records are versioned and kept"
+    ]
+  },
+  "components": {
+    "primitives": "radix",
+    "notes": "Use Radix Dialog for camera consent, product details and any focus-trapped overlay; no hand-rolled focus management. Native form controls elsewhere."
+  },
+  "deployment": {
+    "web": "Firebase Hosting (project TBD)",
+    "api": "Render Docker service (service TBD)",
+    "database": "Neon PostgreSQL, pooled asyncpg URL",
+    "auth": "Firebase Authentication, guest-first",
+    "region": "TBD",
+    "healthCheck": "/health",
+    "cors": [
+      "TBD"
+    ],
+    "status": "Not deployed; Firebase project, Render service and domain are open"
+  },
+  "overrides": [
+    {
+      "rule": "standard.json 2_bans.secondOrderDefaults: no cream plus terracotta palette as a tasteful default",
+      "reason": "Bone and saffron are a recorded subject-derived choice from Nigerian daylight, shea and turmeric. The surface is a low-chroma bone, the accent is a clear marigold used sparingly for action and annotation, and the brand's colour is carried by macro skin and still-life photography. It is not the reflex beige-and-terracotta default; approved by the product owner on 1 Dec 2026."
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Pitch: 'Scan your face, set a budget, and get a skincare routine you can buy in Nigeria.'",
+      "reason": "Names the scan, the budget constraint and the local purchase in one line.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "MVP success metric: scan-to-unlock conversion, target at least 10%",
+      "reason": "Measures whether the free preview earns the ₦1,500 unlock; vendor orders are secondary.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Primary user: urban professionals aged 25–34, Android at home; secondary user is an ops admin",
+      "reason": "Matches spending power, Paystack comfort and the phone-first capture flow; ops admin owns catalog, vendors and orders.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Registers: app and admin R1, public homepage R2",
+      "reason": "The scan and routine are task screens; the homepage needs one composed move, not a concept poster.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Theme: beauty/fashion leads, commerce secondary; tone warm and reassuring",
+      "reason": "The subject is skin and routine; price and availability stay clear but do not set the visual language.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Claims: cosmetic guidance, not a diagnosis; state it is not a dermatologist",
+      "reason": "Protects users and the product; no condition names, cures or guaranteed timelines.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Out of scope: subscriptions, multi-language, native apps; admin dashboard and external-purchase mode stay in scope",
+      "reason": "Keeps the MVP to one-off unlock, English and responsive web/PWA, while covering catalog operations and the no-discount guide.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Seed a small sample catalog; no social proof; label every seeded item 'Sample only'",
+      "reason": "No real catalog or proof exists yet; omission is more credible than invented data.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Self-hosted MediaPipe scan; scores only; delete the face image after scoring",
+      "reason": "No third-party face processor; the MIT skin-scan pipeline covers the zones and maps, and scores avoid medical-imaging claims.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Vendor catalog with a controlled ingredient-class table; no Beauty API sample in production",
+      "reason": "Clean rights and real stock/prices; the free sample is CC BY-NC 4.0 and the full archive is a later purchase decision.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Legal operator fields recorded as UNCONFIRMED; launch is blocked until supplied",
+      "reason": "The operator name, address and privacy contact are not known; drafting can proceed without inventing them.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Deploy Firebase Hosting + Render + Neon; online-only with a stated offline state",
+      "reason": "Matches the design standard's reference stack; scan and payment need the network, so the app says so instead of queueing.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Chrome Android primary, iOS Safari tested; no fixed deadline",
+      "reason": "The audience is Android at home; iOS coverage is still required for a responsive web product. Scope phases against available time.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Direction 02 approved: Daylight Clinic. Bone/espresso/saffron, Newsreader + Public Sans + IBM Plex Mono, 2/4/8px radii, image-led hero, consultation-sheet preview.",
+      "reason": "The teal/Bricolage direction read as health-tech. The new direction is a warm clinical ritual with Nigerian daylight, approved from the moodboard before UI code.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Hero line approved: 'Skin, read in daylight.'",
+      "reason": "Short, sensory and tied to the lighting gate; the subhead carries the budget and the local purchase.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Photography: shoot five frames (macro skin, cream/gel/water, still life, hands, paper). No stock, no full faces, no retouching. Tonal/typographic bridge until the images arrive.",
+      "reason": "The category sells care through texture and touch; the current build has no imagery. The five frames give the page skin without stock or before/after shame.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Interaction thesis approved: the budget rail re-composes the routine in place",
+      "reason": "Ties the budget engine, free preview and commerce into one visible interaction; approved before UI code.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Scan visualization approved: custom SVG face mesh with a one-time saffron sweep and replay; the user's photo gets a saffron scan overlay while the API processes.",
+      "reason": "The static sample card read as a dashboard. The scan stage makes the product moment visible without stock faces, heatmaps or diagnostic claims.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Live client-side MediaPipe mesh deferred: the backend already detects the face; tasks-vision plus the 3.7 MB model would add several MB on the camera step for the target Android and weak-signal user.",
+      "reason": "Keep the initial route light and the scan data small. The camera preview gets a framing guide; true landmark tracking can be added behind a lazy-loaded feature flag later.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Hero visual revised: the face-mesh scan stage was rejected as stick-figure-like; the hero returns to the animated sample reading card. The photo scan overlay remains on the scan screen.",
+      "reason": "The owner prefers the product reading card. The card now has a 220ms entrance, a filling texture meter, sequential finding highlights and a 44px replay; the real photo overlay stays as the scanning moment.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Budget rail built in sample form: sample catalog, server-side allocator, /api/v1/recipe/preview-budget, interactive rail on the reading screen, and a sample-routine reveal behind a no-payment dialog.",
+      "reason": "The signature interaction now re-composes the routine against the budget. The catalog and prices are labelled sample data; Paystack and the real vendor catalog are not connected.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Quick scan modal added: the header, hero and final CTAs open a Radix dialog with consent, camera/upload, the real scan API and an inline result; 'See the full reading' hands off to the preview and budget rail.",
+      "reason": "The owner asked for a modal to test the engine with their own face. The full scan page remains available from the modal for skin type, concerns and budget.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "Quick scan now sends the photo to the engine as soon as it is taken or picked; the separate 'Read my photo' step is removed. A standalone internal Scan Lab at lab.html adds a one-click camera countdown, raw engine response, threshold comparison, retake reasons, notes and a JSON session export.",
+      "reason": "The owner expected the scan to run on capture, not wait for a second button, and asked for a lab outside the product to test and fine-tune the real engine. The lab stays out of the customer flow and is noindex.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "The scan response now carries per-zone region_metrics, and the lab shows a per-zone map, a framing warning below 18% face area, and a repeat check against the previous scored scan. Camera captures in the lab, scan page and modal are mirrored to match the mirrored preview, so left/right labels match what the user saw.",
+      "reason": "The first real session scored texture consistently but flipped the flagged pigment cheek between scans and framed the face at only 14-16%. The diagnostic map and repeat check make those inconsistencies visible instead of hiding them in a score; the mirror removes the preview-versus-capture side ambiguity.",
+      "date": "2026-12-01"
+    },
+    {
+      "decision": "After the second real-face session, the shine metric uses a face-relative highlight cut (median + 0.40 of the face p99, floor 0.30, saturation under 0.40); lighting reports cheek_light_difference and side_light, warning above 0.06 and rejecting only above 0.20; when side light is present, pigmentation is reported as not assessed (pigment_assessed=false, side withheld, raw severity kept for the lab); min_sharpness rises from 10 to 25; the lab exports a 1280px photo_full alongside the 360px thumbnail.",
+      "reason": "Visible nose highlights on deep skin scored 0.000 shine under the old 0.55 cut; a 15.4-sharpness frame scored 95-97 texture; and the darker cheek of a 0.071 side-lit frame was flagged as pigment. A 0.10 side-light gate then rejected 13 of 15 office-light scans, so it was relaxed. A horizontal flip of the same photo then swapped the pigment side exactly, proving the pigment map tracks the bright side rather than anatomy under side light; the reading is kept, but pigmentation is marked not assessed. These changes are evidence-driven but still provisional until the labelled calibration set.",
+      "date": "2026-12-02"
+    },
+    {
+      "decision": "The internal Scan Lab gains a one-tap three-angle mode: front, turn head left, turn head right, live yaw feedback and auto-capture when the angle is in range, three separate readings and a per-view comparison. No fusion and no product change; the customer scan remains one photo.",
+      "reason": "Side-lit office frames hide one cheek and drive the pigment map. A three-angle capture may give each cheek a cleaner view, but the first export showed a 58-degree left over-turn and a 35-degree right turn; the fixed countdown could not catch that. Live yaw from POST /api/v1/scan/pose guides the pose and proves the angle before capture. Test the comparison in the lab before asking users for three photos.",
+      "date": "2026-12-02"
+    },
+    {
+      "decision": "The face-too-small gate now uses face span (longest face-box side / longest image side, minimum 0.22) instead of bounding-box area, returns face_span, and rechecks yaw immediately before a three-angle capture.",
+      "reason": "A guided 30-degree view reduced the face area to 0.093/0.097 and was rejected even though the face span was 0.247/0.250 and the crop was large; area penalises rotation. The first guided left frame also drifted to -43.8 degrees after the hold, so the angle is rechecked before the shutter.",
+      "date": "2026-12-02"
+    },
+    {
+      "decision": "The three-angle scan is the default in the lab: Scan my face runs front/left/right, the views are fused by POST /api/v1/scan/fuse into one profile, and one routine is generated from that profile. Front owns T-zone, pores, texture and central pigment; front cheek flags are ignored. Left-turn supplies the right cheek and central zones; right-turn supplies the left cheek and central zones; the far cheek is ignored; pigment is used only from assessed views. pigment_coverage tracks which zones were assessed: if only one side was assessed, the other cheek stays unassessed and the routine says so instead of calling the scan clear. The fused scan feeds the budget preview with goals, flags, frequency cap, barrier priority, SPF, safety notes and treatment reason. When no view assessed pigment, the routine says pigmentation was not assessed instead of calling the scan clear, and the caveat appears in the safety notes; a user-selected pigmentation concern can still drive the treatment. Per-view recipe tests are removed; the customer app remains on the self-report/budget path until the fused lab test is accepted.",
+      "reason": "The owner pointed out that the three views are one scan, not three recipes; the 13:10 export showed front, left and right producing niacinamide, salicylic and foundation-only respectively. Fusing first fixes that. The owner also instructed lab-first before app wiring. This implements the relevant ENG-1.3, ENG-A.1 and ENG-A.2 rules on the sample catalog; the T-zone threshold uses 0.08 instead of the spec's 0.30 because measured shine is 0.02-0.16. Ordered AM/PM steps, timeline, production catalog and app wiring remain.",
+      "date": "2026-12-02"
+    },
+    {
+      "decision": "On 2 Dec the owner approved the MVP wiring: the customer app runs the three-angle scan, fuses one profile, and shows one budget-fit routine. The budget is checked against the partner price the user pays (retail shown for comparison); the three basics come first, a targeted step is added only if it fits, and the old unlock-fee rebate is removed. The paid recipe shows ordered AM/PM steps, active nights, a 21/42/84-day-style timeline, named products, savings, the ?1,500 fee and due today. Paystack initialize/verify, a real 100-recipe promo (one per guest token) and Neon recipe/promo tables are wired; the demo and in-memory paths are local only. The sample catalog is labelled as a preview until the real vendor SKUs land. Firebase Auth, a real-device pass and the 99% calibration remain.",
+      "reason": "The owner asked for the scan, budget, humanized language, payment, recipe look, budget-fit products and a Firebase/Render/Neon deploy to be ready. The prior build checked retail, showed a rebate the owner rejected, had no payment, and left the app on a single photo. This ships an end-to-end MVP without storing photos; the real catalog, auth and calibration are the remaining release gates.",
+      "date": "2026-12-02"
+    },
+    {
+      "decision": "Identity is required at the unlock boundary, not at the scan. The free three-angle reading stays guest-first; unlocking a recipe asks the user to sign in with Firebase Auth (email/password or Google). The API verifies the Firebase ID token with firebase-admin, upserts a users row and ties the recipe, Paystack payment and 100-account promo to the Firebase UID. Paystack uses the account email, the recipe lookup is owner-only, and the webhook can mark a paid recipe even if the browser closes. The guest token is kept only as the scan origin.",
+      "reason": "The owner asked how a user is known before paying, and pointed to the CheckMoto pattern. CheckMoto verifies Firebase ID tokens, requires an email for Paystack, stores payments/entitlements against the Firebase UID and verifies the Paystack webhook. This mirrors that pattern while preserving SkinRecipe's guest-first scan promise.",
+      "date": "2026-12-02"
+    }
+  ]
+}

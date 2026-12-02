@@ -1,0 +1,151 @@
+# Deploy the MVP: Firebase, Render, Neon
+
+This is the smallest deployable shape: static React on Firebase Hosting, the
+FastAPI scan/recipe service on Render, and Neon for the recipe + promo records.
+No images are stored, so the database only holds small JSON records.
+
+The folder is not a Git repository yet. Before Render can build it, run
+`git init`, commit, and push to GitHub. `.venv`, `node_modules`, `dist` and the
+MediaPipe model are ignored; the model is downloaded during the Render build.
+
+## 1. Neon
+
+1. Create a Neon project and a database branch.
+2. Copy the **pooled** connection string, e.g.
+   `postgresql://user:pass@ep-...-pooler.../neondb?sslmode=require`.
+3. Run `db/schema.sql` in the Neon SQL editor.
+
+The API creates the same tables lazily on first use, so running the file is a
+safety net rather than a hard requirement.
+
+## 2. Render
+
+1. Push the repo to GitHub.
+2. In Render, create a **Blueprint** and point it at the repo. `render.yaml`
+   installs `api/requirements.txt`, downloads the 3.7 MB MediaPipe model with
+   `scripts/fetch_model.py`, and starts Uvicorn.
+3. Set these environment variables:
+
+| Key | Value |
+|---|---|
+| `SKINRECIPE_DATABASE_URL` | the Neon pooled URL |
+| `SKINRECIPE_PAYSTACK_SECRET_KEY` | `sk_test_...` then `sk_live_...` |
+| `SKINRECIPE_FIREBASE_PROJECT_ID` | the Firebase project id |
+| `SKINRECIPE_FIREBASE_CREDENTIALS_JSON` | the service-account JSON, one line |
+| `SKINRECIPE_ALLOW_INSECURE_AUTH` | `false` |
+| `SKINRECIPE_APP_PUBLIC_URL` | `https://<your-firebase-domain>` |
+| `SKINRECIPE_CORS_ORIGINS` | `https://<your-firebase-domain>` |
+| `SKINRECIPE_PROMO_FREE_SLOTS` | `100` |
+| `SKINRECIPE_DEMO_UNLOCK` | `false` |
+
+4. Confirm `GET /health` returns `{"status":"ok","environment":"production"}`.
+
+The current schema stores recipes under a Firebase UID. If you created a Neon
+database with the older guest-token schema, drop the empty tables and re-run
+`db/schema.sql`; there is no production data yet.
+
+## 3. Firebase Auth
+
+The scan and free reading stay guest-first. Sign-in is required only when the
+user unlocks a recipe, because Paystack needs an email and the recipe needs an
+owner.
+
+1. Create (or choose) the Firebase project.
+2. **Authentication → Get started**, enable:
+   - **Email/Password**
+   - **Google** (choose a real support email)
+3. **Authentication → Settings → Authorized domains** add:
+   - `localhost`
+   - `<project-id>.web.app`
+   - `<project-id>.firebaseapp.com`
+   - your custom domain later
+4. **Project settings → General → Your apps → Web** register the app and copy
+   the four public values into `web/.env.production` (or `.env.local`):
+
+```dotenv
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=<project-id>.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=<project-id>
+VITE_FIREBASE_APP_ID=...
+VITE_FIREBASE_GOOGLE_ENABLED=false
+```
+
+Google sign-in must be enabled in the Firebase console before the Google button
+is shown. After enabling it, set `VITE_FIREBASE_GOOGLE_ENABLED=true` and rebuild.
+
+5. **Project settings → Service accounts → Generate new private key.** Put the
+   whole JSON on one line in Render as `SKINRECIPE_FIREBASE_CREDENTIALS_JSON`,
+   and set `SKINRECIPE_FIREBASE_PROJECT_ID` to the project id. Never commit the
+   service account or paste it into chat.
+6. Keep `SKINRECIPE_ALLOW_INSECURE_AUTH=false` in production. Local development
+   with `SKINRECIPE_ENVIRONMENT=local` uses a debug identity, so the flow can be
+   tested without Firebase.
+
+The API verifies the Firebase ID token on `/payments/initialize`,
+`/payments/verify` and the recipe lookup. Recipes, promo claims and payments are
+stored under the Firebase UID; the guest token is kept only as the scan origin.
+
+## 4. Firebase Hosting
+
+The free Render instance sleeps after inactivity. The first scan after a sleep
+will be slow; that is a hosting trade-off, not a scan bug. If the free instance
+runs out of memory while loading MediaPipe, move the service to the Starter
+plan; the scan model is the largest memory consumer.
+
+## 3. Firebase Hosting
+
+1. `npm install -g firebase-tools`
+2. `firebase login`
+3. Replace `skinrecipe-mvp` in `.firebaserc` with your Firebase project id, or
+   run `firebase use --add`.
+4. Create `web/.env.production`:
+
+```
+VITE_API_URL=https://skinrecipe-api.onrender.com
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=<project-id>.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=<project-id>
+VITE_FIREBASE_APP_ID=...
+```
+
+5. Build and deploy:
+
+```powershell
+cd web
+npm.cmd run build
+cd ..
+firebase deploy --only hosting
+```
+
+`firebase.json` rewrites every route to `index.html`, so `/scan`, `/preview`,
+`/recipe` and `/payment/callback` all work on refresh. `lab.html` is served as a
+static file.
+
+## 5. Paystack
+
+1. In Paystack, set the callback URL to
+   `https://<your-firebase-domain>/payment/callback` and the webhook URL to
+   `https://<your-render-service>/api/v1/payments/webhook`.
+2. Start with test keys. A test payment uses the Paystack test checkout. The
+   callback verifies the reference; the webhook (HMAC SHA-512) covers a closed
+   browser and marks the recipe paid.
+3. The recipe fee is ₦1,500. The first 100 signed-in accounts skip Paystack and
+   receive a free launch recipe.
+4. Payment is bound to the Firebase UID, not the browser session. Signing in on
+   another device with the same account recovers the recipe. The guest token is
+   kept only as the scan origin.
+
+## 6. Space and data rules
+
+- Photos are deleted after scoring; no image is written to disk or Neon.
+- Neon stores only the recipe JSON, status, reference and amounts.
+- The app bundle is static; fonts and code are the only large assets.
+- The 3.7 MB MediaPipe model is downloaded at build time, not committed.
+
+## 7. What is still a preview
+
+- The product catalog is the sample catalog. Replace
+  `api/app/data/sample_products.json` with the real vendor SKUs before shipping.
+- The scan is not calibrated to 99%; keep the “still learning” notice.
+- Paystack verification is synchronous on the callback. Add a webhook before
+  high-volume launch.

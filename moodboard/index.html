@@ -1,0 +1,1828 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skin Recipe — Direction 02: Daylight Clinic</title>
+    <link rel="icon" type="image/svg+xml" href="/web/public/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="/web/node_modules/@fontsource-variable/newsreader/index.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/web/node_modules/@fontsource-variable/petrona/index.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/web/node_modules/@fontsource-variable/literata/index.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/web/node_modules/@fontsource-variable/public-sans/index.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/web/node_modules/@fontsource/ibm-plex-mono/400.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/web/node_modules/@fontsource/ibm-plex-mono/600.css"
+    />
+    <style>
+      :root {
+        --bone: #f7f1e7;
+        --paper: #fffcf7;
+        --sand: #e9dfd0;
+        --espresso: #211a14;
+        --cocoa: #4a3b2e;
+        --muted: #6b5c4b;
+        --border: #d8c9b6;
+        --border-strong: #8a735c;
+        --saffron: #d99a1a;
+        --saffron-hover: #c4880f;
+        --saffron-deep: #8a5200;
+        --saffron-soft: #f6e7c4;
+        --ready: #2f7a4f;
+        --ready-soft: #e4f2e9;
+        --warning: #8a4f00;
+        --warning-soft: #f7e8cf;
+        --blocker: #a62b22;
+        --blocker-soft: #f7e3e0;
+        --font-display: 'Newsreader Variable', Georgia, serif;
+        --font-body: 'Public Sans Variable', 'Segoe UI', sans-serif;
+        --font-mono: 'IBM Plex Mono', Consolas, monospace;
+        --radius-sm: 2px;
+        --radius-md: 4px;
+        --radius-lg: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bone);
+        color: var(--espresso);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.35;
+        background-image: radial-gradient(
+          rgba(33, 26, 20, 0.05) 0.6px,
+          transparent 0.6px
+        );
+        background-size: 4px 4px;
+        z-index: 100;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-weight: 500;
+      }
+
+      h1 {
+        font-family: var(--font-display);
+        font-size: clamp(3rem, 6vw, 6rem);
+        line-height: 0.95;
+        letter-spacing: -0.045em;
+        max-width: 12ch;
+      }
+
+      h2 {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 3.6rem);
+        line-height: 1;
+        letter-spacing: -0.035em;
+        max-width: 18ch;
+      }
+
+      h3 {
+        font-family: var(--font-display);
+        font-size: 1.55rem;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+
+      h4 {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--saffron-deep);
+      }
+
+      p {
+        margin: 0;
+      }
+
+      a {
+        color: var(--saffron-deep);
+      }
+
+      .board-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px 40px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .board-brand {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        letter-spacing: -0.03em;
+      }
+
+      .board-meta {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.5;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: right;
+      }
+
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 40px 80px;
+      }
+
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--saffron-deep);
+      }
+
+      .kicker::before {
+        content: '';
+        width: 28px;
+        height: 1px;
+        background: var(--saffron);
+      }
+
+      section {
+        padding: 64px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .intro {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 64px;
+        align-items: start;
+        padding-top: 56px;
+        border-top: 0;
+      }
+
+      .lede {
+        max-width: 46ch;
+        margin-top: 24px;
+        color: var(--cocoa);
+        font-size: 1.2rem;
+        line-height: 1.5;
+      }
+
+      .feeling-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 24px;
+        margin: 32px 0 0;
+        padding: 0;
+        border-top: 1px solid var(--border);
+        list-style: none;
+      }
+
+      .feeling-list li {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+
+      .feeling-list li::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: var(--saffron);
+        flex: 0 0 auto;
+      }
+
+      .collage {
+        display: grid;
+        grid-template-columns: 1.3fr 0.9fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .collage figure {
+        margin: 0;
+      }
+
+      .collage .collage-main {
+        grid-row: span 2;
+      }
+
+      .collage img {
+        width: 100%;
+        height: 100%;
+        min-height: 160px;
+        object-fit: cover;
+        object-position: top;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .collage .collage-main img {
+        min-height: 420px;
+        object-position: center top;
+      }
+
+      figcaption {
+        margin-top: 8px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        line-height: 1.4;
+        letter-spacing: 0.02em;
+      }
+
+      .diagnosis-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 48px;
+        margin-top: 32px;
+        align-items: start;
+      }
+
+      .current-shot {
+        margin: 0;
+      }
+
+      .current-shot img {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .diagnosis-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: diagnosis;
+      }
+
+      .diagnosis-list li {
+        display: grid;
+        grid-template-columns: 38px 1fr;
+        gap: 12px;
+        padding: 16px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .diagnosis-list li span {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--saffron-deep);
+      }
+
+      .diagnosis-list h3 {
+        margin-bottom: 4px;
+        font-size: 1.2rem;
+      }
+
+      .diagnosis-list p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .reference-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 32px;
+      }
+
+      .ref-card {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--paper);
+      }
+
+      .ref-card--wide {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .ref-card figure {
+        margin: 0;
+      }
+
+      .ref-card img {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+        object-position: top;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .ref-card--wide img {
+        height: 420px;
+        object-position: center top;
+      }
+
+      .ref-label {
+        margin-bottom: 6px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--saffron-deep);
+      }
+
+      .ref-copy p {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .borrow-leave {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+
+      .borrow-leave ul {
+        margin: 6px 0 0;
+        padding-left: 16px;
+        color: var(--cocoa);
+        font-size: 13px;
+      }
+
+      .borrow-leave li {
+        margin: 3px 0;
+      }
+
+      .ref-card--text {
+        justify-content: space-between;
+        min-height: 280px;
+        background: var(--sand);
+      }
+
+      .ref-card--text .ref-copy p {
+        color: var(--cocoa);
+      }
+
+      .palette-note {
+        max-width: 68ch;
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+      .swatch {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--paper);
+        overflow: hidden;
+      }
+
+      .swatch-color {
+        height: 88px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .swatch-info {
+        padding: 10px 12px;
+      }
+
+      .swatch-info strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .swatch-info code {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .swatch-info small {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .dark-row {
+        margin-top: 12px;
+      }
+
+      .component-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        margin-top: 24px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--paper);
+      }
+
+      .strip-label {
+        width: 100%;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .demo-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 20px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        font-family: var(--font-body);
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .demo-btn--primary {
+        background: var(--saffron);
+        color: var(--espresso);
+      }
+
+      .demo-btn--secondary {
+        border-color: var(--border-strong);
+        color: var(--espresso);
+        background: transparent;
+      }
+
+      .demo-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border: 1px solid var(--ready);
+        border-radius: 999px;
+        background: var(--ready-soft);
+        color: var(--ready);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .demo-pill--warning {
+        border-color: var(--warning);
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
+
+      .demo-input {
+        min-height: 48px;
+        min-width: 220px;
+        padding: 0 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--paper);
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+      }
+
+      .demo-meter {
+        width: 220px;
+        height: 8px;
+        border: 1px solid var(--border-strong);
+        border-radius: 999px;
+        background: var(--sand);
+        overflow: hidden;
+      }
+
+      .demo-meter span {
+        display: block;
+        width: 64%;
+        height: 100%;
+        background: var(--saffron);
+      }
+
+      .fine-print {
+        max-width: 78ch;
+        margin-top: 20px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .type-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+        margin-top: 32px;
+      }
+
+      .type-card {
+        padding-top: 16px;
+        border-top: 2px solid var(--border);
+      }
+
+      .type-card.recommended {
+        border-top-color: var(--saffron);
+      }
+
+      .type-tag {
+        display: inline-flex;
+        margin-bottom: 8px;
+        padding: 2px 8px;
+        background: var(--saffron-soft);
+        color: var(--saffron-deep);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .type-card h3 {
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .type-sample {
+        margin: 12px 0;
+        font-size: clamp(2rem, 2.8vw, 2.8rem);
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+
+      .type-sample--newsreader {
+        font-family: 'Newsreader Variable', Georgia, serif;
+      }
+
+      .type-sample--petrona {
+        font-family: 'Petrona Variable', Georgia, serif;
+      }
+
+      .type-sample--literata {
+        font-family: 'Literata Variable', Georgia, serif;
+      }
+
+      .type-note {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .type-card p.type-body {
+        color: var(--cocoa);
+        font-size: 14px;
+      }
+
+      .type-mono {
+        margin-top: 8px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--espresso);
+      }
+
+      .pairing {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+
+      .pairing strong {
+        display: block;
+        margin-bottom: 4px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--saffron-deep);
+      }
+
+      .pairing span {
+        color: var(--cocoa);
+        font-size: 14px;
+      }
+
+      .layout-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-top: 32px;
+      }
+
+      .layout-card {
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--paper);
+      }
+
+      .layout-card h3 {
+        margin: 16px 0 6px;
+        font-size: 1.15rem;
+      }
+
+      .layout-card p {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .wireframe {
+        position: relative;
+        height: 220px;
+        padding: 12px;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-sm);
+        background: var(--bone);
+        overflow: hidden;
+      }
+
+      .wire-line {
+        height: 6px;
+        margin-bottom: 6px;
+        background: var(--border);
+      }
+
+      .wire-line--title {
+        width: 78%;
+        height: 14px;
+        background: var(--espresso);
+      }
+
+      .wire-line--short {
+        width: 52%;
+      }
+
+      .wire-line--tiny {
+        width: 34%;
+      }
+
+      .wire-btn {
+        width: 84px;
+        height: 22px;
+        margin-top: 12px;
+        background: var(--saffron);
+      }
+
+      .wire-image {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 42%;
+        height: 78%;
+        background: var(--sand);
+        border: 1px solid var(--border);
+      }
+
+      .wire-note {
+        position: absolute;
+        right: 34%;
+        bottom: 14px;
+        width: 38%;
+        height: 44%;
+        background: var(--paper);
+        border: 1px solid var(--border-strong);
+        border-top: 3px solid var(--saffron);
+      }
+
+      .wire-left {
+        width: 50%;
+        padding-top: 18px;
+      }
+
+      .wire-reading {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        height: 100%;
+        padding-top: 20px;
+      }
+
+      .wire-reading div {
+        border-top: 2px solid var(--espresso);
+        padding-top: 6px;
+      }
+
+      .wire-reading .big {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        line-height: 1;
+      }
+
+      .wire-budget {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: 92px;
+        height: 2px;
+        background: var(--border-strong);
+      }
+
+      .wire-budget::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: -3px;
+        width: 64%;
+        height: 8px;
+        background: var(--saffron);
+      }
+
+      .wire-slot {
+        position: absolute;
+        top: 112px;
+        width: 20%;
+        height: 42px;
+        border: 1px solid var(--border-strong);
+        background: var(--paper);
+      }
+
+      .wire-slot:nth-of-type(2) {
+        left: 12px;
+      }
+
+      .wire-slot:nth-of-type(3) {
+        left: 27%;
+      }
+
+      .wire-slot:nth-of-type(4) {
+        left: 52%;
+      }
+
+      .wire-slot:nth-of-type(5) {
+        left: 77%;
+      }
+
+      .shot-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 32px;
+      }
+
+      .shot-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--paper);
+        overflow: hidden;
+      }
+
+      .shot-color {
+        height: 96px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .shot-copy {
+        padding: 14px;
+      }
+
+      .shot-copy span {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: var(--saffron-deep);
+      }
+
+      .shot-copy h3 {
+        margin: 4px 0;
+        font-size: 1.1rem;
+      }
+
+      .shot-copy p {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .copy-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        margin-top: 32px;
+      }
+
+      .copy-grid h3 {
+        margin-bottom: 12px;
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .copy-options {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: option;
+      }
+
+      .copy-options li {
+        padding: 12px 0;
+        border-top: 1px solid var(--border);
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        line-height: 1.2;
+      }
+
+      .copy-options li::before {
+        counter-increment: option;
+        content: '0' counter(option);
+        display: block;
+        margin-bottom: 4px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: var(--saffron-deep);
+      }
+
+      .rule-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .rule-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        color: var(--cocoa);
+        font-size: 14px;
+      }
+
+      .decision-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 48px;
+        margin-top: 32px;
+      }
+
+      .decision {
+        padding: 16px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .decision h3 {
+        margin-bottom: 6px;
+        font-size: 1.2rem;
+      }
+
+      .decision p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .board-footer {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px 40px 48px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        line-height: 1.6;
+        letter-spacing: 0.02em;
+      }
+
+      @media (max-width: 960px) {
+        .intro,
+        .diagnosis-grid,
+        .reference-grid,
+        .type-grid,
+        .layout-grid,
+        .shot-grid,
+        .copy-grid,
+        .decision-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .collage {
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: auto;
+        }
+
+        .collage .collage-main {
+          grid-column: 1 / -1;
+          grid-row: auto;
+        }
+
+        .collage .collage-main img {
+          min-height: 320px;
+        }
+
+        .ref-card--wide {
+          grid-column: auto;
+          grid-template-columns: 1fr;
+        }
+
+        .ref-card--wide img {
+          height: 320px;
+        }
+
+        h1 {
+          max-width: 15ch;
+        }
+      }
+
+      @media (max-width: 620px) {
+        .board-header,
+        main,
+        .board-footer {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+
+        .board-header {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .board-meta {
+          text-align: left;
+        }
+
+        h1 {
+          font-size: 3rem;
+        }
+
+        h2 {
+          font-size: 2.2rem;
+        }
+
+        .feeling-list,
+        .borrow-leave,
+        .pairing {
+          grid-template-columns: 1fr;
+        }
+
+        .collage {
+          grid-template-columns: 1fr;
+        }
+
+        .collage .collage-main img {
+          min-height: 280px;
+        }
+
+        .component-strip {
+          align-items: stretch;
+        }
+
+        .demo-input,
+        .demo-meter {
+          width: 100%;
+          min-width: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="board-header">
+      <div class="board-brand">Skin Recipe</div>
+      <div class="board-meta">
+        Direction 02 · Daylight Clinic<br />
+        For approval · 1 December 2026
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="kicker">Visual direction / 02</p>
+          <h1>A warm daylight clinic for your skin and your budget.</h1>
+          <p class="lede">
+            Not a lab. Not a spa. A trusted practitioner reads your skin in
+            daylight and writes a routine that fits your month.
+          </p>
+          <ul class="feeling-list">
+            <li>Warm, not clinical</li>
+            <li>Specific, not luxurious</li>
+            <li>Nigerian daylight, not costume</li>
+            <li>Care before features</li>
+          </ul>
+        </div>
+        <div class="collage">
+          <figure class="collage-main">
+            <img
+              src="assets/nuban-1440.png"
+              alt="Nuban Beauty homepage with a full-bleed portrait of a dark-skinned woman holding makeup brushes."
+            />
+            <figcaption>
+              Nuban Beauty · real skin, full-bleed confidence, product in hand.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/the-ordinary.png"
+              alt="The Ordinary homepage with a large product still life and a promotional modal."
+            />
+            <figcaption>
+              The Ordinary · plain authority, product still life, huge type.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/paulas-choice.png"
+              alt="Paula's Choice homepage with a deep green panel, product still life and a sale banner."
+            />
+            <figcaption>
+              Paula’s Choice · expert guidance, cream and deep green, retail noise.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="diagnosis">
+        <p class="kicker">Why the current build misses</p>
+        <h2>It reads as a health dashboard, not a skincare brand.</h2>
+        <div class="diagnosis-grid">
+          <figure class="current-shot">
+            <img
+              src="assets/current-home.png"
+              alt="The current Skin Recipe homepage: a large headline, a sample data card, and no imagery."
+            />
+            <figcaption>
+              Current build, 1440px. Clear, accessible and honest — and still a
+              data card on a page.
+            </figcaption>
+          </figure>
+          <ol class="diagnosis-list">
+            <li>
+              <span>01</span>
+              <div>
+                <h3>The hero is a data card.</h3>
+                <p>
+                  Numbers first, skin nowhere. The product feels like a report,
+                  not care.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span>02</span>
+              <div>
+                <h3>Teal and mono read health-tech.</h3>
+                <p>
+                  The palette and type signal a dashboard before they signal a
+                  beauty brand.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span>03</span>
+              <div>
+                <h3>There is no touch.</h3>
+                <p>
+                  No texture, no product, no hands, no daylight. Beauty is sold
+                  through the senses before the feature list.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="references">
+        <p class="kicker">Reference study</p>
+        <h2>What the category actually does.</h2>
+        <div class="reference-grid">
+          <article class="ref-card ref-card--wide">
+            <figure>
+              <img
+                src="assets/nuban-390.png"
+                alt="Nuban Beauty on mobile: a full-screen portrait of a dark-skinned woman holding makeup brushes."
+              />
+              <figcaption>Nuban Beauty mobile · the portrait is the page.</figcaption>
+            </figure>
+            <div class="ref-copy">
+              <p class="ref-label">Nuban Beauty · Nigeria</p>
+              <h3>Confidence, before product.</h3>
+              <p>
+                A full-bleed portrait of dark skin, product in hand, a short
+                confident line. The face is the page; the shop button is
+                secondary. It feels like a beauty brand because it shows the
+                person the product is for.
+              </p>
+              <div class="borrow-leave">
+                <div>
+                  <h4>Borrow</h4>
+                  <ul>
+                    <li>Real dark skin, close crop</li>
+                    <li>Product in hand</li>
+                    <li>Short, confident copy</li>
+                    <li>Mobile-first full-bleed image</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Leave</h4>
+                  <ul>
+                    <li>Bridal glam styling</li>
+                    <li>Blue AI button</li>
+                    <li>Red chat bubble</li>
+                    <li>Dense currency switcher</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ref-card">
+            <figure>
+              <img
+                src="assets/the-ordinary.png"
+                alt="The Ordinary homepage with a large promotional modal over a product still life."
+              />
+              <figcaption>The Ordinary · clinical formulations with integrity.</figcaption>
+            </figure>
+            <div class="ref-copy">
+              <p class="ref-label">The Ordinary · clinical transparency</p>
+              <h3>Plain authority.</h3>
+              <p>
+                Huge type, white product still life, a campaign field of olive.
+                It says: the formula is the story. No faces, no poetry.
+              </p>
+              <div class="borrow-leave">
+                <div>
+                  <h4>Borrow</h4>
+                  <ul>
+                    <li>Ingredient honesty</li>
+                    <li>Product-as-hero still life</li>
+                    <li>High-contrast type</li>
+                    <li>No fluff</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Leave</h4>
+                  <ul>
+                    <li>Cold white</li>
+                    <li>Promo modal</li>
+                    <li>Gift-with-purchase noise</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ref-card">
+            <figure>
+              <img
+                src="assets/paulas-choice.png"
+                alt="Paula's Choice homepage with a deep green panel, product still life and a sale banner."
+              />
+              <figcaption>Paula’s Choice · expert guidance under retail noise.</figcaption>
+            </figure>
+            <div class="ref-copy">
+              <p class="ref-label">Paula’s Choice · expert guidance</p>
+              <h3>Authority, buried under retail.</h3>
+              <p>
+                A deep green panel and cream product still life give authority;
+                the discount banners fight it. The lesson is the quiet panel,
+                not the sale.
+              </p>
+              <div class="borrow-leave">
+                <div>
+                  <h4>Borrow</h4>
+                  <ul>
+                    <li>Expert guidance</li>
+                    <li>Deep green and cream</li>
+                    <li>Product still life</li>
+                    <li>Plain promises</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Leave</h4>
+                  <ul>
+                    <li>30% off</li>
+                    <li>Free gifts</li>
+                    <li>Snow and urgency</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ref-card ref-card--text">
+            <div class="ref-copy">
+              <p class="ref-label">Aesop / Tatcha · not captured</p>
+              <h3>Warm minimalism, ritual pacing.</h3>
+              <p>
+                Aesop blocked automated capture and Tatcha timed out. From the
+                category: amber glass, warm neutrals, editorial serif, slow
+                product still life, a sense of ritual.
+              </p>
+              <div class="borrow-leave">
+                <div>
+                  <h4>Borrow</h4>
+                  <ul>
+                    <li>Warm minimalism</li>
+                    <li>Tactility</li>
+                    <li>Ritual pacing</li>
+                    <li>Editorial serif</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Leave</h4>
+                  <ul>
+                    <li>Luxury distance</li>
+                    <li>Price mystique</li>
+                    <li>Apothecary cosplay</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ref-card ref-card--text">
+            <div class="ref-copy">
+              <p class="ref-label">Topicals · not captured</p>
+              <h3>Colour courage, unashamed skin.</h3>
+              <p>
+                The official domain was parked during capture. From the
+                category: bold colour, real skin, humour, direct copy.
+              </p>
+              <div class="borrow-leave">
+                <div>
+                  <h4>Borrow</h4>
+                  <ul>
+                    <li>Colour courage</li>
+                    <li>Unashamed skin</li>
+                    <li>Direct copy</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Leave</h4>
+                  <ul>
+                    <li>Memes</li>
+                    <li>Stickers</li>
+                    <li>Gen-Z hype</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="palette">
+        <p class="kicker">Palette</p>
+        <h2>Bone, espresso, saffron.</h2>
+        <p class="palette-note">
+          Warm skin-adjacent neutrals carry the page. Saffron is for action,
+          focus and annotation — never a large background. The semantic colours
+          stay separate and always carry a word.
+        </p>
+
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="swatch-color" style="background: #f7f1e7"></div>
+            <div class="swatch-info">
+              <strong>Bone</strong>
+              <code>#F7F1E7</code>
+              <small>Page surface</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #fffcf7"></div>
+            <div class="swatch-info">
+              <strong>Paper</strong>
+              <code>#FFFCF7</code>
+              <small>Cards and reading sheets</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #e9dfd0"></div>
+            <div class="swatch-info">
+              <strong>Sand</strong>
+              <code>#E9DFD0</code>
+              <small>Sunken panels, dividers</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #211a14"></div>
+            <div class="swatch-info">
+              <strong>Espresso</strong>
+              <code>#211A14</code>
+              <small>Ink, body text</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #6b5c4b"></div>
+            <div class="swatch-info">
+              <strong>Muted cocoa</strong>
+              <code>#6B5C4B</code>
+              <small>Secondary text</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #d99a1a"></div>
+            <div class="swatch-info">
+              <strong>Saffron</strong>
+              <code>#D99A1A</code>
+              <small>Primary action, rules</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #8a5200"></div>
+            <div class="swatch-info">
+              <strong>Saffron deep</strong>
+              <code>#8A5200</code>
+              <small>Links, small annotations</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #8a735c"></div>
+            <div class="swatch-info">
+              <strong>Border strong</strong>
+              <code>#8A735C</code>
+              <small>Inputs, focus, controls</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #2f7a4f"></div>
+            <div class="swatch-info">
+              <strong>Ready</strong>
+              <code>#2F7A4F</code>
+              <small>Passed, available</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #8a4f00"></div>
+            <div class="swatch-info">
+              <strong>Warning</strong>
+              <code>#8A4F00</code>
+              <small>Retake, estimate, pending</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #a62b22"></div>
+            <div class="swatch-info">
+              <strong>Blocker</strong>
+              <code>#A62B22</code>
+              <small>Error, failed, stop</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="swatch-grid dark-row">
+          <div class="swatch">
+            <div class="swatch-color" style="background: #16110d"></div>
+            <div class="swatch-info">
+              <strong>Night espresso</strong>
+              <code>#16110D</code>
+              <small>Dark surface</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #211a14"></div>
+            <div class="swatch-info">
+              <strong>Dark paper</strong>
+              <code>#211A14</code>
+              <small>Dark cards</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #2a2119"></div>
+            <div class="swatch-info">
+              <strong>Dark sand</strong>
+              <code>#2A2119</code>
+              <small>Dark sunken panels</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #f7f1e7"></div>
+            <div class="swatch-info">
+              <strong>Bone light</strong>
+              <code>#F7F1E7</code>
+              <small>Dark ink and body</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #f2c14e"></div>
+            <div class="swatch-info">
+              <strong>Saffron light</strong>
+              <code>#F2C14E</code>
+              <small>Dark primary action</small>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #3a2a0e"></div>
+            <div class="swatch-info">
+              <strong>Saffron night</strong>
+              <code>#3A2A0E</code>
+              <small>Dark annotation wash</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="component-strip">
+          <div class="strip-label">Light components · 4px radius · 48px targets</div>
+          <span class="demo-btn demo-btn--primary">Scan my skin</span>
+          <span class="demo-btn demo-btn--secondary">See how it works</span>
+          <span class="demo-pill">Passed</span>
+          <span class="demo-pill demo-pill--warning">Retake</span>
+          <span class="demo-input">₦ 25,000</span>
+          <span class="demo-meter" role="img" aria-label="Sample meter at 64 percent">
+            <span></span>
+          </span>
+        </div>
+
+        <p class="fine-print">
+          <strong>Override note.</strong> Saffron and bone replace the teal
+          system. They come from Nigerian daylight, shea and turmeric; the
+          accent is a clear marigold used for actions and annotation, not the
+          cream-and-terracotta reflex. Record the reason in
+          <code>design/projects/skinrecipe.json</code>. Contrast: 22/22 text and
+          control pairs pass 4.5:1 / 3:1.
+        </p>
+      </section>
+
+      <section id="type">
+        <p class="kicker">Type</p>
+        <h2>A warm serif, a plain body, a precise number.</h2>
+        <p class="palette-note">
+          Three serif options, same headline. Newsreader is the recommendation:
+          warm and literary without the thin-luxury beauty template. Public Sans
+          keeps scores and instructions plain; IBM Plex Mono keeps naira and day
+          counts aligned.
+        </p>
+
+        <div class="type-grid">
+          <article class="type-card recommended">
+            <div class="type-tag">Recommended</div>
+            <h3>Newsreader</h3>
+            <p class="type-sample type-sample--newsreader">
+              Skin, read in daylight.
+            </p>
+            <p class="type-body">
+              A free photo reading of texture, pores, oiliness and pigmentation.
+              ₦1,500 unlocks a morning and evening routine built from in-stock
+              Nigerian partners, inside your budget.
+            </p>
+            <p class="type-mono">₦25,000 · 64 / 100 · Day 21</p>
+            <p class="type-note">Warm, literary, low contrast. The daylight clinic voice.</p>
+          </article>
+
+          <article class="type-card">
+            <h3>Petrona</h3>
+            <p class="type-sample type-sample--petrona">
+              Skin, read in daylight.
+            </p>
+            <p class="type-body">
+              A free photo reading of texture, pores, oiliness and pigmentation.
+              ₦1,500 unlocks a morning and evening routine built from in-stock
+              Nigerian partners, inside your budget.
+            </p>
+            <p class="type-mono">₦25,000 · 64 / 100 · Day 21</p>
+            <p class="type-note">Softer, rounder, friendlier. Less editorial, more everyday.</p>
+          </article>
+
+          <article class="type-card">
+            <h3>Literata</h3>
+            <p class="type-sample type-sample--literata">
+              Skin, read in daylight.
+            </p>
+            <p class="type-body">
+              A free photo reading of texture, pores, oiliness and pigmentation.
+              ₦1,500 unlocks a morning and evening routine built from in-stock
+              Nigerian partners, inside your budget.
+            </p>
+            <p class="type-mono">₦25,000 · 64 / 100 · Day 21</p>
+            <p class="type-note">Sturdier, bookish, highly readable. More utility, less atmosphere.</p>
+          </article>
+        </div>
+
+        <div class="pairing">
+          <div>
+            <strong>Display</strong>
+            <span>Newsreader 500 / 600, tight leading, −0.03em</span>
+          </div>
+          <div>
+            <strong>Body</strong>
+            <span>Public Sans 400 / 500 / 600, 16px floor</span>
+          </div>
+          <div>
+            <strong>Numbers</strong>
+            <span>IBM Plex Mono 400 / 600, tabular</span>
+          </div>
+        </div>
+        <p class="fine-print">
+          Do not use Inter, Geist, Space Grotesk, Instrument Serif or Fraunces.
+          Do not set the serif thin or italic everywhere; one italic line at most.
+        </p>
+      </section>
+
+      <section id="layouts">
+        <p class="kicker">Layout language</p>
+        <h2>Paper, measure, annotation.</h2>
+        <p class="palette-note">
+          The product is a reading and a recipe, so the interface should feel
+          like a consultation sheet: a large finding, a measured budget, a
+          saffron annotation. It should not feel like four equal dashboard
+          cards.
+        </p>
+
+        <div class="layout-grid">
+          <article class="layout-card">
+            <div class="wireframe">
+              <div class="wire-image"></div>
+              <div class="wire-note"></div>
+              <div class="wire-left">
+                <div class="wire-line wire-line--title"></div>
+                <div class="wire-line"></div>
+                <div class="wire-line wire-line--short"></div>
+                <div class="wire-line wire-line--tiny"></div>
+                <div class="wire-btn"></div>
+              </div>
+            </div>
+            <h3>The image carries the feeling.</h3>
+            <p>
+              A 60/40 hero. Headline and CTA on bone; a macro skin or still-life
+              image bleeds to the edge; a small paper reading card overlaps the
+              image with a saffron rule.
+            </p>
+          </article>
+
+          <article class="layout-card">
+            <div class="wireframe">
+              <div class="wire-line wire-line--title" style="width: 52%"></div>
+              <div class="wire-reading">
+                <div>
+                  <div class="big">64</div>
+                  <div class="wire-line" style="margin-top: 8px"></div>
+                  <div class="wire-line wire-line--short"></div>
+                </div>
+                <div>
+                  <div class="wire-line"></div>
+                  <div class="wire-line"></div>
+                  <div class="wire-line wire-line--short"></div>
+                  <div class="wire-line"></div>
+                </div>
+              </div>
+            </div>
+            <h3>A consultation sheet, not four cards.</h3>
+            <p>
+              One large texture score, a list of findings, the budget measure,
+              then the unlock. On mobile it becomes a single column with the
+              number first.
+            </p>
+          </article>
+
+          <article class="layout-card">
+            <div class="wireframe">
+              <div class="wire-line wire-line--title" style="width: 44%"></div>
+              <div class="wire-budget"></div>
+              <div class="wire-slot"></div>
+              <div class="wire-slot"></div>
+              <div class="wire-slot"></div>
+              <div class="wire-slot"></div>
+            </div>
+            <h3>The budget rail is the signature.</h3>
+            <p>
+              Tick marks in mono, a saffron fill, four slot labels. Before
+              unlock it shows coverage; after unlock it swaps in named products
+              and prices.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="imagery">
+        <p class="kicker">Photography</p>
+        <h2>Macro texture and still life. No faces, no stock.</h2>
+        <p class="palette-note">
+          The current build has no touch. These five shots give the page its
+          skin without using a stock face or a full portrait. Shoot on a phone
+          with a macro clip in indirect window light if there is no budget.
+        </p>
+
+        <div class="shot-grid">
+          <article class="shot-card">
+            <div class="shot-color" style="background: #c98a5a"></div>
+            <div class="shot-copy">
+              <span>01 · Skin</span>
+              <h3>Macro skin, no identity</h3>
+              <p>
+                Cheek, jaw or forearm; deep skin; side daylight; visible
+                texture and fine hair; no retouching; consent.
+              </p>
+            </div>
+          </article>
+          <article class="shot-card">
+            <div class="shot-color" style="background: #f6e7c4"></div>
+            <div class="shot-copy">
+              <span>02 · Texture</span>
+              <h3>Cream, gel, water</h3>
+              <p>
+                Swatches on glass or paper; white cream, clear gel, saffron oil;
+                close crop; window light.
+              </p>
+            </div>
+          </article>
+          <article class="shot-card">
+            <div class="shot-color" style="background: #211a14"></div>
+            <div class="shot-copy">
+              <span>03 · Product</span>
+              <h3>Still life</h3>
+              <p>
+                Unlabelled sample packaging on bone paper; espresso shadows;
+                one saffron object; no labels or prices.
+              </p>
+            </div>
+          </article>
+          <article class="shot-card">
+            <div class="shot-color" style="background: #8a735c"></div>
+            <div class="shot-copy">
+              <span>04 · Hands</span>
+              <h3>Hands at work</h3>
+              <p>
+                Applying cream, holding a bottle, writing a recipe card; dark
+                skin; no face; no jewellery.
+              </p>
+            </div>
+          </article>
+          <article class="shot-card">
+            <div class="shot-color" style="background: #e9dfd0"></div>
+            <div class="shot-copy">
+              <span>05 · Paper</span>
+              <h3>Annotation</h3>
+              <p>
+                A consultation card with mono numbers and a saffron line; the
+                budget measure as a physical prop.
+              </p>
+            </div>
+          </article>
+        </div>
+        <p class="fine-print">
+          No stock, no full faces, no before/after, no retouching, no “flawless”
+          skin. Warm indirect daylight, true skin tones, soft shadows. Avoid
+          teal-orange grading and golden-hour orange.
+        </p>
+      </section>
+
+      <section id="copy">
+        <p class="kicker">Copy</p>
+        <h2>Warm, specific, unhurried.</h2>
+        <div class="copy-grid">
+          <div>
+            <h3>Hero options</h3>
+            <ol class="copy-options">
+              <li>
+                Skin, read in daylight.
+                <span class="fine-print" style="display:block;margin-top:6px;border:0;padding:0;">
+                  Recommended. Short, sensory, ties directly to the lighting
+                  gate.
+                </span>
+              </li>
+              <li>
+                A clear read on your skin. A routine that fits your budget.
+              </li>
+              <li>Your skin. Your budget. One clear routine.</li>
+            </ol>
+            <p class="palette-note">
+              Subhead: “A free photo reading of texture, pores, oiliness and
+              pigmentation. ₦1,500 unlocks a morning and evening routine built
+              from in-stock Nigerian partners, inside your budget.”
+            </p>
+          </div>
+          <div>
+            <h3>Voice rules</h3>
+            <ul class="rule-list">
+              <li>Warm, specific, non-judgemental.</li>
+              <li>Say “reading”, never “diagnosis”.</li>
+              <li>Say “routine”, never “journey” or “transformation”.</li>
+              <li>Say “fits your month”, not “budget-friendly”.</li>
+              <li>No “glow”, “flawless”, “glass skin”, “miracle”.</li>
+              <li>No urgency, countdowns or “only 2 left”.</li>
+              <li>No promise of a result date; always “estimate”.</li>
+            </ul>
+            <p class="palette-note">
+              CTA labels: “Scan my skin”, “Unlock my routine”, “Add to
+              calendar”. One label per intent.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="decisions">
+        <p class="kicker">Decision</p>
+        <h2>Approve the direction, then I rebuild the surfaces.</h2>
+        <div class="decision-grid">
+          <div class="decision">
+            <h3>1. The direction</h3>
+            <p>
+              Warm daylight clinic. Bone, espresso, saffron. Serif display,
+              plain body, mono numbers. Macro texture and still life. Visibly
+              Nigerian through light and skin, not costume.
+            </p>
+          </div>
+          <div class="decision">
+            <h3>2. The serif</h3>
+            <p>
+              Newsreader (recommended), Petrona, or Literata. Once chosen, the
+              other two are removed.
+            </p>
+          </div>
+          <div class="decision">
+            <h3>3. The saffron override</h3>
+            <p>
+              Approve the recorded override of the cream-and-terracotta default,
+              with the reason above. If not, choose a different accent.
+            </p>
+          </div>
+          <div class="decision">
+            <h3>4. Photography</h3>
+            <p>
+              Shoot the five frames, commission them, or use temporary CSS art
+              until the shoot. No stock and no generated faces.
+            </p>
+          </div>
+          <div class="decision">
+            <h3>5. What changes next</h3>
+            <p>
+              Update the profile tokens and radii, rebuild the home, scan and
+              preview surfaces, and keep the working flow, API and
+              accessibility. The moodboard is not the product.
+            </p>
+          </div>
+          <div class="decision">
+            <h3>6. What stays</h3>
+            <p>
+              Guest scan, image deletion, scores only, the budget rail, the
+              copy honesty, the 44px targets and the contrast floors.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="board-footer">
+      Reference captures are for internal direction study only, not for
+      publication. Aesop blocked automated capture; Tatcha timed out; the
+      Topicals domain was parked. Palette checked with
+      <code>scripts/contrast_check.py</code>: 22/22 pairs pass.
+    </footer>
+  </body>
+</html>

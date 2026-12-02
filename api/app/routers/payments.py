@@ -1,0 +1,290 @@
+import hashlib
+import hmac
+import json
+from uuid import uuid4
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from ..auth import AuthUser, current_user
+from ..config import get_settings
+from ..schemas.payments import (
+    AccountOut,
+    PaymentInitializeRequest,
+    PaymentInitializeResponse,
+    PaymentVerifyRequest,
+    PaymentVerifyResponse,
+    PromoStatus,
+    RecipeLookupResponse,
+)
+from ..services import paystack
+from ..services.engine.budget import RECIPE_FEE_NGN, select_routine
+from ..services.entitlements import (
+    claim_promo,
+    create_recipe,
+    get_recipe,
+    get_recipe_by_reference,
+    mark_demo_paid,
+    mark_paid,
+    promo_status,
+    upsert_user,
+)
+
+router = APIRouter(prefix="/api/v1/payments", tags=["payments"])
+settings = get_settings()
+
+
+def _routine_for(payload: PaymentInitializeRequest) -> dict[str, object]:
+    routine = select_routine(
+        skin_type=payload.skin_type,
+        concerns=payload.concerns,
+        budget_ngn=payload.budget_ngn,
+        include_products=True,
+        scan=payload.scan.model_dump() if payload.scan else None,
+    )
+    if not routine["feasible"]:
+        raise HTTPException(status_code=400, detail=routine["message"])
+    return routine
+
+
+def _require_email(user: AuthUser) -> str:
+    email = (user.email or "").strip()
+    if not email:
+        raise HTTPException(
+            status_code=400,
+            detail="Add an email to your account before unlocking a recipe.",
+        )
+    return email
+
+
+@router.get("/promo", response_model=PromoStatus)
+def promo() -> dict[str, int]:
+    return promo_status()
+
+
+@router.get("/me", response_model=AccountOut)
+def me(user: AuthUser = Depends(current_user)) -> dict[str, object]:
+    upsert_user(user.uid, user.email, user.name)
+    return {"uid": user.uid, "email": user.email, "name": user.name}
+
+
+@router.post("/initialize", response_model=PaymentInitializeResponse)
+def initialize(
+    payload: PaymentInitializeRequest,
+    user: AuthUser = Depends(current_user),
+) -> dict[str, object]:
+    email = _require_email(user)
+    upsert_user(user.uid, email, user.name)
+    routine = _routine_for(payload)
+
+    entitled, remaining = claim_promo(user.uid)
+    if entitled:
+        recipe_id = create_recipe(
+            firebase_uid=user.uid,
+            email=email,
+            guest_token=payload.guest_token,
+            reference=None,
+            status="free",
+            amount_ngn=0,
+            payload={"routine": routine, "promo": True},
+        )
+        return {
+            "status": "free",
+            "recipe_id": recipe_id,
+            "recipe": routine,
+            "message": "Your launch recipe is free.",
+            "promo_remaining": remaining,
+        }
+
+    if settings.paystack_secret_key:
+        reference = f"SR-{uuid4().hex[:16].upper()}"
+        recipe_id = create_recipe(
+            firebase_uid=user.uid,
+            email=email,
+            guest_token=payload.guest_token,
+            reference=reference,
+            status="pending",
+            amount_ngn=RECIPE_FEE_NGN,
+            payload={"routine": routine, "promo": False},
+        )
+        callback_url = (
+            f"{settings.app_public_url.rstrip('/')}/payment/callback"
+        )
+        try:
+            data = paystack.initialize(
+                email=email,
+                amount_kobo=RECIPE_FEE_NGN * 100,
+                reference=reference,
+                callback_url=callback_url,
+                metadata={
+                    "recipe_id": recipe_id,
+                    "firebase_uid": user.uid,
+                    "product": "Skin Recipe routine",
+                },
+            )
+        except paystack.PaystackError as error:
+            raise HTTPException(status_code=502, detail=str(error)) from error
+
+        return {
+            "status": "pending",
+            "recipe_id": recipe_id,
+            "reference": reference,
+            "authorization_url": data.get("authorization_url"),
+            "access_code": data.get("access_code"),
+            "message": (
+                f"Complete the ₦{RECIPE_FEE_NGN:,} payment to open your "
+                "routine."
+            ),
+            "promo_remaining": remaining,
+        }
+
+    if settings.demo_unlock:
+        reference = f"DEMO-{uuid4().hex[:12].upper()}"
+        recipe_id = create_recipe(
+            firebase_uid=user.uid,
+            email=email,
+            guest_token=payload.guest_token,
+            reference=reference,
+            status="demo",
+            amount_ngn=0,
+            payload={"routine": routine, "promo": False, "demo": True},
+        )
+        return {
+            "status": "demo",
+            "recipe_id": recipe_id,
+            "reference": reference,
+            "recipe": routine,
+            "message": "Demo unlock. Payments are not configured.",
+            "promo_remaining": remaining,
+        }
+
+    raise HTTPException(
+        status_code=503,
+        detail=(
+            "Payments are not configured yet. Add a Paystack key or enable "
+            "the demo unlock."
+        ),
+    )
+
+
+@router.post("/verify", response_model=PaymentVerifyResponse)
+def verify(
+    payload: PaymentVerifyRequest,
+    user: AuthUser = Depends(current_user),
+) -> dict[str, object]:
+    recipe = get_recipe_by_reference(payload.reference)
+    if not recipe:
+        raise HTTPException(status_code=404, detail="Recipe not found.")
+    if recipe["firebase_uid"] != user.uid:
+        raise HTTPException(status_code=403, detail="This recipe is not yours.")
+
+    routine = (recipe["payload"] or {}).get("routine")
+    if recipe["status"] in {"free", "paid", "demo"}:
+        return {
+            "status": recipe["status"],
+            "recipe_id": recipe["id"],
+            "recipe": routine,
+            "message": "Your routine is ready.",
+        }
+
+    if payload.reference.startswith("DEMO-"):
+        if not settings.demo_unlock:
+            raise HTTPException(status_code=403, detail="Demo unlock is off.")
+        updated = mark_demo_paid(payload.reference)
+        return {
+            "status": "demo",
+            "recipe_id": updated["id"] if updated else recipe["id"],
+            "recipe": routine,
+            "message": "Demo unlock. Payments are not configured.",
+        }
+
+    if not settings.paystack_secret_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Payments are not configured yet.",
+        )
+
+    try:
+        data = paystack.verify(payload.reference)
+    except paystack.PaystackError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+    if data.get("status") != "success":
+        raise HTTPException(
+            status_code=402,
+            detail="That payment was not completed.",
+        )
+    expected_kobo = int(recipe["amount_ngn"]) * 100
+    if int(data.get("amount") or 0) < expected_kobo:
+        raise HTTPException(
+            status_code=402,
+            detail="The payment amount does not match the recipe fee.",
+        )
+
+    updated = mark_paid(payload.reference)
+    return {
+        "status": "paid",
+        "recipe_id": updated["id"] if updated else recipe["id"],
+        "recipe": routine,
+        "message": "Payment confirmed. Your routine is ready.",
+    }
+
+
+def _valid_signature(
+    raw_body: bytes,
+    signature: str | None,
+    secret: str | None,
+) -> bool:
+    if not signature or not secret:
+        return False
+    expected = hmac.new(
+        secret.encode("utf-8"), raw_body, hashlib.sha512
+    ).hexdigest()
+    return hmac.compare_digest(expected, signature)
+
+
+@router.post("/webhook")
+async def webhook(request: Request) -> dict[str, object]:
+    """Paystack charge.success.
+
+    The callback verify already handles the normal return. The webhook covers a
+    browser that closes before the callback, so a paid recipe is never left
+    pending.
+    """
+    raw = await request.body()
+    signature = request.headers.get("x-paystack-signature")
+    if not _valid_signature(raw, signature, settings.paystack_secret_key):
+        raise HTTPException(status_code=401, detail="Invalid signature.")
+
+    try:
+        payload = json.loads(raw)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail="Invalid payload.") from error
+
+    if payload.get("event") != "charge.success":
+        return {"ok": True, "ignored": True}
+
+    data = payload.get("data") or {}
+    reference = data.get("reference")
+    recipe = get_recipe_by_reference(reference) if reference else None
+    if not recipe:
+        return {"ok": True, "ignored": True}
+
+    if int(data.get("amount") or 0) < int(recipe["amount_ngn"]) * 100:
+        raise HTTPException(status_code=400, detail="Amount mismatch.")
+
+    mark_paid(reference)
+    return {"ok": True}
+
+
+@router.get("/recipe/{recipe_id}", response_model=RecipeLookupResponse)
+def lookup(
+    recipe_id: str,
+    user: AuthUser = Depends(current_user),
+) -> dict[str, object]:
+    recipe = get_recipe(recipe_id)
+    if not recipe or recipe["firebase_uid"] != user.uid:
+        raise HTTPException(status_code=404, detail="Recipe not found.")
+    return {
+        "status": recipe["status"],
+        "recipe": (recipe["payload"] or {}).get("routine"),
+    }

@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: skinrecipe-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r api/requirements.txt && python scripts/fetch_model.py
+    startCommand: uvicorn api.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: SKINRECIPE_ENVIRONMENT
+        value: production
+      - key: SKINRECIPE_CORS_ORIGINS
+        sync: false
+      - key: SKINRECIPE_DATABASE_URL
+        sync: false
+      - key: SKINRECIPE_PAYSTACK_SECRET_KEY
+        sync: false
+      - key: SKINRECIPE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: SKINRECIPE_FIREBASE_CREDENTIALS_JSON
+        sync: false
+      - key: SKINRECIPE_ALLOW_INSECURE_AUTH
+        value: "false"
+      - key: SKINRECIPE_APP_PUBLIC_URL
+        sync: false
+      - key: SKINRECIPE_PROMO_FREE_SLOTS
+        value: "100"
+      - key: SKINRECIPE_DEMO_UNLOCK
+        value: "false"

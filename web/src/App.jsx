@@ -1,0 +1,33 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout.jsx'
+import Home from './pages/Home.jsx'
+import Scan from './pages/Scan.jsx'
+import Preview from './pages/Preview.jsx'
+import Recipe from './pages/Recipe.jsx'
+import PaymentCallback from './pages/PaymentCallback.jsx'
+import Legal from './pages/Legal.jsx'
+import NotFound from './pages/NotFound.jsx'
+import { ScanProvider } from './state/ScanContext.jsx'
+import { ScanModalProvider } from './state/ScanModalContext.jsx'
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScanProvider>
+        <ScanModalProvider>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="scan" element={<Scan />} />
+              <Route path="preview" element={<Preview />} />
+              <Route path="recipe" element={<Recipe />} />
+              <Route path="payment/callback" element={<PaymentCallback />} />
+              <Route path="legal" element={<Legal />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </ScanModalProvider>
+      </ScanProvider>
+    </BrowserRouter>
+  )
+}

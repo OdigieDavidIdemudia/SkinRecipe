@@ -1,0 +1,437 @@
+{
+  "$schema": "design-standard-v3",
+  "meta": {
+    "name": "Portable Design Standard",
+    "version": "3.1.0",
+    "decided": "2026-12-01",
+    "purpose": "A reusable design standard for any new project. It defines the process, the questions that must be asked, the bans, the responsive and accessibility floors, and the review gates. It contains no product-specific colours, copy, legal details or brand assets; those live in a project profile.",
+    "reuse": [
+      "Copy this design/ folder into the new repository unchanged.",
+      "Run the discovery gate in 0_discovery. Do not write UI first.",
+      "Create projects/<project>.json from projects/_template.json and fill it with the answers and tokens.",
+      "Build, then run the audit in 9_review_and_audit. P0 failures block the change."
+    ],
+    "precedence": [
+      "standard.json (rules; cannot be waived)",
+      "projects/<name>.json (values, brand, legal operator, recorded overrides)",
+      "marketing-standard.json",
+      "legal_standard.json",
+      "publication-standard.json"
+    ],
+    "provenanceFile": "design/SOURCES.md",
+    "questionsFile": "design/DISCOVERY.md"
+  },
+
+  "sources": [
+    { "id": "AS", "repo": "Vanszs/AntiSlopUI", "contributes": "deterministic banned-pattern gates, motion table, contrast floors, audit format" },
+    { "id": "UX", "repo": "arham777/ui-ux-kit", "contributes": "hard bans, countable limits, depth-before-borders, one direction document" },
+    { "id": "AAD", "repo": "huyhoangnhh98/anti-ai-design", "contributes": "responsive rules, utility-screen composition, interaction states" },
+    { "id": "CP", "repo": "debgotwired/clean-and-personal", "contributes": "mobile-first, 320px floor, semantics, reduced motion" },
+    { "id": "NS", "repo": "agshinrajabov/no-slop-design", "contributes": "register (R1-R4), interaction depth, six-axis craft score, over-correction ban" },
+    { "id": "TS", "repo": "Leonxlnx/taste-skill", "contributes": "classify the business, plan screens before markup, real product imagery, checker before handover" },
+    { "id": "GJ", "repo": "AThevon/genjutsu", "contributes": "interaction thesis approved before code, motion gates, tells field guide" },
+    { "id": "MS", "repo": "miqdadbadjuber/anti-slop", "contributes": "direction file is mandatory before shipping, UI/copy/code rule split" },
+    { "id": "AV", "repo": "funboy322/avoid-ai-design", "contributes": "second-order defaults catalogue, 81-tell scan, React/Tailwind fixes" },
+    { "id": "IM", "repo": "pbakaus/impeccable", "contributes": "shape/init/document/critique/audit/polish/harden commands, scored review" },
+    { "id": "RD", "repo": "radix-ui/primitives", "contributes": "accessible primitives for dialogs, menus, tabs, focus management" },
+    { "id": "RS", "repo": "adobe/react-spectrum", "contributes": "adaptive, accessible component patterns and React Aria behaviour" },
+    { "id": "REF", "repo": "bradtraversy/design-resources-for-developers, hqasmei/awesome-design-resources, nicolesaidy/awesome-web-design, noahelhadedy/347-design-inspiration-sites", "contributes": "reference catalogues only; no normative rule" }
+  ],
+
+  "0_discovery": {
+    "gate": "BLOCKING",
+    "rule": "Ask before designing or writing interface code. No screen, component, token or copy line is built until the answers are recorded in projects/<name>.json > discovery. If an answer is missing, ask again. Never infer, never fill a gap with a default because it looks plausible.",
+    "why": "Every source repo in design/SOURCES.md starts the same way: establish the brief, the register and the direction first. genjutsu calls it the interaction thesis; miqdad's anti-slop requires a direction file before UI is shippable; impeccable's first command is shape; no-slop classifies the business and register before layout.",
+    "mustAsk": [
+      "What is the product, in one sentence a stranger would understand?",
+      "Who is the primary user, on what device, in what environment?",
+      "What is the single most important action on the main screen?",
+      "What exists today: brand assets, logo, colours, fonts, copy, data, screenshots?",
+      "Which surfaces are in scope: marketing, app, admin, publication, legal?",
+      "What register fits the product: utility, composed, expressive or experimental?",
+      "Which category does the product sit in (beauty, security, productivity, finance, commerce, care, culture, industrial), and what tone does that audience expect?",
+      "What is the emotional job: reassure, excite, explain, or get out of the way?",
+      "What must never appear: banned words, competitor claims, regulated claims, imagery?",
+      "What proof exists today, and what must be labelled sample or omitted?",
+      "What are the technical constraints: framework, hosting, offline, languages, integrations?",
+      "What legal jurisdiction and data obligations apply?",
+      "What does success look like, measurably?",
+      "What is explicitly out of scope for this round?"
+    ],
+    "followUps": [
+      "When the answer is vague, ask for one concrete example.",
+      "When the user says 'you decide', offer two or three options with trade-offs and ask them to pick. Record the pick and the reason.",
+      "When the answer contradicts an earlier answer, stop and reconcile before building.",
+      "When a question does not apply, record N/A with a reason rather than leaving it blank."
+    ],
+    "record": "projects/<name>.json > discovery, with the date and who confirmed each answer.",
+    "template": "design/DISCOVERY.md",
+    "consequence": "A build without a completed discovery record is a draft, not deliverable. Audit item A0 fails and blocks release."
+  },
+
+  "1_audience_and_register": {
+    "audienceRule": "Write for the person who will use the screen, not for the person commissioning it. Name them in the profile: role, device, environment, reading level. A screen that addresses everyone addresses no one.",
+    "projectTheme": {
+      "required": true,
+      "why": "The category sets the tone before any colour is chosen. A makeup store and a security console should not share a default theme just because both use a card grid. Record the category and tone in the profile; no-slop's industry test and taste-skill's business classification are the model.",
+      "rules": [
+        "Record one primary category and, if useful, one secondary category in projects/<name>.json > theme.",
+        "The category is a starting point, not a costume. Take the tone and the reader's expectations, not the clichés.",
+        "Audience beats category. A security product for first-time buyers is calm and plain, not a hacker terminal.",
+        "Tone follows the job and the audience, never gender. No pink-for-women, blue-for-men, dark-for-security defaults.",
+        "If the product crosses categories, state which one wins for colour and which for type.",
+        "Every category has an 'avoid' list. A match is a FAIL unless the profile records an override."
+      ],
+      "categories": [
+        {
+          "id": "beauty_fashion",
+          "name": "Beauty, fashion, lifestyle",
+          "examples": ["makeup", "skincare", "clothing", "jewellery", "wellness"],
+          "tone": "warm, sensory, confident, editorial",
+          "palette": "warm neutrals, skin-adjacent tones, one saturated accent; light mode leads",
+          "type": "elegant display face with a clean body face; generous line height",
+          "imagery": "real product and texture photography; close crops; no stock faces",
+          "motion": "reveal on scroll, slow image transitions, no bounce",
+          "copy": "short, sensory, specific; describe the product, not the customer's insecurity",
+          "avoid": ["pink-washed 'feminine' default", "thin luxury serif everywhere", "stock model photos", "countdown urgency", "before/after shame copy"]
+        },
+        {
+          "id": "security_infrastructure",
+          "name": "Security, compliance, infrastructure",
+          "examples": ["security tooling", "audit", "monitoring", "identity", "infrastructure"],
+          "tone": "calm, precise, evidence-led",
+          "palette": "high-contrast neutrals, one signal colour reserved for state; dark mode is a choice, not a costume",
+          "type": "grotesque or technical sans; mono only for literal values",
+          "imagery": "real product UI, diagrams, logs; no hooded figures or padlock clip-art",
+          "motion": "minimal, 100-200ms; no ambient scanning lines",
+          "copy": "state the fact and the next action; no fear marketing",
+          "avoid": ["matrix-green terminal cosplay", "padlock and shield clip-art", "fake terminal output", "red everywhere", "'military-grade' claims"]
+        },
+        {
+          "id": "productivity_tools",
+          "name": "Productivity, developer tools, operations",
+          "examples": ["dashboards", "editors", "project tools", "automation"],
+          "tone": "quiet, fast, respectful of focus",
+          "palette": "neutral surfaces, one accent for action; density over decoration",
+          "type": "clear grotesque; mono for code and numbers",
+          "imagery": "product UI and keyboard hints; no abstract 3D blobs",
+          "motion": "state feedback only; nothing loops",
+          "copy": "verb-first labels; no hype; empty states explain the next step",
+          "avoid": ["purple SaaS gradient", "identical three-card feature grid", "gamified confetti", "fake productivity metrics"]
+        },
+        {
+          "id": "finance_legal_insurance",
+          "name": "Finance, legal, insurance",
+          "examples": ["banking", "payments", "legal services", "insurance", "tax"],
+          "tone": "sober, clear, unhurried",
+          "palette": "deep neutral plus a restrained accent; avoid alarm red as decoration",
+          "type": "serif or high-quality grotesque for headings; plain body",
+          "imagery": "real documents, people at work, product UI; no gavels or coin stacks",
+          "motion": "minimal; numbers may count only if the value is real",
+          "copy": "plain terms, explicit fees, no urgency; define jargon",
+          "avoid": ["fake authority crests", "stock handshake photos", "hidden fees", "green=profit clichés"]
+        },
+        {
+          "id": "commerce_marketplace",
+          "name": "Commerce and marketplaces",
+          "examples": ["shops", "classifieds", "booking", "delivery"],
+          "tone": "clear, product-led, trustworthy",
+          "palette": "neutral base; let product imagery carry colour",
+          "type": "readable sans; price and availability are visually dominant",
+          "imagery": "real listings, consistent aspect ratios, honest condition",
+          "motion": "fast feedback; no fake stock tickers",
+          "copy": "price, availability and delivery stated plainly; no false scarcity",
+          "avoid": ["countdown timers", "fake 'only 2 left'", "crossed-out fake prices", "stock smiling shoppers"]
+        },
+        {
+          "id": "health_care_education",
+          "name": "Health, care, education",
+          "examples": ["clinics", "therapy", "learning", "children's products"],
+          "tone": "calm, human, non-judgemental",
+          "palette": "soft neutrals, one clear accent; strong contrast for readability",
+          "type": "friendly but plain; large body text",
+          "imagery": "real settings and people with consent; no medical clip-art",
+          "motion": "gentle, optional, never flashing",
+          "copy": "plain language, no shame, no guarantees; state uncertainty",
+          "avoid": ["baby-blue clichés", "stock doctor pointing", "wellness miracle claims", "infantilising tone"]
+        },
+        {
+          "id": "culture_hospitality_events",
+          "name": "Culture, hospitality, events",
+          "examples": ["restaurants", "hotels", "festivals", "museums", "portfolios"],
+          "tone": "expressive, atmospheric, confident",
+          "palette": "art-directed; colour can carry the brand",
+          "type": "distinctive display face; body stays readable",
+          "imagery": "real photography, full-bleed where it earns it",
+          "motion": "one signature moment; parallax or reveal is allowed if it does not block",
+          "copy": "evocative but concrete; menus, dates and prices stay literal",
+          "avoid": ["generic 'luxury' serif template", "unsplash placeholders", "auto-playing video with sound", "fake awards"]
+        },
+        {
+          "id": "industrial_automotive_logistics",
+          "name": "Industrial, automotive, logistics",
+          "examples": ["vehicles", "parts", "fleet", "shipping", "field service"],
+          "tone": "durable, technical, plain-spoken",
+          "palette": "neutral or dark base, one utility accent; high contrast outdoors",
+          "type": "sturdy grotesque; mono for specs and numbers",
+          "imagery": "real vehicles, parts, maps and product UI; no chrome or racing clichés",
+          "motion": "minimal; no speed lines",
+          "copy": "specs, condition and cost; no horsepower poetry",
+          "avoid": ["racing stripes and speedometers", "chrome gradients", "dealer hype", "gendered 'family car' or 'man's car' framing"]
+        }
+      ],
+      "record": "projects/<name>.json > theme: { primary, secondary, tone, emotionalJob, avoid }"
+    },
+    "register": {
+      "description": "Pick one register before layout. It decides how loud the page can be and stops unrelated products from looking the same. Record the choice and the reason in the profile.",
+      "levels": [
+        { "id": "R1", "name": "Utility", "for": "tools, dashboards, forms, operational screens", "readsAs": "dense, calm, no hero", "effort": "1x" },
+        { "id": "R2", "name": "Composed", "for": "services, B2B, most marketing", "readsAs": "a structured page with one bold move", "effort": "1.5x" },
+        { "id": "R3", "name": "Expressive", "for": "hospitality, fashion, culture, brand sites", "readsAs": "full art direction, big type, a signature moment", "effort": "3-5x" },
+        { "id": "R4", "name": "Experimental", "for": "festivals, portfolios, launches", "readsAs": "bespoke navigation, scroll narrative, WebGL", "effort": "8-20x" }
+      ],
+      "rule": "Do not apply R3 or R4 treatment to an R1 surface. A utility screen that looks like a concept poster is a failed utility screen."
+    },
+    "interactionThesis": {
+      "gate": "BLOCKING for any surface with motion, a wizard, a dashboard or a persuasive page",
+      "rule": "Before code, write one paragraph: what the user does, what the interface does back, and the single signature interaction that performs the real job. Get it approved. This is genjutsu's interaction thesis and no-slop's interaction depth.",
+      "exceptions": "A static legal page or a plain form may record 'no interaction thesis required' with a reason."
+    },
+    "directionFile": {
+      "rule": "Every shippable UI has a direction record: audience, register, tokens, layout families, copy voice, proof policy and overrides. In this standard that is projects/<name>.json. No direction record, no ship. This is miqdad's DESIGN.md requirement and impeccable's init/document step.",
+      "minimum": ["audience", "register", "palette with rationale", "type pairing with rationale", "three layout families for long pages", "proof policy", "overrides"]
+    }
+  },
+
+  "2_bans": {
+    "description": "Hard filter. Any match on a user-facing screen is a FAIL unless the project profile records an explicit override with a reason. Bans are grouped by the repo that documents them.",
+    "firstOrder": [
+      { "rule": "No gradient text or gradient headlines", "source": "AS H2/T2" },
+      { "rule": "No purple, indigo or violet accent and no blue-cyan gradient unless a supplied brand asset requires it", "source": "AS C1/C2" },
+      { "rule": "No glow blobs, mesh or aurora background art behind a hero", "source": "NS, AS" },
+      { "rule": "No emoji as icons, logos or status marks", "source": "AS I1, AAD" },
+      { "rule": "No mixed icon families; one stroke set, consistent weight", "source": "AS I1, UX" },
+      { "rule": "No nested cards (card in card in card)", "source": "UX" },
+      { "rule": "No repeated identical three-column feature grid", "source": "AS K1, AAD" },
+      { "rule": "No pill buttons everywhere; pills are for status only", "source": "AS B3" },
+      { "rule": "No stock photography, placeholder images or generic illustration packs", "source": "AAD, NS" },
+      { "rule": "No shadow blur above 20px and no decorative hard offset shadow", "source": "AAD, AS" },
+      { "rule": "No text below 4.5:1 contrast, including muted text", "source": "AS C7, UX" },
+      { "rule": "No removed focus outline", "source": "NS, MS" },
+      { "rule": "No reveal animation that leaves the page blank if the script fails", "source": "NS" },
+      { "rule": "No auto-scrolling marquee, and at most one ambient element", "source": "NS, AS" }
+    ],
+    "secondOrderDefaults": [
+      { "rule": "No cream plus terracotta palette, and no near-black plus single acid-green accent, chosen as a 'tasteful' default", "source": "AV" },
+      { "rule": "No emerald or sage 'safe' accent chosen by reflex; any accent must be justified by the subject in the profile", "source": "AV" },
+      { "rule": "No Inter, Geist, Space Grotesk, Instrument Serif or Fraunces picked by default; a brand profile may fix them with a stated reason", "source": "AV, NS" },
+      { "rule": "No decorative 01 / 02 / 03 numbering, fake window dots, or one accented headline word", "source": "AV" },
+      { "rule": "No stock section order (hero, logos, features, stats, pricing, CTA) copied without a reason", "source": "AV" },
+      { "rule": "No four-column footer by reflex", "source": "AV" },
+      { "rule": "No rounded-2xl shadow-lg applied to everything", "source": "AV" },
+      { "rule": "No pulsing status dots, checks in tinted circles, or invented ESTD. year", "source": "AV, GJ" }
+    ],
+    "overCorrections": [
+      { "rule": "No text-only 'honest' page that avoids all art direction", "source": "NS" },
+      { "rule": "No label-value wall used as a substitute for design", "source": "NS" },
+      { "rule": "Do not remove every image, flourish or illustration in the name of restraint; restraint is a choice, not an absence", "source": "NS" }
+    ],
+    "copy": [
+      { "rule": "No lorem ipsum, placeholder names, fake terminal output or filler metrics", "source": "AS, AAD, AV" },
+      { "rule": "No invented statistics, testimonials, logos, avatars or guarantees", "source": "AS, NS, AV" },
+      { "rule": "No generic CTA such as 'Get started' when a specific action exists", "source": "UX, NS" },
+      { "rule": "No hype adjectives as feature descriptions (powerful, seamless, intuitive, next-generation)", "source": "AS, marketing" },
+      { "rule": "No exit-intent popup, countdown or pressure tactic", "source": "AS, marketing" }
+    ],
+    "code": [
+      { "rule": "No transition: all; list the properties that change", "source": "AAD" },
+      { "rule": "No h-screen; use min-h-[100dvh]", "source": "AAD" },
+      { "rule": "No percentage flex maths for page layout; grid for layout, flex inside a cell", "source": "AAD" },
+      { "rule": "No hover-only interaction; every action is tap and keyboard reachable", "source": "AAD, CP" },
+      { "rule": "No click target under 44x44px on touch screens", "source": "AAD, CP" },
+      { "rule": "No clipped, truncated or overflowing text at any tested width", "source": "UX" },
+      { "rule": "No div or span acting as a button", "source": "AS audit, CP" },
+      { "rule": "No hand-rolled dialog, menu, combobox or tab focus management when an accessible primitive exists", "source": "RD, RS" }
+    ]
+  },
+
+  "3_responsive": {
+    "breakpoints": {
+      "phone": "under 640px (design first)",
+      "tablet": "640px to 1023px",
+      "desktop": "1024px and up"
+    },
+    "testWidths": [320, 360, 390, 412, 768, 1024, 1440],
+    "rules": [
+      "Design the primary phone width before desktop; record the width in the profile.",
+      "No horizontal scrolling at any test width.",
+      "Multi-column grids collapse to one column under 640px.",
+      "Body text 16px minimum; no visible label below 12px.",
+      "Text is readable without zoom at 320px.",
+      "Fluid type with clamp(); no jumps at breakpoints.",
+      "Step indicators show the current step's label only on phones.",
+      "Button rows wrap; a label never breaks across lines.",
+      "Bottom navigation respects safe areas and never covers the last item.",
+      "Prose stays under about 70 characters per line.",
+      "Use min-h-[100dvh], never h-screen."
+    ]
+  },
+
+  "4_brand_requirements": {
+    "description": "The standard does not prescribe a palette. It prescribes how the palette must be chosen, recorded and checked. Values live in projects/<name>.json > brand.",
+    "palette": {
+      "required": ["one primary ink or surface", "one accent hue", "semantic ready / warning / blocker colours", "muted and border values for both themes"],
+      "rules": [
+        "Derive the accent from the subject, then record the reason. 'It looked nice' is not a reason.",
+        "Semantic colours are separate from the accent and never rely on colour alone.",
+        "Both themes are designed, not inverted. Every text pair passes 4.5:1 in both.",
+        "Accent is for action, focus, links and one key number, not large fills unless it is the primary button."
+      ]
+    },
+    "typography": {
+      "required": ["display face", "body face", "numeric or mono face when numbers matter"],
+      "rules": [
+        "Display is not the body face.",
+        "Two or three weights per face; no fourth for emphasis.",
+        "Fonts load locally or are cached; the interface renders offline.",
+        "Record why the pairing fits the subject. Reflex choices are banned in 2_bans."
+      ]
+    },
+    "logo": "Record the asset path, clear space, and the one-colour fallback in the profile.",
+    "containerWidths": "Prose, forms and grids do not all share one width; at least one section may break the container."
+  },
+
+  "5_components": {
+    "behavior": {
+      "rule": "For overlays, menus, comboboxes and tabs, use an accessible primitive (Radix Primitives or React Aria) or reproduce its keyboard and focus behaviour exactly. Do not approximate.",
+      "requires": ["focus trap", "Escape to close", "aria-expanded and roles", "return focus to the trigger", "labelled icon-only controls"]
+    },
+    "button": {
+      "minHeight": "44px",
+      "states": ["default", "hover", "active", "focus-visible", "disabled", "loading"],
+      "primary": "one per decision point",
+      "labels": "Verb first; one label per intent across the product",
+      "radius": "part of the radius scale; pills only for status"
+    },
+    "card": {
+      "nesting": "never a card inside a card",
+      "separation": "background contrast, border or shadow; choose one system and record it in the profile",
+      "padding": "16px phone, 24px desktop"
+    },
+    "input": {
+      "minHeight": "44px",
+      "label": "visible label above the field; placeholder is an example, not the label",
+      "errors": "error text next to the field, announced, and not colour-only"
+    },
+    "feedback": {
+      "rule": "No silent async action. Every action shows loading, then success or a recoverable error.",
+      "empty": "Every list, dashboard and search has a designed empty, loading and error state."
+    },
+    "motion": "Every interactive element has a visible focus state and a defined transition; see 7_motion."
+  },
+
+  "6_content_and_trust": {
+    "proof": [
+      "Every number is real and verifiable, or visibly labelled sample.",
+      "Unknown proof is omitted, not fabricated.",
+      "A sample screen is labelled where it could be mistaken for real data."
+    ],
+    "absence": [
+      "State what the product cannot know before the user asks.",
+      "Absence is worded explicitly: 'no records found' is not 'clean'.",
+      "Do not show a zero where the truth is 'not available'."
+    ],
+    "consent": [
+      "Optional data collection is opt-in, separate, off by default, and explains purpose and retention.",
+      "Declining leaves the core task usable.",
+      "Withdrawal is available without contacting support."
+    ],
+    "plainLanguage": [
+      "No internal keys, IDs, hashes or model names on a user screen.",
+      "No jargon where a common word exists.",
+      "Numbers carry units and currency."
+    ]
+  },
+
+  "7_motion": {
+    "philosophy": "Motion confirms an action or a state change. It does not decorate a static page.",
+    "gate": "For non-trivial motion, the interaction thesis in 1_audience_and_register is approved first.",
+    "durations": { "hover": "100-150ms", "enterExit": "150-250ms", "route": "300ms max" },
+    "easing": "one easing curve, recorded in the profile",
+    "reducedMotion": "P0: respects prefers-reduced-motion; no transition beyond opacity.",
+    "ambient": "at most one ambient element, none on utility screens"
+  },
+
+  "8_accessibility": {
+    "contrast": { "text": "4.5:1", "largeText": "3:1", "ui": "3:1 for focus and input borders" },
+    "focus": "visible ring on every interactive element; never removed",
+    "touchTargets": "44x44px minimum",
+    "keyboard": "every action reachable by keyboard in a logical order; no keyboard trap",
+    "landmarks": "one main, nav, header, footer; one h1 per page; no skipped heading levels; lang set",
+    "controls": "real button and a elements; icon-only controls have aria-label; overlays close on Escape",
+    "media": "images have meaningful alt text; decorative icons are aria-hidden; video respects reduced motion",
+    "forms": "labels bound to inputs; errors announced; no placeholder-only labels"
+  },
+
+  "9_review_and_audit": {
+    "description": "Run on each changed screen. Report PASS, FAIL, N-A or UNVERIFIED with evidence. Never mark an unmeasured item PASS.",
+    "audit": [
+      { "id": "A0", "priority": "P0", "check": "Discovery record exists, is complete, and each answer was confirmed by the user", "source": "process" },
+      { "id": "A1", "priority": "P0", "check": "Register and interaction thesis are recorded and match the surface", "source": "NS, GJ" },
+      { "id": "A2", "priority": "P0", "check": "No section 2 ban present, or an override with a reason is recorded", "source": "AS, UX, AAD, AV" },
+      { "id": "A3", "priority": "P0", "check": "No hash, ID, internal key or model name visible to the user", "source": "product" },
+      { "id": "A4", "priority": "P0", "check": "No horizontal scroll at 320px and the primary phone width", "source": "AAD, CP" },
+      { "id": "A5", "priority": "P0", "check": "Every touch target is at least 44x44px", "source": "AAD, CP" },
+      { "id": "A6", "priority": "P0", "check": "Every status has a word next to its colour", "source": "AS" },
+      { "id": "A7", "priority": "P0", "check": "No clipped or overflowing text at any tested width", "source": "UX" },
+      { "id": "A8", "priority": "P0", "check": "Text 4.5:1 and UI 3:1 in both themes", "source": "AS C7" },
+      { "id": "A9", "priority": "P0", "check": "Reduced motion disables animation", "source": "AS MO10" },
+      { "id": "A10", "priority": "P0", "check": "Landmarks, one h1, real controls, labelled icon-only controls, keyboard reachable", "source": "CP, RD" },
+      { "id": "A11", "priority": "P0", "check": "Overlays use an accessible primitive or match its focus and Escape behaviour", "source": "RD, RS" },
+      { "id": "A12", "priority": "P1", "check": "Buttons never break their label across lines", "source": "UX" },
+      { "id": "A13", "priority": "P1", "check": "One primary CTA style and one label per intent", "source": "UX" },
+      { "id": "A14", "priority": "P1", "check": "Every proof number is real or labelled sample", "source": "AS, NS" },
+      { "id": "A15", "priority": "P1", "check": "Empty, loading and error states exist for every list and form", "source": "MS, IM" },
+      { "id": "A16", "priority": "P2", "check": "Motion is within 100-300ms and nothing loops", "source": "AS" },
+      { "id": "A17", "priority": "P2", "check": "A long page uses at least three section layout families", "source": "UX, TS" },
+      { "id": "A18", "priority": "P2", "check": "Console has no errors on load", "source": "AS" },
+      { "id": "A19", "priority": "P1", "check": "Project theme (category, tone, emotional job) is recorded and applied; no category cliché or gender stereotype", "source": "NS industry test, TS classification" }
+    ],
+    "craftReview": {
+      "when": "Required for R2-R4 surfaces and any marketing page; advisory for R1 utility screens.",
+      "method": "Score 1-5 on six axes, after comparing the desktop and phone first screens with prior work.",
+      "axes": ["Idea: only this business could have it", "Memorability: describable after three seconds", "Imagery and craft: finished, art-directed", "Type and rhythm: clear pairing, varied pace", "Completeness: no placeholder where writing was possible", "Interaction: a designed answer that carries forward"],
+      "pass": "Every axis at least 4 and a total of 26 or more; the two weakest axes are revised, and an idea below 4 is rebuilt rather than polished. Report the real score.",
+      "source": "NS"
+    },
+    "shippingGate": "Any P0 FAIL or UNVERIFIED blocks release. P1 failures are recorded and fixed before launch. The craft review applies as stated."
+  },
+
+  "10_provenance": {
+    "note": "Detailed audit trail, retrieval dates, adopted rules and rejected rules are in design/SOURCES.md. Project-specific values and overrides are in projects/<name>.json.",
+    "adopted": {
+      "AS": ["gradient text ban", "purple/blue-cyan ban", "contrast floors", "no repeated 3-col grid", "no hover scale", "no emoji icons", "pills only as status", "reduced motion P0", "motion table", "audit format", "no invented proof"],
+      "UX": ["16px body floor", "one icon family", "no nested surfaces", "control states", "no clipped text", "countable limits", "one CTA intent", "three layout families", "direction document"],
+      "AAD": ["100dvh", "no flex % layout", "grid collapse under 640", "no hover-only", "44px targets", "clamp type", "utility composition", "explicit transitions", "shadow limits"],
+      "CP": ["mobile-first", "320px floor", "readable without zoom", "semantic landmarks", "focus states", "reduced motion"],
+      "NS": ["registers R1-R4", "industry/tone test", "interaction depth", "signature interaction", "over-correction ban", "six-axis score", "A+ threshold"],
+      "TS": ["classify the business", "plan screens before markup", "real product imagery", "check before handover"],      "GJ": ["interaction thesis approved before code", "design-system gate", "tells field guide"],
+      "MS": ["direction file mandatory before ship", "UI/copy/code split"],
+      "AV": ["second-order default bans", "cream/terracotta and acid-green bans", "reflex font ban", "pulsing dots and tinted checks ban", "stock section order ban"],
+      "IM": ["shape before code", "init and document direction files", "critique and audit passes", "harden edge cases", "onboard empty states"],
+      "RD": ["accessible dialog/menu/tabs primitives", "focus return", "Escape to close"],
+      "RS": ["adaptive component behaviour", "React Aria accessibility model"]
+    },
+    "rejected": [
+      { "rule": "NS/TS prescribe specific registers, palettes and layout families", "reason": "Values must come from each project's brief, not from a template; only the process is adopted" },
+      { "rule": "AV bans emerald and Space Grotesk outright", "reason": "Banned by reflex, not by hue. A project profile may fix them with a stated reason; CheckMoto does" },
+      { "rule": "GJ requires motion proof renders for every page", "reason": "Only required when motion is part of the interaction thesis; a plain form records N/A" },
+      { "rule": "IM's 24 commands as literal tooling", "reason": "The gates (shape, document, critique, audit, harden) are adopted; the command names are not dependencies" },
+      { "rule": "HTML5 UP templates as a visual source", "reason": "The named repository html5up/html5up returned 404 on 2026-12-01; nothing could be verified, so nothing is adopted" }
+    ],
+    "referenceOnly": [
+      "bradtraversy/design-resources-for-developers: asset sourcing",
+      "hqasmei/awesome-design-resources, nicolesaidy/awesome-web-design, noahelhadedy/347-design-inspiration-sites: catalogues"
+    ]
+  }
+}

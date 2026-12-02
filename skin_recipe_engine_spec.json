@@ -1,0 +1,275 @@
+{
+  "document_type": "skin_recipe_engine_spec_detailed",
+  "engine": {
+    "name": "Skin Recipe Core Engine",
+    "version": "1.1.0-mvp",
+    "description": "Complete algorithmic specification for facial texture diagnostics, skin type reconciliation, budget-constrained routine synthesis, ingredient conflict resolution, timeline projection, .ics schedule generation, and discount/rebate commerce calculation."
+  },
+  "algorithms": {
+    "1_facial_scan_and_texture_scoring": {
+      "input_contract": {
+        "image_format": [
+          "JPEG",
+          "PNG",
+          "WEBP"
+        ],
+        "max_size_mb": 8,
+        "guest_session_token": "string (UUID)",
+        "lighting_quality_check": {
+          "min_brightness_score": 0.25,
+          "max_glare_ratio": 0.15,
+          "on_failure": "Return retake prompt before scoring"
+        }
+      },
+      "roi_zones": [
+        "forehead",
+        "left_cheek",
+        "right_cheek",
+        "nose",
+        "chin"
+      ],
+      "metrics_computed": {
+        "texture_score": {
+          "range": [
+            0,
+            100
+          ],
+          "interpretation": "Higher score indicates smoother surface micro-relief; < 60 flags rough/uneven texture"
+        },
+        "pore_visibility": {
+          "scale": [
+            "low",
+            "moderate",
+            "high"
+          ],
+          "primary_zones": [
+            "nose",
+            "inner_cheeks",
+            "forehead"
+          ]
+        },
+        "oiliness_zones": {
+          "t_zone_shine_index": "float [0.0, 1.0]",
+          "u_zone_shine_index": "float [0.0, 1.0]"
+        },
+        "hyperpigmentation_flags": {
+          "detected": "boolean",
+          "severity": [
+            "none",
+            "mild",
+            "moderate",
+            "severe"
+          ],
+          "affected_zones": "array of roi_zones"
+        }
+      },
+      "free_preview_payload": {
+        "exposed_to_guest": true,
+        "includes": [
+          "texture_score",
+          "pore_visibility",
+          "oiliness_zones",
+          "hyperpigmentation_flags",
+          "plain_language_summary"
+        ],
+        "withheld_until_payment": [
+          "product_skus",
+          "am_pm_application_steps",
+          "exact_result_timeline",
+          "ics_calendar_feed",
+          "vendor_discount_pricing"
+        ]
+      }
+    },
+    "2_skin_type_and_diagnostic_reconciliation": {
+      "user_inputs": {
+        "self_reported_skin_type": [
+          "oily",
+          "dry",
+          "combination",
+          "normal",
+          "sensitive"
+        ],
+        "tactile_check_protocol": "2-hour post-wash bare-skin check (no cleanser/moisturizer/serum applied)",
+        "primary_concerns": [
+          "acne",
+          "hyperpigmentation",
+          "dullness",
+          "anti_aging",
+          "barrier_repair"
+        ],
+        "budget_ngn": "integer"
+      },
+      "reconciliation_logic": {
+        "rule_1_t_vs_u_contrast": "If t_zone_shine_index - u_zone_shine_index >= 0.30 and self_reported_skin_type in ['normal', 'oily'], flag 'combination' candidate.",
+        "rule_2_dehydration_vs_oiliness": "If texture_score < 55 and u_zone_shine_index < 0.20, flag 'dehydrated/barrier_compromised' even if user suspects oiliness.",
+        "rule_3_sensitivity_override": "If 'sensitive' is selected or hyperpigmentation/irritation risk is high, cap initial active exfoliant/retinoid frequency at 2x/week and prioritize barrier repair."
+      }
+    },
+    "3_budget_constrained_routine_synthesis": {
+      "objective": "Assemble a complete AM/PM skincare routine from in-stock catalog products within budget_ngn while maximizing concern coverage and respecting ingredient safety.",
+      "routine_slots": {
+        "am": [
+          {
+            "slot": "am_cleanser",
+            "required": true
+          },
+          {
+            "slot": "am_treatment_serum",
+            "required": false
+          },
+          {
+            "slot": "am_moisturizer",
+            "required": true
+          },
+          {
+            "slot": "am_sunscreen",
+            "required": true
+          }
+        ],
+        "pm": [
+          {
+            "slot": "pm_cleanser",
+            "required": true
+          },
+          {
+            "slot": "pm_active",
+            "required": false
+          },
+          {
+            "slot": "pm_moisturizer",
+            "required": true
+          }
+        ]
+      },
+      "step_by_step_algorithm": [
+        {
+          "step": 1,
+          "name": "Filter Candidate Pool",
+          "logic": "Keep products where in_stock == True, effective_skin_type IN suitable_skin_types, and at least one active_ingredient or target_concern aligns with user's primary_concerns or scan flags."
+        },
+        {
+          "step": 2,
+          "name": "Enforce Ingredient Conflict & Safety Rules",
+          "rules": [
+            "BLOCK pairing high-strength retinoids (retinol, retinaldehyde, adapalene, tretinoin) with AHA/BHA exfoliants (glycolic, lactic, salicylic acid) in the same PM routine.",
+            "BLOCK pairing strong acids with benzoyl peroxide in the same step unless formulated together.",
+            "REQUIRE broad-spectrum SPF >= 30 in am_sunscreen whenever AHAs, BHAs, retinoids, or vitamin C/brightening actives are included."
+          ]
+        },
+        {
+          "step": 3,
+          "name": "Tiered Budget Allocation (NGN)",
+          "logic": "Allocate budget across required slots first (cleanser, moisturizer, sunscreen), then add highest-relevance treatment/active products while SUM(selected_products.retail_price_ngn) <= budget_ngn.",
+          "fallback_if_budget_tight": "If budget_ngn cannot cover a multi-product bundle at full retail, prioritize (1) gentle cleanser + moisturizer + SPF, or surface a clear budget-adjustment prompt showing minimum viable routine cost."
+        },
+        {
+          "step": 4,
+          "name": "Generate Application & Usage Instructions",
+          "logic": "Order steps thinnest-to-thinnest/aqueous-to-occlusive (cleanser -> treatment/serum -> moisturizer -> SPF in AM; cleanser -> active -> moisturizer in PM), assign day-of-week schedule (e.g., Mon/Thu active vs. recovery nights), and attach conflict warnings."
+        }
+      ]
+    },
+    "4_results_timeline_projection": {
+      "formula_inputs": [
+        "primary_concerns",
+        "concern_severity",
+        "routine_active_types",
+        "skin_sensitivity"
+      ],
+      "base_windows_days": {
+        "hydration_and_texture": {
+          "earliest": 7,
+          "typical": 14,
+          "full": 28
+        },
+        "acne_and_breakouts": {
+          "earliest": 14,
+          "typical": 28,
+          "full": 56
+        },
+        "hyperpigmentation_and_dullness": {
+          "earliest": 21,
+          "typical": 42,
+          "full": 84
+        },
+        "anti_aging_and_barrier_repair": {
+          "earliest": 21,
+          "typical": 42,
+          "full": 84
+        }
+      },
+      "adjustment_modifiers": {
+        "sensitive_skin_or_slow_titration": "+7 days to earliest_visible_results_days",
+        "complete_am_pm_adherence_with_spf": "-3 to 0 days (prevents UV setback on pigmentation/actives)"
+      },
+      "output_fields": {
+        "earliest_visible_results_days": "integer or range (e.g., 14-21)",
+        "full_cycle_results_days": "integer or range (e.g., 42-56)",
+        "milestones": [
+          {
+            "day": 7,
+            "label": "Hydration & surface feel check-in"
+          },
+          {
+            "day": 21,
+            "label": "Earliest visible tone/texture/breakout checkpoint"
+          },
+          {
+            "day": 45,
+            "label": "Mid-cycle progress evaluation"
+          }
+        ]
+      }
+    },
+    "5_calendar_schedule_ics_generator": {
+      "format": "iCalendar (.ics, RFC 5545)",
+      "timezone_handling": "User local timezone or WAT (Africa/Lagos, UTC+1) default",
+      "scheduled_events": [
+        {
+          "summary": "Skin Recipe \u2014 AM Routine",
+          "frequency": "DAILY",
+          "default_time": "07:30"
+        },
+        {
+          "summary": "Skin Recipe \u2014 PM Routine",
+          "frequency": "DAILY",
+          "default_time": "21:30"
+        },
+        {
+          "summary": "Skin Recipe \u2014 Weekly Skin Check-In",
+          "frequency": "WEEKLY",
+          "interval_days": 7
+        },
+        {
+          "summary": "Skin Recipe \u2014 Earliest Expected Results Milestone",
+          "frequency": "ONCE",
+          "offset_days_from_start": "earliest_visible_results_days"
+        }
+      ]
+    },
+    "6_commerce_discount_and_rebate_engine": {
+      "recipe_unlock_fee_ngn": 1500,
+      "channels": {
+        "platform_partner_fulfillment": {
+          "discount_percent_range": [
+            10,
+            20
+          ],
+          "pricing_formula": {
+            "discounted_item_price": "ROUND(retail_price_ngn * (1 - partner_discount_pct / 100))",
+            "bundle_subtotal": "SUM(discounted_item_price)",
+            "unlock_fee_rebate": "min(recipe_unlock_fee_ngn, bundle_subtotal) when is_paid == True and order_channel == 'platform'",
+            "final_checkout_amount_ngn": "max(0, bundle_subtotal - unlock_fee_rebate + delivery_fee_ngn)"
+          },
+          "vendor_routing": "Group selected products by vendor_id, calculate vendor commission/payout, and dispatch fulfillment notification."
+        },
+        "external_purchase_mode": {
+          "discount_percent": 0,
+          "rebate_applicable": false,
+          "deliverable": "Routine steps, active ingredient targets, and generic/standard product shopping guide for buying elsewhere."
+        }
+      }
+    }
+  }
+}

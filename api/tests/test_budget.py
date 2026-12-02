@@ -1,0 +1,481 @@
+from fastapi.testclient import TestClient
+
+from api.app.main import app
+from api.app.services.engine.budget import (
+    Product,
+    _conflict,
+    load_catalog,
+    select_routine,
+)
+
+
+def scan_summary(
+    *,
+    texture: int = 80,
+    pores: str = "low",
+    t_zone: float = 0.05,
+    u_zone: float = 0.05,
+    pigment: str = "none",
+    assessed: bool = True,
+    side_light: bool = False,
+    coverage_complete: bool = True,
+    unassessed: list[str] | None = None,
+) -> dict[str, object]:
+    return {
+        "texture_score": texture,
+        "pore_visibility": pores,
+        "oiliness_zones": {
+            "t_zone_shine_index": t_zone,
+            "u_zone_shine_index": u_zone,
+        },
+        "hyperpigmentation_flags": {
+            "detected": pigment != "none",
+            "severity": pigment,
+            "affected_zones": ["left_cheek"] if pigment != "none" else [],
+            "pigment_assessed": assessed,
+            "pigment_side_reliable": assessed and not side_light,
+            "pigment_coverage": {
+                "complete": coverage_complete,
+                "unassessed_zones": unassessed or [],
+            },
+        },
+        "lighting": {"side_light": side_light},
+        "face_span": 0.3,
+    }
+
+
+def test_catalog_loads() -> None:
+    catalog = load_catalog()
+    assert len(catalog) >= 10
+    assert all(product.category for product in catalog)
+
+
+def test_combination_minimum_uses_partner_price() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=["hyperpigmentation"],
+        budget_ngn=17_500,
+    )
+    assert result["feasible"] is True
+    assert result["minimum_viable_ngn"] == 15_630
+    assert result["retail_minimum_ngn"] == 17_500
+    assert result["treatment_included"] is False
+
+
+def test_budget_below_minimum_reports_shortfall() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=["hyperpigmentation"],
+        budget_ngn=15_000,
+    )
+    assert result["feasible"] is False
+    assert result["minimum_viable_ngn"] == 15_630
+    assert result["shortfall_ngn"] == 630
+    assert "630" in result["message"]
+    assert result["treatment_included"] is False
+
+
+def test_treatment_gap_at_20000() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=["hyperpigmentation"],
+        budget_ngn=20_000,
+    )
+    assert result["feasible"] is True
+    assert result["treatment_included"] is False
+    assert result["treatment_gap_ngn"] == 2_005
+    assert "2,005" in result["message"]
+
+
+def test_treatment_included_at_25000() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=["hyperpigmentation"],
+        budget_ngn=25_000,
+    )
+    assert result["feasible"] is True
+    assert result["treatment_included"] is True
+    assert result["total_ngn"] == 22_005
+    assert result["remaining_ngn"] == 2_995
+    assert result["treatment_gap_ngn"] is None
+    assert "targeted step" in result["message"]
+
+
+def test_acne_treatment_fits_at_partner_price() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=["acne"],
+        budget_ngn=25_000,
+    )
+    assert result["feasible"] is True
+    assert result["treatment_included"] is True
+    assert result["total_ngn"] == 22_430
+
+
+def test_dry_skin_minimum_uses_partner_price() -> None:
+    result = select_routine(
+        skin_type="dry",
+        concerns=["hyperpigmentation"],
+        budget_ngn=25_000,
+    )
+    assert result["minimum_viable_ngn"] == 26_350
+    assert result["retail_minimum_ngn"] == 29_500
+    assert result["feasible"] is False
+    assert result["shortfall_ngn"] == 1_350
+
+
+def test_free_preview_hides_products() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=["hyperpigmentation"],
+        budget_ngn=25_000,
+        include_products=False,
+    )
+    assert result["products"] is None
+    assert result["totals"] is None
+    assert all(slot["cost_ngn"] is None for slot in result["slots"])
+
+
+def test_sample_products_and_totals() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=["hyperpigmentation"],
+        budget_ngn=25_000,
+        include_products=True,
+    )
+    products = result["products"]
+    totals = result["totals"]
+    assert products is not None
+    assert len(products) == 4
+    assert all(product["name"] for product in products)
+    assert any("SPF 50" in product["name"] for product in products)
+    assert totals == {
+        "retail_ngn": 25_000,
+        "discounted_ngn": 22_005,
+        "rebate_ngn": 0,
+        "final_ngn": 22_005,
+        "recipe_fee_ngn": 1_500,
+        "due_today_ngn": 23_505,
+        "savings_ngn": 2_995,
+    }
+
+
+def test_plan_and_timeline_are_included() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=["hyperpigmentation"],
+        budget_ngn=25_000,
+        include_products=True,
+    )
+    plan = result["plan"]
+    assert [step["slot"] for step in plan["am"]] == [
+        "am_cleanser",
+        "am_treatment",
+        "am_moisturizer",
+        "am_sunscreen",
+    ]
+    assert [step["slot"] for step in plan["pm"]] == [
+        "pm_cleanser",
+        "pm_active",
+        "pm_moisturizer",
+    ]
+    assert plan["active_nights"] == []
+    assert plan["pm"][1]["frequency"] == "Every night"
+    timeline = result["timeline"]
+    assert timeline["full_days"] == 84
+    assert timeline["earliest_days"] == 21
+
+
+def test_scheduled_active_uses_two_nights_for_exfoliant() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=["acne"],
+        budget_ngn=25_000,
+        include_products=True,
+    )
+    plan = result["plan"]
+    assert plan["active_nights"] == ["Monday", "Thursday"]
+    assert plan["pm"][1]["frequency"] == "2 nights a week"
+
+
+def test_conflict_rules() -> None:
+    def product(name: str, actives: list[str]) -> Product:
+        return Product(
+            id=name,
+            name=name,
+            brand="Sample",
+            category="treatment",
+            active_ingredients=tuple(actives),
+            suitable_skin_types=("combination",),
+            target_concerns=("anti_aging",),
+            retail_price_ngn=1,
+            partner_discount_pct=0,
+            vendor="Sample",
+            in_stock=True,
+            spf=None,
+            usage="PM",
+        )
+
+    retinol = product("Retinol", ["retinol"])
+    salicylic = product("Salicylic", ["salicylic acid"])
+    niacinamide = product("Niacinamide", ["niacinamide"])
+    benzoyl = product("Benzoyl", ["benzoyl peroxide"])
+
+    assert _conflict(retinol, salicylic) is True
+    assert _conflict(retinol, niacinamide) is False
+    assert _conflict(salicylic, benzoyl) is True
+
+
+def test_scan_pores_and_t_zone_drive_oil_control() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=26_000,
+        include_products=True,
+        scan=scan_summary(pores="high", t_zone=0.15, u_zone=0.05),
+    )
+    assert result["feasible"] is True
+    assert result["treatment_included"] is True
+    assert "acne" in result["goals"]
+    assert "pores" in result["treatment_reason"].lower()
+    assert result["spf_enforced"] is True
+    assert result["max_weekly_active_frequency"] == 2
+    assert "combination_candidate" in result["diagnostic_flags"]
+    assert any("Salicylic" in product["name"] for product in result["products"])
+
+
+def test_scan_rough_texture_drives_dullness_treatment() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=25_000,
+        include_products=True,
+        scan=scan_summary(texture=50, t_zone=0.30, u_zone=0.25),
+    )
+    assert result["treatment_included"] is True
+    assert "dullness" in result["goals"]
+    assert "texture" in result["treatment_reason"].lower()
+    assert any("Niacinamide" in product["name"] for product in result["products"])
+
+
+def test_scan_assessed_pigment_drives_brightening() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=25_000,
+        include_products=True,
+        scan=scan_summary(pigment="mild", assessed=True),
+    )
+    assert result["treatment_included"] is True
+    assert "hyperpigmentation" in result["goals"]
+    assert "dark spots" in result["treatment_reason"].lower()
+    assert any("Niacinamide" in product["name"] for product in result["products"])
+
+
+def test_scan_high_pigment_caps_frequency() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=25_000,
+        scan=scan_summary(pigment="moderate", assessed=True),
+    )
+    assert result["max_weekly_active_frequency"] == 2
+    assert "high_pigment" in result["diagnostic_flags"]
+    assert result["spf_enforced"] is True
+    assert "two nights" in " ".join(result["safety_notes"])
+
+
+def test_scan_unassessed_pigment_is_not_a_goal() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=25_000,
+        scan=scan_summary(pigment="mild", assessed=False),
+    )
+    assert result["treatment_included"] is False
+    assert result["goals"] == []
+    assert result["scan_signals"]["pigment_caveat"] is True
+    assert any(
+        "Pigmentation not assessed" in item
+        for item in result["scan_signals"]["basis"]
+    )
+    assert "pigment_not_assessed" in result["diagnostic_flags"]
+    assert "didn't read dark spots" in result["message"].lower()
+
+
+def test_scan_with_no_assessed_pigment_is_not_called_clear() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=25_000,
+        scan=scan_summary(pigment="none", assessed=False),
+    )
+    assert result["treatment_included"] is False
+    assert result["scan_signals"]["pigment_caveat"] is True
+    assert "didn't read dark spots" in result["message"].lower()
+    assert "clear" not in result["message"].lower()
+    assert any(
+        "weren't assessed" in note.lower()
+        for note in result["safety_notes"]
+    )
+
+
+def test_partial_pigment_coverage_is_not_called_clear() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=25_000,
+        scan=scan_summary(
+            pigment="none",
+            assessed=True,
+            coverage_complete=False,
+            unassessed=["right_cheek"],
+        ),
+    )
+    assert result["treatment_included"] is False
+    assert result["scan_signals"]["pigment_partial"] is True
+    assert "pigment_partial" in result["diagnostic_flags"]
+    assert "dark spots on the right cheek" in result["message"]
+    assert "clear" not in result["message"].lower()
+    assert any(
+        "right cheek" in note and "weren't assessed" in note.lower()
+        for note in result["safety_notes"]
+    )
+
+
+def test_partial_coverage_keeps_assessed_pigment_treatment() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=25_000,
+        include_products=True,
+        scan=scan_summary(
+            pigment="mild",
+            assessed=True,
+            coverage_complete=False,
+            unassessed=["right_cheek"],
+        ),
+    )
+    assert result["treatment_included"] is True
+    assert "hyperpigmentation" in result["goals"]
+    assert any(
+        "right cheek" in note and "couldn't rule them out" in note
+        for note in result["safety_notes"]
+    )
+
+
+def test_scan_pigment_caveat_uses_user_concern_not_scan_side() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=["hyperpigmentation"],
+        budget_ngn=25_000,
+        include_products=True,
+        scan=scan_summary(pigment="mild", assessed=False),
+    )
+    assert result["treatment_included"] is True
+    assert "dark spots" in result["treatment_reason"].lower()
+    assert "assessed pigmentation" not in result["treatment_reason"].lower()
+    assert result["scan_signals"]["pigment_caveat"] is True
+
+
+def test_scan_sensitive_holds_back_strong_actives() -> None:
+    result = select_routine(
+        skin_type="sensitive",
+        concerns=[],
+        budget_ngn=30_000,
+        include_products=True,
+        scan=scan_summary(pores="high", t_zone=0.15, u_zone=0.05),
+    )
+    assert result["treatment_included"] is True
+    names = [product["name"] for product in result["products"]]
+    assert any("Niacinamide" in name for name in names)
+    assert not any("Salicylic" in name for name in names)
+    assert not any("Retinol" in name for name in names)
+    assert "barrier" in result["treatment_reason"].lower()
+    assert result["barrier_priority"] is True
+    assert result["max_weekly_active_frequency"] == 2
+    assert result["spf_enforced"] is True
+    assert any(
+        "two nights" in note for note in result["safety_notes"]
+    )
+
+
+def test_scan_reconciles_normal_to_combination() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=25_000,
+        scan=scan_summary(pores="moderate", t_zone=0.15, u_zone=0.05),
+    )
+    assert result["reconciled_skin_type"] == "combination"
+    assert "acne" in result["goals"]
+
+
+def test_clear_scan_has_no_treatment() -> None:
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=25_000,
+        scan=scan_summary(),
+    )
+    assert result["feasible"] is True
+    assert result["treatment_included"] is False
+    assert result["goals"] == []
+    assert "clear" in result["message"].lower()
+
+
+def test_preview_budget_endpoint_uses_scan() -> None:
+    client = TestClient(app)
+    response = client.post(
+        "/api/v1/recipe/preview-budget",
+        json={
+            "skin_type": "normal",
+            "concerns": [],
+            "budget_ngn": 26_000,
+            "include_products": False,
+            "scan": scan_summary(
+                pores="high",
+                t_zone=0.15,
+                u_zone=0.05,
+            ),
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["scan_signals"]["pores_visible"] is True
+    assert "acne" in payload["goals"]
+    assert "pores" in payload["treatment_reason"].lower()
+
+
+def test_preview_budget_endpoint() -> None:
+    client = TestClient(app)
+    response = client.post(
+        "/api/v1/recipe/preview-budget",
+        json={
+            "skin_type": "combination",
+            "concerns": ["hyperpigmentation"],
+            "budget_ngn": 25_000,
+            "include_products": False,
+        },
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["sample"] is True
+    assert data["feasible"] is True
+    assert data["minimum_viable_ngn"] == 15_630
+    assert data["treatment_included"] is True
+    assert data["products"] is None
+
+    demo = client.post(
+        "/api/v1/recipe/preview-budget",
+        json={
+            "skin_type": "combination",
+            "concerns": ["hyperpigmentation"],
+            "budget_ngn": 25_000,
+            "include_products": True,
+        },
+    )
+    assert demo.status_code == 200
+    payload = demo.json()
+    assert len(payload["products"]) == 4
+    assert payload["totals"]["final_ngn"] == 22_005

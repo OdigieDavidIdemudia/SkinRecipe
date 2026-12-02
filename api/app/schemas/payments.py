@@ -1,0 +1,50 @@
+from pydantic import BaseModel, Field
+
+from .recipe import ScanSummary
+
+
+class PaymentInitializeRequest(BaseModel):
+    budget_ngn: int = Field(ge=0, le=1_000_000)
+    skin_type: str | None = None
+    concerns: list[str] = Field(default_factory=list)
+    scan: ScanSummary | None = None
+    guest_token: str | None = Field(default=None, max_length=128)
+
+
+class PaymentInitializeResponse(BaseModel):
+    status: str
+    recipe_id: str | None = None
+    reference: str | None = None
+    authorization_url: str | None = None
+    access_code: str | None = None
+    recipe: dict[str, object] | None = None
+    message: str
+    promo_remaining: int | None = None
+
+
+class PaymentVerifyRequest(BaseModel):
+    reference: str
+
+
+class PaymentVerifyResponse(BaseModel):
+    status: str
+    recipe_id: str | None = None
+    recipe: dict[str, object] | None = None
+    message: str
+
+
+class PromoStatus(BaseModel):
+    total: int
+    claimed: int
+    remaining: int
+
+
+class RecipeLookupResponse(BaseModel):
+    status: str
+    recipe: dict[str, object]
+
+
+class AccountOut(BaseModel):
+    uid: str
+    email: str | None = None
+    name: str | None = None

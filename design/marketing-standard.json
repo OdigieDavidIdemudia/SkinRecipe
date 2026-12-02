@@ -1,0 +1,161 @@
+{
+  "$schema": "design-marketing-standard-v3",
+  "meta": {
+    "name": "Portable Marketing Site Standard",
+    "version": "3.0.0",
+    "decided": "2026-12-01",
+    "purpose": "Rules for the public marketing site in front of any product. It governs structure, proof, the handoff into auth and the marketing-specific bans. Visual language comes from standard.json and the project profile, not from this file.",
+    "inherits": ["design/standard.json", "design/projects/<name>.json"],
+    "precedence": ["standard.json", "projects/<name>.json", "marketing-standard.json", "legal_standard.json", "publication-standard.json"],
+    "gate": "Discovery must be complete (standard.json 0_discovery) and the register and interaction thesis recorded before this page is designed.",
+    "provenanceFile": "design/SOURCES.md"
+  },
+
+  "core_principle": {
+    "statement": "The marketing site has one job: help the right person understand the product and move them into it. Every section builds understanding or advances the handoff.",
+    "consequence": "If a section does neither, cut it. This rules out sections added because marketing sites usually have them."
+  },
+
+  "pathway": {
+    "flow": "Public page (unauthenticated) → sign up or log in → onboarding → product.",
+    "cta_rules": {
+      "label": "Use the primary CTA label from the project profile. One label for one action across the site and the product.",
+      "placement": "Primary CTA in the nav, the hero and the final section before the footer.",
+      "secondary": "A quieter 'Log in' link is always present.",
+      "specificity": "Name the action in the product's words. A generic 'Get started' is banned when a specific label exists.",
+      "no_dead_ends": "Every major section is within easy reach of the nearest CTA."
+    },
+    "post_signup": "Sign-up goes into onboarding and the first real task. No 'check your email' dead end unless verification is genuinely required."
+  },
+
+  "structure": {
+    "required_order": [
+      "nav_bar",
+      "hero",
+      "problem_and_value",
+      "how_it_works",
+      "capabilities",
+      "limits_and_honesty",
+      "faq",
+      "final_cta",
+      "footer"
+    ],
+    "optional": ["pricing", "about", "changelog"],
+    "order_exception": "A live VIN input may sit between the hero and the problem section. It is the product, not a proof section, and it shortens time-to-value. Only one input exists on the page; the final CTA links back to it instead of duplicating the form.",
+    "banned_without_real_data": ["stats_section", "social_proof_section", "logo_strip", "testimonial_carousel"],
+    "sections": {
+      "nav": {
+        "required": ["logo linking home", "at most 5-6 section links", "log in", "primary CTA", "theme toggle when supported"],
+        "behaviour": "sticky on scroll"
+      },
+      "hero": {
+        "headline": "What the product does for this user, in concrete terms. No superlatives.",
+        "subheadline": "One or two sentences: who it is for and what changes.",
+        "primary_cta": "From the profile.",
+        "secondary_cta": "Optional and quieter; never a second sign-up button.",
+        "visual": "The product itself, drawn or captured. No stock art.",
+        "sample_label": "Any sample data carries the profile's sample label."
+      },
+      "problem_and_value": "Name the specific problem before features. No category-generic statements.",
+      "how_it_works": {
+        "rule": "The one place numbered steps are allowed, because the content is a real sequence.",
+        "guidance": "3-5 steps, each a concrete action, matching the real flow. Do not invent steps the product does not take."
+      },
+      "capabilities": {
+        "rule": "State what the user can do, not adjectives.",
+        "banned_descriptors": ["powerful", "seamless", "intuitive", "next-generation", "AI-powered"]
+      },
+      "limits_and_honesty": {
+        "rule": "Required. State what the product cannot know or does not do, before the FAQ."
+      },
+      "pricing": {
+        "rule": "Only with real prices. No invented tiers, discounts or a 'most popular' badge."
+      },
+      "faq": {
+        "rule": "Real objections only, in native details/summary accordions."
+      },
+      "final_cta": "Restate the value and repeat the primary CTA. No new information.",
+      "footer": {
+        "required": ["logo or name", "grouped links with at least two real links each", "legal links", "copyright"],
+        "ban": "No four-column footer by reflex; use the number of groups the content actually has."
+      },
+      "legal_pages": "Same nav, footer, typography and theme toggle as the homepage. No unstyled markdown dumps."
+    }
+  },
+
+  "proof": {
+    "rules": [
+      "Every number is real and verifiable, or visibly labelled sample.",
+      "Unknown proof is omitted, never invented.",
+      "No invented testimonials, logos, ratings, awards or response times.",
+      "A sample grade, price or report is labelled wherever it appears."
+    ],
+    "absence": [
+      "Say what is not known: 'no records found' is not 'clean'.",
+      "Do not show zero where the truth is 'not available'.",
+      "Do not imply a full check when only one source is queried."
+    ]
+  },
+
+  "layout_rules": [
+    "At least three different section layout families on a long page.",
+    "At least one section may break the container; not every section shares one width.",
+    "No repeated identical three-column grid.",
+    "Eyebrows (small uppercase labels) at most one per three sections, and only as real labels.",
+    "No zigzag image/text rows more than twice in a row.",
+    "Motion stays within standard.json 7_motion; reduced motion is respected."
+  ],
+
+  "anti_patterns": {
+    "status": "Additional to standard.json 2_bans. Both apply.",
+    "banned": [
+      "Generic smiling-people stock photos",
+      "A 'trusted by' strip with placeholder or unauthorised logos",
+      "Gradient mesh, glow blob or aurora art behind the hero",
+      "Glass pricing or feature cards",
+      "Floating abstract 3D shapes unrelated to the product",
+      "Animated gradient headline text",
+      "Vague social proof without real backing",
+      "Testimonial carousels with stock avatars",
+      "Exit-intent popups or scroll-triggered modals",
+      "A 'most popular' tier without a real reason",
+      "Feature copy made only of adjectives",
+      "A sample screen shown without a sample label",
+      "The stock section order copied without a reason"
+    ]
+  },
+
+  "craft_review": {
+    "when": "Required before launch.",
+    "method": "standard.json 9_review_and_audit.craftReview: six axes, 1-5 each, total 26 or more, every axis at least 4.",
+    "note": "Report the real score. A page that passes every ban but scores 18 is still not finished."
+  },
+
+  "process": [
+    "Complete discovery; record it in the project profile.",
+    "Choose the register and write the interaction thesis if the page persuades or animates.",
+    "Write the hero headline first. If it could sit on a competitor's site unchanged, rewrite it.",
+    "Build the required order; cut sections that do not earn their place.",
+    "Map how_it_works to the real flow.",
+    "Label every sample.",
+    "Check both ban lists, then run the audit and the craft review.",
+    "Test at 320px, the primary phone width and 1440px, light and dark, and check the console."
+  ],
+
+  "provenance": {
+    "adopted": {
+      "AS": ["no gradient text or blobs", "no purple accent", "no emoji icons", "no invented proof", "audit format"],
+      "UX": ["one CTA intent", "one primary style", "CTA label one line", "three layout families", "no fake numbers"],
+      "AAD": ["no stock or placeholder imagery", "44px targets", "no hover-only", "utility composition"],
+      "CP": ["mobile-first", "320px floor", "semantic landmarks", "readable without zoom"],
+      "NS": ["register decides loudness", "one signature interaction", "over-correction ban", "six-axis score"],
+      "TS": ["plan sections before markup", "real product imagery", "check before handover"],
+      "AV": ["no cream/terracotta or acid-green defaults", "no stock section order by reflex", "no pulsing dots"]
+    },
+    "rejected": [
+      { "rule": "Optional stats and social proof as default sections", "reason": "A product without real proof is more credible when it omits them" },
+      { "rule": "A display serif in the hero", "reason": "The profile decides the type; the standard does not prescribe a serif" },
+      { "rule": "A required surprise animation", "reason": "The signature interaction is the designed moment; extra motion competes with the CTA" }
+    ]
+  }
+}

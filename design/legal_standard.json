@@ -1,0 +1,137 @@
+{
+  "$schema": "design-legal-standard-v3",
+  "meta": {
+    "name": "Portable Legal and Policy Drafting Standard",
+    "version": "3.0.0",
+    "decided": "2026-12-01",
+    "purpose": "A drafting standard for terms, privacy, cookie notices and consent wording in any project. It is not legal advice. A qualified lawyer must review before launch.",
+    "inherits": ["design/standard.json", "design/projects/<name>.json"],
+    "gate": "Discovery questions 7 (legal and data) must be answered before any policy is written.",
+    "precedence": ["standard.json", "projects/<name>.json", "marketing-standard.json", "legal_standard.json", "publication-standard.json"],
+    "placeholders": "Operator name, address, contact, jurisdiction and processors come from the project profile. Never invent them. Missing values stay marked UNCONFIRMED and block launch.",
+    "provenanceFile": "design/SOURCES.md"
+  },
+
+  "language_rules": {
+    "reading_level": "A first-time user understands every clause on one read. Short sentences. No Latin and no 'hereinafter'.",
+    "structure": "Numbered headings, a summary box at the top, and a one-sentence 'short version' per section.",
+    "bans": [
+      "No dark patterns: accept and decline are equally prominent, nothing is pre-ticked, closing a banner is not consent.",
+      "No bundling consent: terms, processing consent and any optional sharing are separate choices.",
+      "No vague retention ('as long as necessary'); each data type states a concrete rule.",
+      "No claim of a 'clean' or 'full' check. Say what is actually queried.",
+      "No unconfirmed operator details presented as fact."
+    ],
+    "accessibility": "Same contrast, type scale and touch targets as the product. Legal pages inherit the public site chrome."
+  },
+
+  "documents": {
+    "terms": {
+      "required_sections": [
+        "What the product is and is not",
+        "Eligibility and account",
+        "Acceptable use",
+        "What the output means and its limits (estimates, guidance, no guarantee)",
+        "Pricing and payment, if any",
+        "User content and licence",
+        "Optional community or sharing features, if any",
+        "Intellectual property",
+        "Suspension and termination",
+        "Liability limits permitted by the jurisdiction",
+        "Governing law and dispute resolution",
+        "Changes and notice"
+      ],
+      "must_state": [
+        "Outputs reflect the inputs at that moment only.",
+        "Estimates are labelled as estimates.",
+        "Any product-specific limitation from the profile is named."
+      ]
+    },
+    "privacy": {
+      "required_sections": [
+        "Who the operator is and how to contact them",
+        "What is collected",
+        "Why it is processed and the lawful basis",
+        "Retention per data type, including anything deleted immediately",
+        "What is shared with processors and why",
+        "Third-party data sources and their limits",
+        "Optional sharing or community features",
+        "Cookies and local storage",
+        "User rights and how to exercise them",
+        "Security measures",
+        "Children",
+        "Changes and contact"
+      ],
+      "data_inventory_template": [
+        { "type": "Account identity", "source": "auth provider", "retention": "until account deletion" },
+        { "type": "Core product data", "source": "user input", "retention": "until user deletes it" },
+        { "type": "Optional media", "source": "user capture", "retention": "state the exact rule" },
+        { "type": "Derived records (receipts, scores, logs)", "source": "server", "retention": "state the exact rule" },
+        { "type": "Consent records", "source": "settings and onboarding", "retention": "kept and versioned" },
+        { "type": "Technical logs", "source": "hosting and API", "retention": "short operational window" }
+      ],
+      "must_state": [
+        "Optional collection is optional and off by default.",
+        "Deleting an account or record deletes what the policy says it deletes.",
+        "Any immediate deletion is stated plainly.",
+        "Absence of records is not a clean result."
+      ]
+    },
+    "cookies": {
+      "status": "Required only if cookies, analytics or advertising are used. Local storage needs a plain explanation too.",
+      "required_sections": [
+        "What cookies and local storage are",
+        "Strictly necessary storage",
+        "Optional analytics, if added",
+        "How to clear storage"
+      ],
+      "consent": "Optional tracking waits for an explicit choice. Declining is as easy as accepting."
+    }
+  },
+
+  "jurisdiction": {
+    "source": "projects/<name>.json > discovery.legal",
+    "required": ["country", "data protection law", "regulator", "consumer law notes if relevant"],
+    "examples": {
+      "NG": { "law": "Nigeria Data Protection Act 2023", "regulator": "Nigeria Data Protection Commission" },
+      "EU": { "law": "GDPR", "regulator": "local supervisory authority" },
+      "US": { "law": "state and federal law as applicable", "regulator": "FTC and state attorneys general" }
+    },
+    "rule": "Use the profile's jurisdiction. The examples are not a substitute for advice."
+  },
+
+  "consent_wording": {
+    "rules": [
+      "Each consent names the data, the purpose, the retention and the consequence of declining.",
+      "Optional sharing covers only what it says; never bundle media with a grade or profile.",
+      "Withdrawal is available in settings without contacting support.",
+      "Consent records are versioned and kept."
+    ],
+    "template": {
+      "media": "Use my {media} for {purpose}. It is deleted {retention rule}.",
+      "sharing": "Share {what} so {who} can see it. No {excluded data}. You can turn this off in settings."
+    }
+  },
+
+  "review_gate": [
+    "Counsel review before launch.",
+    "Every placeholder filled from the profile; no UNCONFIRMED fields remain.",
+    "Re-read the rendered policy against the data inventory after any new processor, media type or feature.",
+    "Confirm no marketing claim exceeds what the policy states.",
+    "Confirm the legal pages use the site chrome and pass the standard.json audit."
+  ],
+
+  "provenance": {
+    "adopted": {
+      "AS": ["no dark patterns", "plain, specific copy", "audit format"],
+      "UX": ["no filler copy", "consistent system across pages"],
+      "CP": ["semantic structure", "accessibility of legal pages"],
+      "MS": ["direction and policy before shipping", "every claim backed or omitted"],
+      "IM": ["harden pass: edge cases, i18n, overflow"]
+    },
+    "rejected": [
+      { "rule": "One fixed company block reused across projects", "reason": "That is how the previous version leaked another product's address; operator details now come from the profile" },
+      { "rule": "A cookie banner on every site by default", "reason": "Only required when optional tracking exists" }
+    ]
+  }
+}

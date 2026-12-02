@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Scan your face, set a budget, and get a skincare routine you can buy in Nigeria."
+    />
+    <meta name="theme-color" content="#F7F1E7" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Skin Recipe</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('skinrecipe-theme');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      Skin Recipe needs JavaScript for the photo scan. The rest of this page is
+      readable without it.
+    </noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

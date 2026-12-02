@@ -1,0 +1,1 @@
+"""Skin Recipe API package."""

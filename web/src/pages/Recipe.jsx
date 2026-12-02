@@ -1,0 +1,302 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { lookupRecipe } from '../api.js'
+import { clearRecipe, readRecipe, saveRecipe } from '../lib/recipeStore.js'
+import { useAuth } from '../state/AuthContext.jsx'
+import { useAuthDialog } from '../state/AuthDialogContext.jsx'
+import { formatNaira } from '../lib/format.js'
+import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
+
+const SKIN_LABELS = {
+  oily: 'oily',
+  dry: 'dry',
+  combination: 'combination',
+  normal: 'normal',
+  sensitive: 'sensitive',
+}
+
+function StepList({ steps }) {
+  return (
+    <ol className="recipe-steps">
+      {steps.map((step) => (
+        <li key={`${step.slot}-${step.step}`}>
+          <span className="recipe-step-number">{step.step}</span>
+          <div>
+            <span className="recipe-step-label">{step.label}</span>
+            <strong>{step.product}</strong>
+            <p>{step.instruction}</p>
+            <span className="recipe-step-frequency">{step.frequency}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export default function Recipe() {
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const { user, loading: authLoading, firebaseEnabled } = useAuth()
+  const { openSignIn } = useAuthDialog()
+  const [bundle, setBundle] = useState(() => readRecipe())
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const recipeId = params.get('id')
+  const status = bundle?.status || 'paid'
+  const recipe = bundle?.recipe
+
+  useEffect(() => {
+    if (!bundle) return
+    if (bundle.uid && user?.uid && bundle.uid !== user.uid) {
+      clearRecipe()
+      setBundle(null)
+    }
+  }, [bundle, user])
+
+  useEffect(() => {
+    if (recipe || !recipeId || authLoading) return
+    if (firebaseEnabled && !user) return
+    setLoading(true)
+    lookupRecipe(recipeId)
+      .then((data) => {
+        const next = {
+          recipeId,
+          recipe: data.recipe,
+          status: data.status,
+          uid: user?.uid,
+        }
+        saveRecipe(next)
+        setBundle(next)
+      })
+      .catch((lookupError) => setError(lookupError.message))
+      .finally(() => setLoading(false))
+  }, [authLoading, firebaseEnabled, recipe, recipeId, user])
+
+  if (loading) {
+    return (
+      <div className="container">
+        <div className="page-header">
+          <h1>Opening your routine…</h1>
+        </div>
+      </div>
+    )
+  }
+
+  if (!recipe) {
+    return (
+      <div className="container preview-wrap">
+        <div className="page-header">
+          <h1>No routine yet</h1>
+          <p>
+            Scan your skin, choose a budget, then unlock the routine that fits.
+          </p>
+        </div>
+        {error && (
+          <div className="error-panel" role="alert">
+            <strong>We could not open that routine</strong>
+            <span>{error}</span>
+          </div>
+        )}
+        {firebaseEnabled && !user && recipeId ? (
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => openSignIn()}
+          >
+            Sign in to open this recipe
+          </button>
+        ) : (
+          <Link className="button button--primary" to="/scan">
+            Scan my skin <ArrowRightIcon />
+          </Link>
+        )}
+      </div>
+    )
+  }
+
+  const plan = recipe.plan || { am: [], pm: [] }
+  const totals = recipe.totals || {}
+  const timeline = recipe.timeline
+  const products = recipe.products || []
+  const free = status === 'free'
+  const productsSubtotal = totals.discounted_ngn
+
+  return (
+    <div className="container recipe-page">
+      <div className="recipe-hero">
+        <div>
+          <p className="recipe-kicker">
+            {free ? 'Free launch recipe' : 'Your unlocked routine'}
+          </p>
+          <h1>Your Skin Recipe</h1>
+          <p className="recipe-lede">
+            Built for{' '}
+            {SKIN_LABELS[recipe.reconciled_skin_type] ||
+              'your skin'}{' '}
+            and a budget of {formatNaira(recipe.budget_ngn)}. One morning
+            routine, one night routine, and a plan you can actually keep.
+          </p>
+        </div>
+        <span className={`status ${free ? 'status--ready' : 'status--scan'}`}>
+          {free ? 'Launch slot' : 'Unlocked'}
+        </span>
+      </div>
+
+      {recipe.treatment_reason && (
+        <p className="recipe-reason">{recipe.treatment_reason}</p>
+      )}
+
+      <div className="recipe-grid">
+        <section className="recipe-panel" aria-labelledby="am-title">
+          <div className="recipe-panel-head">
+            <h2 id="am-title">Morning</h2>
+            <span>Every day</span>
+          </div>
+          <StepList steps={plan.am} />
+        </section>
+
+        <section className="recipe-panel" aria-labelledby="pm-title">
+          <div className="recipe-panel-head">
+            <h2 id="pm-title">Night</h2>
+            <span>
+              {plan.active_nights?.length
+                ? `${plan.active_nights.length} active nights`
+                : 'Every day'}
+            </span>
+          </div>
+          <StepList steps={plan.pm} />
+          {plan.active_nights?.length > 0 && (
+            <p className="recipe-note">
+              Use the targeted step on{' '}
+              {plan.active_nights.join(', ')}. Keep the other nights simple.
+            </p>
+          )}
+          {plan.beginner_note && (
+            <p className="recipe-note">{plan.beginner_note}</p>
+          )}
+        </section>
+      </div>
+
+      {timeline && (
+        <section className="recipe-panel recipe-timeline" aria-labelledby="timeline-title">
+          <div className="recipe-panel-head">
+            <h2 id="timeline-title">What to expect</h2>
+            <span>{timeline.focus?.join(' · ')}</span>
+          </div>
+          <p>{timeline.note}</p>
+          <div className="recipe-timeline-row">
+            <div>
+              <span>First change</span>
+              <strong>{timeline.earliest_days}–{timeline.typical_days} days</strong>
+            </div>
+            <div>
+              <span>Full cycle</span>
+              <strong>about {timeline.full_days} days</strong>
+            </div>
+          </div>
+          <ul className="recipe-milestones">
+            {timeline.milestones?.map((milestone) => (
+              <li key={milestone.day}>
+                <span>Day {milestone.day}</span>
+                {milestone.label}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="recipe-panel" aria-labelledby="products-title">
+        <div className="recipe-panel-head">
+          <h2 id="products-title">What is in the routine</h2>
+          <span>{products.length} products</span>
+        </div>
+        <ul className="recipe-products">
+          {products.map((product) => (
+            <li key={product.id || product.name}>
+              <div>
+                <span className="recipe-product-slot">{product.slot}</span>
+                <strong>{product.name}</strong>
+                <span className="recipe-product-brand">
+                  {product.brand} · {product.vendor}
+                </span>
+              </div>
+              <div className="recipe-product-price">
+                <span>{formatNaira(product.retail_price_ngn)}</span>
+                <strong>{formatNaira(product.payable_price_ngn)}</strong>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <dl className="recipe-totals">
+          <div>
+            <dt>Retail</dt>
+            <dd>{formatNaira(totals.retail_ngn)}</dd>
+          </div>
+          <div>
+            <dt>You pay for products</dt>
+            <dd>{formatNaira(totals.discounted_ngn)}</dd>
+          </div>
+          <div>
+            <dt>You save</dt>
+            <dd>{formatNaira(totals.savings_ngn)}</dd>
+          </div>
+          <div>
+            <dt>Recipe fee</dt>
+            <dd>{free ? 'Free launch slot' : 'Paid'}</dd>
+          </div>
+          <div className="recipe-total">
+            <dt>Products subtotal</dt>
+            <dd>{formatNaira(productsSubtotal)}</dd>
+          </div>
+        </dl>
+        <p className="recipe-note">
+          Preview catalog: final products are confirmed before checkout. The
+          recipe fee is paid separately from the products; the launch slot
+          removes the fee only. Delivery is confirmed before checkout.
+        </p>
+      </section>
+
+      {(recipe.safety_notes?.length > 0 || recipe.notes?.length > 0) && (
+        <section className="recipe-panel" aria-labelledby="notes-title">
+          <div className="recipe-panel-head">
+            <h2 id="notes-title">Good to know</h2>
+            <span>Read before you start</span>
+          </div>
+          <ul className="recipe-notes">
+            {[...(recipe.safety_notes || []), ...(recipe.notes || [])].map(
+              (note) => (
+                <li key={note}>
+                  <CheckIcon /> {note}
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+      )}
+
+      <div className="recipe-actions">
+        <button
+          type="button"
+          className="button button--primary"
+          onClick={() => window.print()}
+        >
+          Save or print the recipe
+        </button>
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={() => navigate('/scan')}
+        >
+          Scan again
+        </button>
+      </div>
+
+      <p className="form-hint">
+        Cosmetic guidance, not a diagnosis. Patch-test new products. If
+        something is painful or persistent, see a qualified professional.
+      </p>
+    </div>
+  )
+}

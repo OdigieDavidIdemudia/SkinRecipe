@@ -1,0 +1,113 @@
+{
+  "document_type": "system_architecture_spec",
+  "project": {
+    "name": "Skin Recipe",
+    "version": "1.0.0-mvp",
+    "target_market": "Nigeria (NGN)",
+    "description": "System infrastructure, tech stack, database schema, authentication flow, and API contracts for Skin Recipe."
+  },
+  "tech_stack": {
+    "frontend": {
+      "framework": "React (Plain JavaScript)",
+      "auth_sdk": "Firebase Auth (Deferred / Guest-First)",
+      "payment_sdk": "react-paystack"
+    },
+    "backend": {
+      "framework": "Python (FastAPI)",
+      "calendar_export": "Native .ics generator (RFC 5545)"
+    },
+    "database": {
+      "provider": "Neon (Serverless PostgreSQL)"
+    }
+  },
+  "database_schema_neon_postgresql": {
+    "users": {
+      "id": "UUID PRIMARY KEY",
+      "firebase_uid": "VARCHAR(128) UNIQUE NOT NULL",
+      "email": "VARCHAR(255) UNIQUE NOT NULL",
+      "created_at": "TIMESTAMPTZ DEFAULT NOW()"
+    },
+    "skin_scans": {
+      "id": "UUID PRIMARY KEY",
+      "user_id": "UUID REFERENCES users(id) NULLABLE",
+      "guest_session_token": "VARCHAR(255)",
+      "image_storage_url": "TEXT",
+      "ai_texture_feedback": "JSONB",
+      "self_reported_skin_type": "VARCHAR(32)",
+      "budget_ngn": "INTEGER",
+      "created_at": "TIMESTAMPTZ DEFAULT NOW()"
+    },
+    "products": {
+      "id": "UUID PRIMARY KEY",
+      "name": "VARCHAR(255) NOT NULL",
+      "brand": "VARCHAR(120)",
+      "category": "VARCHAR(64)",
+      "active_ingredients": "TEXT[]",
+      "suitable_skin_types": "TEXT[]",
+      "target_concerns": "TEXT[]",
+      "retail_price_ngn": "INTEGER NOT NULL",
+      "partner_discount_pct": "NUMERIC(5,2)",
+      "vendor_id": "UUID REFERENCES vendors(id)",
+      "in_stock": "BOOLEAN DEFAULT TRUE"
+    },
+    "vendors": {
+      "id": "UUID PRIMARY KEY",
+      "business_name": "VARCHAR(255) NOT NULL",
+      "contact_email": "VARCHAR(255)",
+      "whatsapp_order_hook": "VARCHAR(64)",
+      "commission_rate_pct": "NUMERIC(5,2)"
+    },
+    "recipes": {
+      "id": "UUID PRIMARY KEY",
+      "user_id": "UUID REFERENCES users(id) NOT NULL",
+      "scan_id": "UUID REFERENCES skin_scans(id)",
+      "paystack_reference": "VARCHAR(128) UNIQUE NOT NULL",
+      "is_paid": "BOOLEAN DEFAULT FALSE",
+      "total_bundle_cost_ngn": "INTEGER",
+      "routine_payload": "JSONB",
+      "earliest_result_days": "INTEGER",
+      "created_at": "TIMESTAMPTZ DEFAULT NOW()"
+    },
+    "orders": {
+      "id": "UUID PRIMARY KEY",
+      "user_id": "UUID REFERENCES users(id)",
+      "recipe_id": "UUID REFERENCES recipes(id)",
+      "paystack_reference": "VARCHAR(128) UNIQUE",
+      "rebate_deducted_ngn": "INTEGER DEFAULT 0",
+      "final_amount_paid_ngn": "INTEGER",
+      "fulfillment_status": "VARCHAR(32) DEFAULT 'pending_vendor'"
+    }
+  },
+  "api_endpoints_fastapi": [
+    {
+      "method": "POST",
+      "path": "/api/v1/scan/analyze",
+      "auth": "Public (Guest Token)",
+      "description": "Accepts facial image, runs texture/condition CV model, returns free preview feedback."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/recipe/preview-budget",
+      "auth": "Public (Guest Token)",
+      "description": "Validates budget against product catalog and confirms routine feasibility before Paystack prompt."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payments/verify-recipe",
+      "auth": "Firebase Bearer Token",
+      "description": "Verifies Paystack webhook/transaction reference and triggers recipe generation engine."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/recipe/{recipe_id}/calendar.ics",
+      "auth": "Firebase Bearer Token",
+      "description": "Generates and streams downloadable .ics calendar schedule for AM/PM routines and result milestones."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/orders/checkout",
+      "auth": "Firebase Bearer Token",
+      "description": "Applies 10% or 20% partner discount + recipe fee rebate, creates Paystack checkout, and notifies partner vendor."
+    }
+  ]
+}
