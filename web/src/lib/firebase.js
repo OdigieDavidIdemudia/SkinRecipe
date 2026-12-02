@@ -11,10 +11,10 @@ export const firebaseEnabled = Boolean(
   config.apiKey && config.authDomain && config.projectId && config.appId,
 )
 
-// Google must be enabled in the Firebase console first. Until then only the
-// email/password form is shown, so there is no broken button.
+// Google is enabled on the Firebase project, so the button is shown whenever
+// Firebase is configured. Set VITE_FIREBASE_GOOGLE_ENABLED=false to hide it.
 export const googleEnabled =
-  firebaseEnabled && import.meta.env.VITE_FIREBASE_GOOGLE_ENABLED === 'true'
+  firebaseEnabled && import.meta.env.VITE_FIREBASE_GOOGLE_ENABLED !== 'false'
 
 let appPromise = null
 

@@ -13,6 +13,8 @@ services:
         sync: false
       - key: SKINRECIPE_DATABASE_URL
         sync: false
+      - key: SKINRECIPE_DATABASE_SIZE_LIMIT_BYTES
+        value: "5368709120"
       - key: SKINRECIPE_PAYSTACK_SECRET_KEY
         sync: false
       - key: SKINRECIPE_FIREBASE_PROJECT_ID
