@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { analyzeScan } from '../api.js'
 import { useScan } from '../state/ScanContext.jsx'
 import useOnline from '../useOnline.js'
@@ -7,29 +7,13 @@ import Dialog from '../components/Dialog.jsx'
 import GuidanceLinks from '../components/GuidanceLinks.jsx'
 import ThreeAngleScan from '../components/ThreeAngleScan.jsx'
 import { UploadIcon } from '../components/Icons.jsx'
-
-const CONCERNS = [
-  { key: 'acne', label: 'Breakouts' },
-  { key: 'hyperpigmentation', label: 'Dark spots' },
-  { key: 'dullness', label: 'Dullness' },
-  { key: 'anti_aging', label: 'Fine lines' },
-  { key: 'barrier_repair', label: 'Barrier support' },
-]
-
-const SKIN_TYPES = [
-  { value: 'oily', label: 'Oily' },
-  { value: 'dry', label: 'Dry' },
-  { value: 'combination', label: 'Combination' },
-  { value: 'normal', label: 'Normal' },
-  { value: 'sensitive', label: 'Sensitive' },
-]
-
-const BREAKOUTS = [
-  { value: 'none', label: 'None right now' },
-  { value: 'mild', label: 'A few now and then' },
-  { value: 'moderate', label: 'Frequent' },
-  { value: 'severe', label: 'Severe or painful' },
-]
+import {
+  BREAKOUTS,
+  CONCERNS,
+  SKIN_TYPES,
+  concernsFromGoals,
+} from '../lib/options.js'
+import { onboardingDone, readOnboarding } from '../lib/onboarding.js'
 
 const MAX_BYTES = 8 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
@@ -38,11 +22,18 @@ export default function Scan() {
   const navigate = useNavigate()
   const online = useOnline()
   const { profile, setProfile, setResult } = useScan()
+  const [savedProfile] = useState(() => readOnboarding())
 
-  const [skinType, setSkinType] = useState(profile.skinType || '')
-  const [concerns, setConcerns] = useState(profile.concerns || [])
+  const [skinType, setSkinType] = useState(
+    profile.skinType || savedProfile.skinType || '',
+  )
+  const [concerns, setConcerns] = useState(
+    Array.isArray(profile.concerns) && profile.concerns.length
+      ? profile.concerns
+      : concernsFromGoals(savedProfile.goals),
+  )
   const [breakouts, setBreakouts] = useState(profile.breakouts || '')
-  const [budget, setBudget] = useState(profile.budget || '')
+  const [budget, setBudget] = useState(profile.budget || savedProfile.budget || '')
   const [consent, setConsent] = useState(false)
   const [consentOpen, setConsentOpen] = useState(false)
   const [referralOpen, setReferralOpen] = useState(false)
@@ -53,6 +44,12 @@ export default function Scan() {
   const fileInputRef = useRef(null)
   const consentButtonRef = useRef(null)
 
+  useEffect(() => {
+    if (!onboardingDone()) {
+      navigate('/welcome?next=%2Fscan', { replace: true })
+    }
+  }, [navigate])
+
   function toggleConcern(key) {
     setConcerns((current) =>
       current.includes(key)
@@ -62,7 +59,12 @@ export default function Scan() {
   }
 
   function saveProfile() {
-    setProfile({ skinType, concerns, breakouts, budget })
+    setProfile({
+      skinType: skinType === 'unsure' ? '' : skinType,
+      concerns,
+      breakouts,
+      budget,
+    })
   }
 
   function needsProfessional() {
@@ -150,6 +152,9 @@ export default function Scan() {
       <div className="page-header">
         <h1>Let's read your skin.</h1>
         <p>A quick scan, then a free reading. Your photos are deleted right after.</p>
+        <p className="form-hint">
+          <Link to="/welcome?edit=1&next=%2Fscan">Edit my skin profile</Link>
+        </p>
       </div>
 
       <form

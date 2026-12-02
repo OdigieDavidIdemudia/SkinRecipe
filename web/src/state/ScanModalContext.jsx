@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { onboardingDone } from '../lib/onboarding.js'
 
 const ScanModalContext = createContext(null)
 
@@ -8,7 +9,8 @@ export function ScanModalProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      openScanner: () => navigate('/scan'),
+      openScanner: () =>
+        navigate(onboardingDone() ? '/scan' : '/welcome?next=%2Fscan'),
     }),
     [navigate],
   )

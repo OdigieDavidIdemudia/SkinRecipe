@@ -12,6 +12,8 @@ import { useAuth } from '../state/AuthContext.jsx'
 import { useAuthDialog } from '../state/AuthDialogContext.jsx'
 import { useScan } from '../state/ScanContext.jsx'
 import { formatNaira } from '../lib/format.js'
+import { readOnboarding } from '../lib/onboarding.js'
+import { sensitivityLabels } from '../lib/options.js'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 
 const SKIN_LABELS = {
@@ -46,6 +48,11 @@ export default function Recipe() {
   const { user, loading: authLoading, firebaseEnabled } = useAuth()
   const { openSignIn } = useAuthDialog()
   const { profile } = useScan()
+  const onboarding = readOnboarding()
+  const sensitivities = sensitivityLabels(onboarding.sensitivities)
+  if (onboarding.otherSensitivity) {
+    sensitivities.push(onboarding.otherSensitivity)
+  }
   const [bundle, setBundle] = useState(() => readRecipe())
   const [humanLine, setHumanLine] = useState('')
   const [loading, setLoading] = useState(false)
@@ -146,7 +153,10 @@ export default function Recipe() {
   const productsSubtotal = totals.discounted_ngn
   const savings = Number(totals.savings_ngn) || 0
   const totalToStart = free ? productsSubtotal : totals.due_today_ngn
-  const firstName = user?.name?.split(' ')[0] || 'there'
+  const firstName =
+    onboarding.name?.trim().split(' ')[0] ||
+    user?.name?.split(' ')[0] ||
+    'there'
   const breakouts = profile?.breakouts
 
   return (
@@ -173,6 +183,18 @@ export default function Recipe() {
             <p className="recipe-note">
               You told us about breakouts, so this routine stays gentle. If
               they persist, see a dermatologist.
+            </p>
+          )}
+          {sensitivities.length > 0 && (
+            <p className="recipe-note">
+              You flagged sensitivity to {sensitivities.join(', ')}. Patch-test
+              new products and introduce one at a time.
+            </p>
+          )}
+          {onboarding.ageRange === 'Under 18' && (
+            <p className="recipe-note">
+              You’re under 18, so ask a guardian before starting active
+              treatments.
             </p>
           )}
         </div>

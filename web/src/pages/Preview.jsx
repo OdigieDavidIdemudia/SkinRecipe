@@ -12,6 +12,8 @@ import {
   previewBudget,
 } from '../api.js'
 import { formatNaira } from '../lib/format.js'
+import { readOnboarding } from '../lib/onboarding.js'
+import { sensitivityLabels } from '../lib/options.js'
 import { saveRecipe } from '../lib/recipeStore.js'
 import {
   copyCategoryForScan,
@@ -91,6 +93,11 @@ function initialBudget(value) {
 export default function Preview() {
   const navigate = useNavigate()
   const { result, profile, clear } = useScan()
+  const onboarding = readOnboarding()
+  const sensitivities = sensitivityLabels(onboarding.sensitivities)
+  if (onboarding.otherSensitivity) {
+    sensitivities.push(onboarding.otherSensitivity)
+  }
   const { user, firebaseEnabled } = useAuth()
   const { openSignIn } = useAuthDialog()
   const [budget, setBudget] = useState(() => initialBudget(profile?.budget))
@@ -347,8 +354,22 @@ export default function Preview() {
             </p>
             <p className="form-hint">This comes from what you told us, not the photo.</p>
           </section>
+
+          {sensitivities.length > 0 && (
+            <section className="finding">
+              <h2>Sensitivities</h2>
+              <p className="finding-word">{sensitivities.join(' · ')}</p>
+              <p>Patch-test new products and introduce one at a time.</p>
+            </section>
+          )}
         </div>
       </div>
+
+      {onboarding.ageRange === 'Under 18' && (
+        <p className="form-hint">
+          You’re under 18, so ask a guardian before starting active treatments.
+        </p>
+      )}
 
       <GuidanceLinks />
 

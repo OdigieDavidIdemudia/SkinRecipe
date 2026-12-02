@@ -102,6 +102,19 @@ export async function signUpWithEmail(email, password, name) {
   return mapUser(result.user)
 }
 
+export async function updateDisplayName(name) {
+  if (!firebaseEnabled || !name?.trim()) return
+  try {
+    const { updateProfile } = await import('firebase/auth')
+    const auth = await getAuthInstance()
+    if (auth.currentUser) {
+      await updateProfile(auth.currentUser, { displayName: name.trim() })
+    }
+  } catch {
+    // The onboarding name is still used locally.
+  }
+}
+
 export async function signOutFirebase() {
   if (!firebaseEnabled) return
   const { signOut } = await import('firebase/auth')

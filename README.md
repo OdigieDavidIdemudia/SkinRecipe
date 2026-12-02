@@ -27,11 +27,12 @@ Nigerian partners, inside the user's budget.
 ## Status
 
 **Direction 02 — Daylight Clinic** is approved. The scan API, the app's
-three-angle → fused profile → reading → paid recipe flow, the real-product budget
-engine and Paystack checkout are built. Firebase Auth is wired and the live API
-runs on Render. The live recipe/promo store is in memory until Neon is connected;
-the live vendor price/stock feed, admin dashboard and external-purchase guide are
-not built.
+guided three-view → personalised reading → paid recipe flow, the real-product
+budget engine and Paystack checkout are built. A warm pre-scan onboarding asks
+for name, goals, age range, skin type, budget and sensitivities. Firebase Auth
+(Email/Password and Google) is wired, the live API runs on Render, and Neon
+stores recipes and promo claims. The live vendor price/stock feed, admin
+dashboard and external-purchase guide are not built.
 
 Built:
 

@@ -7,7 +7,8 @@ import useOnline from '../useOnline.js'
 export default function Layout() {
   const { pathname, hash } = useLocation()
   const online = useOnline()
-  const hideFooter = pathname.startsWith('/recipe')
+  const hideFooter =
+    pathname.startsWith('/recipe') || pathname.startsWith('/welcome')
 
   useEffect(() => {
     if (hash) {
