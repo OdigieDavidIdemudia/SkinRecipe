@@ -6,7 +6,9 @@ Nigerian partners, inside the user's budget.
 
 ## Live
 
-- **Web:** https://skinrecipe-92604.web.app (Firebase Hosting, deployed 2 Dec 2026)
+- **Web:** https://skinrecipe-fy.web.app (Firebase Hosting site `skinrecipe-fy`,
+  deployed 2 Dec 2026). The project default `skinrecipe-92604.web.app` redirects
+  here.
 - **Firebase project:** `skinrecipe-92604` — Email/Password enabled; Google is
   waiting on a console enable; web app `SkinRecipe Web`.
 - **API:** https://skinrecipe-api.onrender.com (Render Docker, live 2 Dec 2026).

@@ -1,7 +1,11 @@
 {
   "hosting": {
     "public": "web/dist",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
     "rewrites": [
       {
         "source": "**",
@@ -18,6 +22,7 @@
           }
         ]
       }
-    ]
+    ],
+    "target": "fy"
   }
 }

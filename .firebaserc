@@ -1,5 +1,14 @@
 {
   "projects": {
     "default": "skinrecipe-92604"
+  },
+  "targets": {
+    "skinrecipe-92604": {
+      "hosting": {
+        "fy": [
+          "skinrecipe-fy"
+        ]
+      }
+    }
   }
 }
