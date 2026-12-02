@@ -39,10 +39,8 @@ export default function Legal() {
 
           <h3>Your skin profile</h3>
           <p>
-            Your onboarding answers are stored on this device for now. When you
-            sign in, your recipe and payment are linked to your account. We are
-            working on syncing the full profile to your account so it follows
-            you across devices.
+            Your onboarding answers are stored on this device. When you sign in,
+            your recipe and payment are linked to your account.
           </p>
 
           <h3>How long we keep it</h3>
