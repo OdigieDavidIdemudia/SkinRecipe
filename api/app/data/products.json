@@ -1,0 +1,812 @@
+[
+  {
+    "id": "obf-3337875597180",
+    "name": "Hydrating Cleanser",
+    "brand": "CeraVe",
+    "category": "cleanser",
+    "active_ingredients": [
+      "ceramide",
+      "hyaluronic acid",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "sensitive"
+    ],
+    "target_concerns": [
+      "barrier_repair",
+      "dullness"
+    ],
+    "retail_price_ngn": 14500,
+    "partner_discount_pct": 0,
+    "vendor": "Jumia Nigeria",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "3337875597180",
+    "image_url": "https://images.openbeautyfacts.org/images/products/333/787/559/7180/front_en.35.400.jpg",
+    "inci": "aqua/water, glycerin, cetearyl alcohol, peg-40 stearate, stearyl alcohol, potassium phosphate, ceramide np, ceramide ap, ceramide eop, carbomer, glyceryl stearate, behentrimonium methosulfate, sodium lauroyl lactylate, sodium hyaluronate, disodium edta, dipotassium phosphate, cholesterol, phenoxyethanol, xanthan gum, tocopherol, phytosphingosine, ethylhexylglycerin",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/3337875597180"
+  },
+  {
+    "id": "obf-3337875795456",
+    "name": "SA Smoothing Cleanser",
+    "brand": "CeraVe",
+    "category": "cleanser",
+    "active_ingredients": [
+      "niacinamide",
+      "salicylic acid",
+      "ceramide",
+      "hyaluronic acid",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination"
+    ],
+    "target_concerns": [
+      "acne",
+      "dullness"
+    ],
+    "retail_price_ngn": 15500,
+    "partner_discount_pct": 0,
+    "vendor": "Jumia Nigeria",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "3337875795456",
+    "image_url": "https://images.openbeautyfacts.org/images/products/333/787/579/5456/front_en.14.400.jpg",
+    "inci": "AQUA/WATER, SODIUM LAUROYL SARCOSINATE. COCAMIDOPROPYL HYDROXYSULTAINE, GLYCERIN, NIACINAMIDE. GLUCONOLACTONE, SODIUM METHYL COCOYL TAURATE, PEG-150 PENTAERYTHRITYL TETRASTEARATE, CERAMIDE NP, CERAMIDE AP, CERAMIDE EOP, CARBOMER, CALCIUM GLUCONATE, SALICYLIC ACID. SODIUM BENZOATE, SODIUM LAUROYL LACTYLATE, CHOLESTEROL. PHENOXYETHANOL, DISODIUM EDTA, TETRASODIUM EDTA, \nHYALURONIC ACID, PHYTOSPHINGOSINE, XANTHAN GUM, ETHYLHEXYLGLYCERIN.",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/3337875795456"
+  },
+  {
+    "id": "obf-8906005274106",
+    "name": "Gentle Skin Cleanser",
+    "brand": "Cetaphil",
+    "category": "cleanser",
+    "active_ingredients": [
+      "niacinamide",
+      "glycerin",
+      "panthenol"
+    ],
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "sensitive"
+    ],
+    "target_concerns": [
+      "barrier_repair"
+    ],
+    "retail_price_ngn": 11500,
+    "partner_discount_pct": 0,
+    "vendor": "Konga",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "8906005274106",
+    "image_url": "https://images.openbeautyfacts.org/images/products/890/600/527/4106/front_en.6.400.jpg",
+    "inci": "AQUA, GLYCERIN, CETEARYL ALCOHOL, PANTHENOL, NIACINAMIDE, PANTOLACTONE, XANTHAN GUM, SODIUM COCOYL ISETHIONATE, SODIUM BENZOATE, CITRIC ACID.",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/8906005274106"
+  },
+  {
+    "id": "obf-8909106061781",
+    "name": "Refreshing Facial Wash",
+    "brand": "Simple",
+    "category": "cleanser",
+    "active_ingredients": [
+      "panthenol",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "target_concerns": [
+      "acne",
+      "dullness"
+    ],
+    "retail_price_ngn": 7500,
+    "partner_discount_pct": 0,
+    "vendor": "Jumia Nigeria",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "8909106061781",
+    "image_url": "https://images.openbeautyfacts.org/images/products/890/910/606/1781/front_en.3.400.jpg",
+    "inci": "Aqua, Cocamidopropyl Betaine, Propylene Glycol, Hydroxypropyl Methylcellulose, Panthenol, Disodium EDTA, Sodium Hydroxide, Dipropylene Glycol, Phenoxyethanol, Sodium Chloride, Tocopheryl Acetate, Citric Acid",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/8909106061781"
+  },
+  {
+    "id": "obf-8809416471112",
+    "name": "Salicylic Acid Daily Gentle Cleanser",
+    "brand": "COSRX",
+    "category": "cleanser",
+    "active_ingredients": [
+      "salicylic acid"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination"
+    ],
+    "target_concerns": [
+      "acne"
+    ],
+    "retail_price_ngn": 12000,
+    "partner_discount_pct": 0,
+    "vendor": "Beauty by Adunni",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "8809416471112",
+    "image_url": "https://images.openbeautyfacts.org/images/products/880/941/647/1112/front_ar.7.400.jpg",
+    "inci": "저자극 테스트 완료 코스알엑스 살리실산 데일리 젠틀 클렌저 COSRX Salicylic Acid Daily Gentle Cleanser Description Formulated with botanical ingredients and 0.5% Salicylic Acid, this cleanser gently whisk away impurities and excess sebum. Directions Gently massage the cleanser on wet skin. Rinse thoro - ughly with tepid water. Cautions 1. For external use only. Do not get into eyes. 2. People with allergy to aspirin will react poorly to the salicylic acid. 3. Not to be used for children under 3 years of age. 화장품책임판매업자: (주)코스알엑스 화장품제조업자: (주)에이치피앤씨 COSRX INC. Gangnam-gu, Seoul, Korea (06142) RP Biorius/EU: Wavre, BE/ UK: London WC2H 9JQ, GB COSRX.CO.KR I COSRX.COM MADE IN KOREA 12M 플라스틱 OTHER :PP",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/8809416471112"
+  },
+  {
+    "id": "obf-8806443052901",
+    "name": "Salicylic Acid Cleanser",
+    "brand": "The INKEY List",
+    "category": "cleanser",
+    "active_ingredients": [
+      "salicylic acid",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination"
+    ],
+    "target_concerns": [
+      "acne"
+    ],
+    "retail_price_ngn": 12500,
+    "partner_discount_pct": 0,
+    "vendor": "Beauty by Adunni",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "8806443052901",
+    "image_url": "",
+    "inci": "Aqua (Water), Sodium C12-15 Alkyl Benzenesulfonate, Coco-Glucoside, Sodium Coco-Sulfate, Glycerin, Salicylic Acid, Sodium Chloride, Sodium Benzoate, Citric Acid, Polyquaternium-7, Sodium Hydroxide, Potassium Sorbate, Tocopherol, Hydrogenated Palm Glycerides Citrate.",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/8806443052901"
+  },
+  {
+    "id": "obf-3337875598996",
+    "name": "Moisturising Cream",
+    "brand": "CeraVe",
+    "category": "moisturizer",
+    "active_ingredients": [
+      "ceramide",
+      "hyaluronic acid",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "sensitive"
+    ],
+    "target_concerns": [
+      "barrier_repair"
+    ],
+    "retail_price_ngn": 19500,
+    "partner_discount_pct": 0,
+    "vendor": "Jumia Nigeria",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "3337875598996",
+    "image_url": "https://images.openbeautyfacts.org/images/products/333/787/559/8996/front_en.28.400.jpg",
+    "inci": "Eau, glycérine, alcool cétéarylique, triglycéride caprylique/caprique, alcool cétylique, céteareth-20, vaseline, phosphate de potassium, céramide NP, céramide AP, céramide EOP, carbomère, diméthicone, méthosulfate de béhentrimonium, lauryllactylate de sodium, hyaluronate de sodium, cholestérol, phénoxyéthanol, edta disodique, phosphate dipotassique, tocophérol, phytosphingosine, gomme xanthane, éthylhexylglycérine. (Code F.I.L. D213768/2)",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/3337875598996"
+  },
+  {
+    "id": "obf-4005808890576",
+    "name": "Soft Moisturising Cream",
+    "brand": "NIVEA",
+    "category": "moisturizer",
+    "active_ingredients": [
+      "glycerin",
+      "squalane"
+    ],
+    "suitable_skin_types": [
+      "normal",
+      "dry"
+    ],
+    "target_concerns": [
+      "barrier_repair",
+      "dullness"
+    ],
+    "retail_price_ngn": 6500,
+    "partner_discount_pct": 0,
+    "vendor": "Jumia Nigeria",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "4005808890576",
+    "image_url": "https://images.openbeautyfacts.org/images/products/400/580/889/0576/front_en.42.400.jpg",
+    "inci": "Aqua, Glycerin, Myristyl Alcohol, Alcohol Denat., Myristyl Myristate, Cetearyl Glucoside, Coco-Caprylate/Caprate, Glyceryl Stearate, Palmitic Acid, Stearic Acid, Hydrogenated Coco-Glycerides, Simmondsia Chinensis Seed Oil, Tocopherol, Prunus Amygdalus Dulcis Oil, Vegetable Oil, Cetyl Palmitate, Trisodium Ethylenediamine Disuccinate, Sorbitan Stearate, Hydroxypropyl Starch Phosphate, Sodium Hydroxide, Cetearyl Alcohol, Gellan Gum, Xanthan Gum, Myristic Acid, Arachidic Acid, Oleic Acid, Lauric Acid, Disodium Cetearyl Sulfosuccinate, Phenoxyethanol, Tocopheryl Acetate, Parfum, Alpha-Isomethyl Ionone, Acetyl Cedrene, Citral, Limonene, Terpineol, Lavandula Oil",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/4005808890576"
+  },
+  {
+    "id": "obf-7891010882983",
+    "name": "Hydro Boost Water Gel",
+    "brand": "Neutrogena",
+    "category": "moisturizer",
+    "active_ingredients": [
+      "hyaluronic acid",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "target_concerns": [
+      "dullness",
+      "barrier_repair"
+    ],
+    "retail_price_ngn": 17500,
+    "partner_discount_pct": 0,
+    "vendor": "Konga",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "7891010882983",
+    "image_url": "https://images.openbeautyfacts.org/images/products/789/101/088/2983/front_es.11.400.jpg",
+    "inci": "Aqua, Dimethicone, Glycerin, Domethicone/Vinyl Domethicone Crosspolymer, Phenoxyethanol, Polyacrylamide, Cetearyl Olivate, Dimethiconol, Sorbitan Olivate, C13-14 Isoparaffin, Dimethicone Crosspolymer, Chlorphenesin, Carbomer, Sodium Hyaluronate, Laureth-7, Ethylhexylglycerin, Parfum, C12-14 Pareth-12, Sodium Hydroxide, CI 42090.",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/7891010882983"
+  },
+  {
+    "id": "obf-0769915190731",
+    "name": "Natural Moisturizing Factors + HA",
+    "brand": "The Ordinary",
+    "category": "moisturizer",
+    "active_ingredients": [
+      "hyaluronic acid",
+      "glycerin",
+      "ceramide"
+    ],
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "sensitive"
+    ],
+    "target_concerns": [
+      "barrier_repair",
+      "dullness"
+    ],
+    "retail_price_ngn": 13500,
+    "partner_discount_pct": 0,
+    "vendor": "Beauty by Adunni",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "0769915190731",
+    "image_url": "https://images.openbeautyfacts.org/images/products/076/991/519/0731/front_en.3.400.jpg",
+    "inci": "Aqua (Water), Caprylic/Capric Triglyceride, Cetyl Alcohol, Propanediol, Stearyl Alcohol, Glycerin, Sodium Hyaluronate, Arginine, Aspartic Acid, Glycine, Alanine, Serine, Valine, Isoleucine, Proline, Threonine, Histidine, Phenylalanine, Glucose, Maltose, Fructose, Trehalose, Sodium Pca, Pca, Sodium Lactate, Urea, Allantoin, Linoleic Acid, Oleic Acid, Phytosteryl Canola Glycerides, Palmitic Acid, Stearic Acid, Lecithin, Triolein, Tocopherol, Carbomer, Isoceteth-20, Polysorbate 60, Sodium Chloride, Citric Acid, Trisodium Ethylenediamine Disuccinate, Pentylene Glycol, Triethanolamine, Sodium Hydroxide, Phenoxyethanol, Chlorphenesin.",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/0769915190731"
+  },
+  {
+    "id": "obf-50052790",
+    "name": "Hydrating Light Moisturiser",
+    "brand": "Simple",
+    "category": "moisturizer",
+    "active_ingredients": [
+      "glycerin",
+      "panthenol"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "target_concerns": [
+      "barrier_repair",
+      "dullness"
+    ],
+    "retail_price_ngn": 7500,
+    "partner_discount_pct": 0,
+    "vendor": "Jumia Nigeria",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "50052790",
+    "image_url": "https://images.openbeautyfacts.org/images/products/000/005/005/2790/front_en.8.400.jpg",
+    "inci": "",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/50052790"
+  },
+  {
+    "id": "obf-8906005274342",
+    "name": "Moisturising Lotion",
+    "brand": "Cetaphil",
+    "category": "moisturizer",
+    "active_ingredients": [
+      "glycerin",
+      "panthenol"
+    ],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "sensitive"
+    ],
+    "target_concerns": [
+      "barrier_repair"
+    ],
+    "retail_price_ngn": 14000,
+    "partner_discount_pct": 0,
+    "vendor": "Konga",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "8906005274342",
+    "image_url": "https://images.openbeautyfacts.org/images/products/890/600/527/4342/front_en.3.400.jpg",
+    "inci": "GALPERAL Cetaphil® \nAvocado Oil \nEssential Vitamins E & B3\nPro vitamin B5",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/8906005274342"
+  },
+  {
+    "id": "obf-4006000056784",
+    "name": "Protect & Moisture SPF 50+",
+    "brand": "Nivea Sun",
+    "category": "sunscreen",
+    "active_ingredients": [
+      "ascorbic acid",
+      "hyaluronic acid",
+      "glycerin",
+      "tinosorb",
+      "avobenzone"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal",
+      "dry"
+    ],
+    "target_concerns": [
+      "hyperpigmentation",
+      "anti_aging"
+    ],
+    "retail_price_ngn": 9500,
+    "partner_discount_pct": 0,
+    "vendor": "Jumia Nigeria",
+    "in_stock": true,
+    "spf": 50,
+    "usage": "AM",
+    "barcode": "4006000056784",
+    "image_url": "https://images.openbeautyfacts.org/images/products/400/600/005/6784/front_sv.5.400.jpg",
+    "inci": "Aqua, Alcohol Denat, Glycerin, Butyl Methoxydibenzoylmethane, C12-15 Alkyl Benzoate, Dibutyl Adipate, Isopropyl Palmitate, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Diethylamino Hydroxybonzoyl Hexyl Benzoate, Dipropylene Glycol Dibenzoate, Ethylhexyl Triezone, Cetyl Alcohol, Copernicia Cerifera Cera, Silica Dimethyl Silylate, Hectorite, Phenylbenzimidazole Sulfonic Acid, Sodium Ascorbyl Phosphate, Tocopheryl Acetate, Sodium Hyaluronate, Polyglyceryl-3 Methylglucose Distearate, Glyceryl Stearate Citrate, Glyceryl Stearate, C18-38 Alkyl Hydroxystearoyl Stearate, Xanthan Gum, Cetyl Palmitate, Trisodium Ethylenediamine Disuccinate, Sodium Hydroxide, Phenoxyethanol, Hydroxyacetophenone, Linalool, Benzyl Alcohol, Linalyl Acetate, Alpha-Isomethyl Ionane, Citronellol, Vanillin, Parfum",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/4006000056784"
+  },
+  {
+    "id": "obf-3337875917407",
+    "name": "Anthelios UVMune 400 SPF 50+",
+    "brand": "La Roche-Posay",
+    "category": "sunscreen",
+    "active_ingredients": [
+      "glycerin",
+      "tinosorb",
+      "avobenzone"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal",
+      "dry",
+      "sensitive"
+    ],
+    "target_concerns": [
+      "hyperpigmentation",
+      "anti_aging"
+    ],
+    "retail_price_ngn": 32000,
+    "partner_discount_pct": 0,
+    "vendor": "Essenza",
+    "in_stock": true,
+    "spf": 50,
+    "usage": "AM",
+    "barcode": "3337875917407",
+    "image_url": "https://images.openbeautyfacts.org/images/products/333/787/591/7407/front_es.9.400.jpg",
+    "inci": "Aqua, Alcohol Denat., Silica, Diisopropyl Adipate, Diisopropyl Sebacate, Ethylhexyl Triazone, Butyl Methoxydibenzoylmethane, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Dicaprylyl Carbonate, Glycerin, Propanediol, C12-22 Alkyl Acrylate/Hydroxyethylacrylate Copolymer, Diethylamino Hydroxybenzoyl Hexyl Benzoate, C12-15 Alkyl Benzoate, Methoxypropylamino Cyclohexenylidene Ethoxyethylcyanoacetate, Perlite, Drometrizole Trisiloxane, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Citric Acid, Disodium Phosphate, Hydroxyacetophenone, Hydroxyethylcellulose, 2-Mercaptonicotinoyl Glycine, Pentaerythrityl Tetra-Di-T-Butyl Hydroxyhydrocinnamate, Pentylene Glycol, Polysorbate 60, Sodium Phosphate, Sodium Thiosulfate, Terephthalylidene Dicamphor Sulfonic Acid, Tocopherol, Triethanolamine, Trisodium Ethylenediamine Disuccinate",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/3337875917407"
+  },
+  {
+    "id": "obf-4005900962607",
+    "name": "UV Face Sensitive Protect SPF 50",
+    "brand": "Nivea Sun",
+    "category": "sunscreen",
+    "active_ingredients": [
+      "tinosorb",
+      "avobenzone"
+    ],
+    "suitable_skin_types": [
+      "sensitive",
+      "normal",
+      "dry"
+    ],
+    "target_concerns": [
+      "hyperpigmentation",
+      "anti_aging"
+    ],
+    "retail_price_ngn": 12000,
+    "partner_discount_pct": 0,
+    "vendor": "Konga",
+    "in_stock": true,
+    "spf": 50,
+    "usage": "AM",
+    "barcode": "4005900962607",
+    "image_url": "",
+    "inci": "",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/4005900962607"
+  },
+  {
+    "id": "obf-0769915233506",
+    "name": "Hyaluronic Acid 2% + B5",
+    "brand": "The Ordinary",
+    "category": "treatment",
+    "active_ingredients": [
+      "hyaluronic acid",
+      "glycerin",
+      "panthenol"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal",
+      "dry",
+      "sensitive"
+    ],
+    "target_concerns": [
+      "barrier_repair",
+      "dullness"
+    ],
+    "retail_price_ngn": 12500,
+    "partner_discount_pct": 0,
+    "vendor": "Beauty by Adunni",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "0769915233506",
+    "image_url": "https://images.openbeautyfacts.org/images/products/076/991/523/3506/front_en.8.400.jpg",
+    "inci": "Aqua/Water/Eau, Sodium Hyaluronate, Propandiol, Pentylene Glycol, Hydrolyzed Hyaluronic Acid, Sodium Hyaluronate Crosspolymer, Phospholipids, Sphingolipids, Panthenol, Anthemis Nobilis Flower Extract, Glycerin, Polysorbate 20, Citric Acid, Sodium Citrate, Panisic Acid, Tocopherol, Trisodium Ethylenediamine Disuccinate, Caprylyl Glycol, Ethoxydiglycol, Ethylhexylglycerin, Hexylene Glycol, Phenoxyethanol, Chlorphenesin",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/0769915233506"
+  },
+  {
+    "id": "obf-0769915190588",
+    "name": "Azelaic Acid Suspension 10%",
+    "brand": "The Ordinary",
+    "category": "treatment",
+    "active_ingredients": [
+      "azelaic acid"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal",
+      "sensitive"
+    ],
+    "target_concerns": [
+      "hyperpigmentation",
+      "acne"
+    ],
+    "retail_price_ngn": 14500,
+    "partner_discount_pct": 0,
+    "vendor": "Beauty by Adunni",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM and PM",
+    "barcode": "0769915190588",
+    "image_url": "https://images.openbeautyfacts.org/images/products/076/991/519/0588/front_en.13.400.jpg",
+    "inci": "AQUA (WATER), ISODECYL NEOPENTANOATE, DIMETHICONE. AZELAIC ACID, DIMETHICONE/BIS-ISOBUTYL PPG-20 CROSSPOLYMER, DIMETHYL ISOSORBIDE, HYDROXYETHYL ACRYLATE/SODIUM ACRYLOYLDIMETHYL TAURATE COPOLYMER, POLYSILICONE-11, ISOHEXADECANE, TOCOPHEROL, TRISODIUM ETHYLENEDIAMINE DISUCCINATE, ISOCETETH-20, POLYSORBATE 60. TRIETHANOLAMINE. ETHOXYDIGLYCOL. PHENOXYETHANOL, CHLORPHENESIN.",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/0769915190588"
+  },
+  {
+    "id": "obf-0769915190373",
+    "name": "Lactic Acid 10% + HA",
+    "brand": "The Ordinary",
+    "category": "treatment",
+    "active_ingredients": [
+      "lactic acid",
+      "hyaluronic acid",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "target_concerns": [
+      "dullness",
+      "hyperpigmentation"
+    ],
+    "retail_price_ngn": 12000,
+    "partner_discount_pct": 0,
+    "vendor": "Beauty by Adunni",
+    "in_stock": true,
+    "spf": null,
+    "usage": "PM, two nights a week",
+    "barcode": "0769915190373",
+    "image_url": "https://images.openbeautyfacts.org/images/products/076/991/519/0373/front_en.12.400.jpg",
+    "inci": "AQUA (WATER), LACTIC ACID, GLYCERIN, PENTYLENE GLYCOL, PROPANEDIOL, SODIUM HYDROXIDE, SODIUM HYALURONATE CROSSPOLYMER, TASMANNIA LANCEOLATA FRUIT/LEAF EXTRACT, ACACIA SENEGAL GUM, XANTHAN GUM, ISOCETETH-20, TRISODIUM ETHYLENEDIAMINE DISUCCINATE, ETHYLHEXYLGLYCERIN, 1,2-HEXANEDIOL, CAPRYLYL GLYCOL.",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/0769915190373"
+  },
+  {
+    "id": "obf-0769915190045",
+    "name": "Granactive Retinoid 2% Emulsion",
+    "brand": "The Ordinary",
+    "category": "treatment",
+    "active_ingredients": [
+      "retinol",
+      "granactive retinoid",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "dry"
+    ],
+    "target_concerns": [
+      "anti_aging",
+      "dullness"
+    ],
+    "retail_price_ngn": 14000,
+    "partner_discount_pct": 0,
+    "vendor": "Beauty by Adunni",
+    "in_stock": true,
+    "spf": null,
+    "usage": "PM, two nights a week",
+    "barcode": "0769915190045",
+    "image_url": "https://images.openbeautyfacts.org/images/products/076/991/519/0045/front_en.7.400.jpg",
+    "inci": "Ingredients/ Ingrédients: AQUA (WATER), GLYCERIN, ETHYL LINOLEATE. PROPANEDIOL CAPRYLIC/CAPRIC TRIGLYCERIDE. DIMETHYL ISOSORBIDE, CETEARYL ISONONANOATE, BISABOLOL. HYDROXYPINACOLONE RETINOATE. RETINOL, TASMANNIA LANCEOLATA FRUIT/LEAF EXTRACT, INULIN LAURYL CARBAMATE, GLYCERYL STEARATE, CETEARETH - 12. CETEARETH-20, CETEARYL ALCOHOL, CARRAGEENAN, XANTHAN GUM, ACACIA SENEGAL GUM, CETYL PALMITATE, SUCROSE LAURATE, POLYSORBATE 20, ISOCETETH-20, BEHENTRIMONIUM CHLORIDE, TRISODIUM ETHYLENEDIAMINE DISUCCINATE. DISODIUM EDTA, DEHYDROACETIC ACID, BENZOIC ACID, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, CHLORPHENESIN.",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/0769915190045"
+  },
+  {
+    "id": "obf-0769915193985",
+    "name": "Retinol 1% in Squalane",
+    "brand": "The Ordinary",
+    "category": "treatment",
+    "active_ingredients": [
+      "retinol",
+      "squalane"
+    ],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "dry"
+    ],
+    "target_concerns": [
+      "anti_aging",
+      "dullness"
+    ],
+    "retail_price_ngn": 12500,
+    "partner_discount_pct": 0,
+    "vendor": "Beauty by Adunni",
+    "in_stock": true,
+    "spf": null,
+    "usage": "PM, two nights a week",
+    "barcode": "0769915193985",
+    "image_url": "https://images.openbeautyfacts.org/images/products/076/991/519/3985/front_en.3.400.jpg",
+    "inci": "Squalane, Caprylic/Capric Triglyceride, Simmondsia Chinensis (Jojoba) Seed Oil, Retinol, Solanum Lycopersicum (Tomato) Fruit Extract, Rosmarinus Officinalis (Rosemary) Leaf Extract, Hydroxymethoxyphenyl Decanone, BHT",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/0769915193985"
+  },
+  {
+    "id": "obf-3337875863377",
+    "name": "Effaclar Duo+",
+    "brand": "La Roche-Posay",
+    "category": "treatment",
+    "active_ingredients": [
+      "niacinamide",
+      "salicylic acid"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination"
+    ],
+    "target_concerns": [
+      "acne",
+      "hyperpigmentation"
+    ],
+    "retail_price_ngn": 28000,
+    "partner_discount_pct": 0,
+    "vendor": "Essenza",
+    "in_stock": true,
+    "spf": null,
+    "usage": "PM, two nights a week",
+    "barcode": "3337875863377",
+    "image_url": "https://images.openbeautyfacts.org/images/products/333/787/586/3377/front_fr.3.400.jpg",
+    "inci": "EAU - GLYCÉRINE - DIMÉTHICONE - STÉARATE D'ISOCÉTYLE • NIACINAMIDE - SARCOSINATE D'ISOPROPYLE - SILICE -\r\nTAURATE DE POLYACRYLOYLDIMÉTHYL D'AMMONIUM - AMIDON D'ORYZA SATIVA / AMIDON DE RIZ - EXTRAIT DE PUNICA GRANATUM PERICARP - PHOSPHATE DE CÉTYL POTASSIUM - OLÉATE DE SORBITAN - ZINC PCA - STÉARATE DE GLYCÉRYLE SE - ISOHEXADÉCANE - HYDROXYDE DE SODIUM - MYRISTATE DE MYRISTYLE -\r\n2-OLÉAMIDO-1,3-OCTADÉCANEDIOL -\r\nMANNOSE - POLOXAMER 338 -\r\nPROPANEDIOL - HYDROXYÉTHOXYPHÉNYL\r\nBUTANONE - CAPRYLOYL SALICYLIQUE ACIDE -\r\nCAPRYLYL GLYCOL - VITREOSCILLA\r\nFERMENT - ACIDE CITRIQUE - DISUCCINATE D'ÉTHYLÈNEDIAMINE TRISODIQUE -\r\nMALTODEXTRINE - GOMME XANTHANE -\r\nPENTYLÈNE GLYCOL - POLYSORBATE 80 -\r\nCOPOLYMÈRE ACRYLAMIDE/ACRYLOYLDIMÉTHYLTAURATE DE SODIUM -  ACIDE SALICYLIQUE - PIROCTONE\r\nOLAMINE - PARFUM.",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/3337875863377"
+  },
+  {
+    "id": "obf-0787734079020",
+    "name": "Skin Perfecting 2% BHA Liquid Exfoliant",
+    "brand": "Paula's Choice",
+    "category": "treatment",
+    "active_ingredients": [
+      "salicylic acid"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination"
+    ],
+    "target_concerns": [
+      "acne"
+    ],
+    "retail_price_ngn": 38000,
+    "partner_discount_pct": 0,
+    "vendor": "Beauty by Adunni",
+    "in_stock": true,
+    "spf": null,
+    "usage": "PM, two nights a week",
+    "barcode": "0787734079020",
+    "image_url": "",
+    "inci": "Aqua, Methylpropanediol, Butylene Glycol, Salicylic Acid, Camellia Oleifera Leaf Extract, Polysorbate 20, Sodium Hydroxide, Tetrasodium EDTA",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/0787734079020"
+  },
+  {
+    "id": "obf-3600542536837",
+    "name": "SkinActive Vitamin C Glow Booster Serum",
+    "brand": "Garnier",
+    "category": "treatment",
+    "active_ingredients": [
+      "niacinamide",
+      "hyaluronic acid",
+      "glycerin",
+      "ascorbic acid"
+    ],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "dry"
+    ],
+    "target_concerns": [
+      "hyperpigmentation",
+      "dullness"
+    ],
+    "retail_price_ngn": 12000,
+    "partner_discount_pct": 0,
+    "vendor": "Jumia Nigeria",
+    "in_stock": true,
+    "spf": null,
+    "usage": "AM",
+    "barcode": "3600542536837",
+    "image_url": "https://images.openbeautyfacts.org/images/products/360/054/253/6837/front_nl.7.400.jpg",
+    "inci": "AQUA / WATER, GLYCERIN, ALCOHOL DENAT., DIPROPYLENE GLYCOL, BUTYLENE GLYCOL, NIACINAMIDE, PEG/PPG/POLYBUTYLENE GLYCOL-8/5/3 GLYCERIN, HYDROXYETHYLPIPERAZINE ETHANE SULFONIC ACID, ISONONYL ISONONANOATE, ASCORBYL GLUCOSIDE, CITRUS LIMON FRUIT EXTRACT / LEMON FRUIT EXTRACT, POTASSIUM HYDROXIDE, 2-MERCAPTONICOTINOYL GLYCINE, SODIUM HYALURONATE, SODIUM THIOSULFATE, SILICA, ADENOSINE, PHENYLETHYL RESORCINOL, AMMONIUM POLYACRYLOYLDIMETHYL TAURATE, HYDROGENATED LECITHIN, CAPRYLYL GLYCOL, TETRASODIUM GLUTAMATE DIACETATE, TRISODIUM ETHYLENEDIAMINE DISUCCINATE, XANTHAN GUM, TOCOPHERYL ACETATE, SALICYLIC ACID, CHLORPHENESIN, CI 15510 / ORANGE 4, CI 19140 / YELLOW 5, LINALOOL, GERANIOL, LIMONENE, PARFUM / FRAGRANCE",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/3600542536837"
+  },
+  {
+    "id": "obf-3337875829007",
+    "name": "Retinol Serum",
+    "brand": "CeraVe",
+    "category": "treatment",
+    "active_ingredients": [
+      "niacinamide",
+      "retinol",
+      "ceramide",
+      "hyaluronic acid",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "dry"
+    ],
+    "target_concerns": [
+      "anti_aging",
+      "hyperpigmentation"
+    ],
+    "retail_price_ngn": 22000,
+    "partner_discount_pct": 0,
+    "vendor": "Jumia Nigeria",
+    "in_stock": true,
+    "spf": null,
+    "usage": "PM, two nights a week",
+    "barcode": "3337875829007",
+    "image_url": "https://images.openbeautyfacts.org/images/products/333/787/582/9007/front_en.9.400.jpg",
+    "inci": "INGREDIENTS: AQUA/WATER, PROPANEDIOL, DIMETHICONE, CETEARYL ETHYLHEXANOATE, NIACINAMIDE, AMMONIUM POLYACRYLOYLDIMETHYL TAURATE, DIPOTASSIUM GLYCYRRHIZATE, HYDROGENATED LECITHIN, POTASSIUM PHOSPHATE, CERAMIDE NP, CERAMIDE AP, CERAMIDE EOP, CARBOMER, CETEARYL ALCOHOL, BEHENTRIMONIUM METHOSULFATE, DIMETHICONOL, LECITHIN, SODIUM CITRATE, RETINOL, SODIUM HYALURONATE, SODIUM LAUROYL LACTYLATE, CHOLESTEROL, PHENOXYETHANOL, ALCOHOL, ISOPROPYL MYRISTATE, CAPRYLYL GLYCOL, CITRIC ACID, TRISODIUM ETHYLENEDIAMINE DISUCCINATE, PENTYLENE GLYCOL, PHYTOSPHINGOSINE, XANTHAN GUM, POLYSORBATE 20, ETHYLHEXYLGLYCERIN. (CODE F.I.L. D233671/1)",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/3337875829007"
+  },
+  {
+    "id": "obf-3337875660617",
+    "name": "Normaderm 2% Salicylic Acid",
+    "brand": "Vichy",
+    "category": "treatment",
+    "active_ingredients": [
+      "salicylic acid",
+      "lactic acid",
+      "hyaluronic acid",
+      "glycerin"
+    ],
+    "suitable_skin_types": [
+      "oily",
+      "combination"
+    ],
+    "target_concerns": [
+      "acne"
+    ],
+    "retail_price_ngn": 19000,
+    "partner_discount_pct": 0,
+    "vendor": "Essenza",
+    "in_stock": true,
+    "spf": null,
+    "usage": "PM, two nights a week",
+    "barcode": "3337875660617",
+    "image_url": "https://images.openbeautyfacts.org/images/products/333/787/566/0617/front_en.3.400.jpg",
+    "inci": "AQUA (WATER), GLYCERIN, BUTYLENE GLYCOL, SALICYLIC ACID, ISONONYL ISONONANOATE, KAOLIN, HYDROLYZED ALGIN, ZINC SULFATE, BIFIDA FERMENT LYSATE, SARCOSINE, SODIUM HYALURONATE, SODIUM HYDROXIDE, TRISODIUM ETHYLENEDIAMINE DISUCCINATE, ASCORBYL GLUCOSIDE, ACETIC ACID, ACRYLATES/C10-30 ALKYL ACRYLATE CROSSPOLYMER, BIOSACCHARIDE GUM-1, CAPRYLYL GLYCOL, LACTIC ACID, MALTODEXTRIN, PENTYLENE GLYCOL, SODIUM POLYACRYLATE, XANTHAN GUM, SODIUM BENZOATE, PARFUM (FRAGRANCE)",
+    "price_source": "indicative_ngn_2026-12",
+    "last_verified": "2026-12-02",
+    "source": "Open Beauty Facts",
+    "source_url": "https://world.openbeautyfacts.org/product/3337875660617"
+  }
+]
