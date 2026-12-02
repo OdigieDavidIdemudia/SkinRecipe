@@ -148,6 +148,9 @@ def claim_promo(firebase_uid: str) -> tuple[bool, int]:
 
     with _connect() as connection:
         _ensure_schema(connection)
+        # The main SELECT cannot see rows inserted by the data-modifying CTE
+        # (both share the statement snapshot), so entitlement must come from
+        # the CTE's RETURNING rows plus any row that already existed.
         row = connection.execute(
             """
             with inserted as (
@@ -156,12 +159,17 @@ def claim_promo(firebase_uid: str) -> tuple[bool, int]:
                 where (select count(*) from promo_claims) < %s
                 on conflict (firebase_uid) do nothing
                 returning firebase_uid
+            ),
+            existing as (
+                select firebase_uid
+                from promo_claims
+                where firebase_uid = %s
             )
             select
-                exists(
-                    select 1 from promo_claims where firebase_uid = %s
-                ) as entitled,
-                (select count(*) from promo_claims) as claimed
+                (select count(*) from inserted)
+                    + (select count(*) from existing) > 0 as entitled,
+                (select count(*) from promo_claims)
+                    + (select count(*) from inserted) as claimed
             """,
             (firebase_uid, total, firebase_uid),
         ).fetchone()
