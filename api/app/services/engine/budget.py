@@ -36,6 +36,24 @@ BRIGHTENING = {
 ACTIVE_WITH_SPF = RETINOIDS | EXFOLIANTS | BRIGHTENING
 
 STRONG_ACTIVES = EXFOLIANTS | RETINOIDS | BENZOYL_PEROXIDE
+SENSITIVITY_INGREDIENTS = {
+    "fragrance": ("fragrance", "parfum"),
+    "alcohol": ("alcohol denat", "denatured alcohol", "ethanol"),
+    "essential_oils": (
+        "essential oil",
+        "lavender oil",
+        "tea tree oil",
+        "citrus oil",
+    ),
+    "salicylic_acid": ("salicylic acid",),
+    "retinoids": (
+        "retinol",
+        "retinal",
+        "retinyl",
+        "adapalene",
+        "tretinoin",
+    ),
+}
 CONCERN_LABELS = {
     "acne": "breakouts",
     "hyperpigmentation": "dark spots",
@@ -166,6 +184,22 @@ def load_catalog() -> tuple[Product, ...]:
         )
         for item in raw
     )
+
+
+def _avoid_terms(sensitivities: list[str] | None) -> tuple[str, ...]:
+    terms: set[str] = set()
+    for key in sensitivities or []:
+        terms.update(SENSITIVITY_INGREDIENTS.get(str(key).strip().lower(), ()))
+    return tuple(sorted(terms))
+
+
+def _avoids(product: Product, terms: tuple[str, ...]) -> bool:
+    if not terms:
+        return False
+    text = " ".join(
+        (*product.active_ingredients, product.inci.lower())
+    )
+    return any(term in text for term in terms)
 
 
 def _scan_float(value: object) -> float | None:
@@ -371,6 +405,7 @@ def _conflict(first: Product, second: Product) -> bool:
 def _select_required(
     catalog: tuple[Product, ...],
     skin_type: str | None,
+    avoid: tuple[str, ...] = (),
 ) -> tuple[list[Product] | None, str | None]:
     selected: list[Product] = []
     for category, label in REQUIRED_SLOTS:
@@ -380,6 +415,7 @@ def _select_required(
             if product.category == category
             and _suitable(product, skin_type)
             and (category != "sunscreen" or (product.spf or 0) >= 30)
+            and not _avoids(product, avoid)
             and all(not _conflict(product, chosen) for chosen in selected)
         ]
         if not candidates:
@@ -400,6 +436,7 @@ def _treatment_candidates(
     *,
     scan_goals: tuple[str, ...] = (),
     barrier_priority: bool = False,
+    avoid: tuple[str, ...] = (),
 ) -> list[tuple[Product, int, int]]:
     wanted = set(concerns)
     if not wanted:
@@ -409,6 +446,8 @@ def _treatment_candidates(
     candidates: list[tuple[Product, int, int]] = []
     for product in catalog:
         if product.category != "treatment" or not _suitable(product, skin_type):
+            continue
+        if _avoids(product, avoid):
             continue
         if any(_conflict(product, chosen) for chosen in selected):
             continue
@@ -673,6 +712,7 @@ def select_routine(
     *,
     skin_type: str | None = None,
     concerns: list[str] | None = None,
+    sensitivities: list[str] | None = None,
     budget_ngn: int = 0,
     include_products: bool = False,
     scan: dict[str, object] | None = None,
@@ -687,11 +727,14 @@ def select_routine(
         )
     )
     budget = max(0, int(budget_ngn))
+    avoid = _avoid_terms(sensitivities)
     signals = derive_scan_signals(scan, normalized_skin, normalized_concerns)
     effective_skin = signals.reconciled_skin_type
     notes: list[str] = []
 
-    required, missing_label = _select_required(catalog, effective_skin)
+    required, missing_label = _select_required(
+        catalog, effective_skin, avoid
+    )
     if required is None:
         slots = [
             {
@@ -761,6 +804,7 @@ def select_routine(
         required,
         scan_goals=signals.scan_goals,
         barrier_priority=signals.barrier_priority,
+        avoid=avoid,
     )
     cheapest_treatment = (
         treatment_candidates[0][0] if treatment_candidates else None

@@ -48,7 +48,7 @@ export default function Recipe() {
   const { user, loading: authLoading, firebaseEnabled } = useAuth()
   const { openSignIn } = useAuthDialog()
   const { profile } = useScan()
-  const onboarding = readOnboarding()
+  const [onboarding] = useState(() => readOnboarding())
   const sensitivities = sensitivityLabels(onboarding.sensitivities)
   if (onboarding.otherSensitivity) {
     sensitivities.push(onboarding.otherSensitivity)

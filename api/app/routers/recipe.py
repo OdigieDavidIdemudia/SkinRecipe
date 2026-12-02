@@ -11,6 +11,7 @@ def preview_budget(payload: BudgetRequest) -> dict[str, object]:
     return select_routine(
         skin_type=payload.skin_type,
         concerns=payload.concerns,
+        sensitivities=payload.sensitivities,
         budget_ngn=payload.budget_ngn,
         include_products=payload.include_products,
         scan=payload.scan.model_dump() if payload.scan else None,

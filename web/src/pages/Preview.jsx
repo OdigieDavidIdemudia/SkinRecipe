@@ -93,7 +93,7 @@ function initialBudget(value) {
 export default function Preview() {
   const navigate = useNavigate()
   const { result, profile, clear } = useScan()
-  const onboarding = readOnboarding()
+  const [onboarding] = useState(() => readOnboarding())
   const sensitivities = sensitivityLabels(onboarding.sensitivities)
   if (onboarding.otherSensitivity) {
     sensitivities.push(onboarding.otherSensitivity)
@@ -139,6 +139,7 @@ export default function Preview() {
           {
             skinType: profile?.skinType,
             concerns: profile?.concerns || [],
+            sensitivities: onboarding.sensitivities || [],
             budget,
             scan: result,
           },
@@ -160,7 +161,14 @@ export default function Preview() {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [budget, budgetRefresh, profile?.skinType, profile?.concerns, result])
+  }, [
+    budget,
+    budgetRefresh,
+    onboarding.sensitivities,
+    profile?.skinType,
+    profile?.concerns,
+    result,
+  ])
 
   useEffect(() => {
     if (!pendingUnlock || !user) return
@@ -243,6 +251,7 @@ export default function Preview() {
         budget,
         skinType: profile?.skinType,
         concerns: profile?.concerns || [],
+        sensitivities: onboarding.sensitivities || [],
         scan: result,
       })
       if (data.status === 'free' || data.status === 'demo') {
@@ -339,6 +348,12 @@ export default function Preview() {
             {missing.length > 0 && pigmentAssessed && (
               <p className="form-hint">
                 We could not check the {missing.join(' and ')} in this light.
+              </p>
+            )}
+            {severity === 'severe' && (
+              <p className="form-hint">
+                Severe or spreading dark patches should be checked by a
+                dermatologist.
               </p>
             )}
           </section>

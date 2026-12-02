@@ -38,6 +38,7 @@ def _routine_for(payload: PaymentInitializeRequest) -> dict[str, object]:
     routine = select_routine(
         skin_type=payload.skin_type,
         concerns=payload.concerns,
+        sensitivities=payload.sensitivities,
         budget_ngn=payload.budget_ngn,
         include_products=True,
         scan=payload.scan.model_dump() if payload.scan else None,

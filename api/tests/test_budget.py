@@ -512,3 +512,34 @@ def test_preview_budget_endpoint() -> None:
     payload = demo.json()
     assert len(payload["products"]) == 4
     assert payload["totals"]["final_ngn"] == 22_005
+
+def test_sensitivities_filter_the_catalog(monkeypatch) -> None:
+    settings = get_settings()
+    real = (
+        Path(__file__).resolve().parents[1]
+        / "app"
+        / "data"
+        / "products.json"
+    )
+    monkeypatch.setattr(settings, "catalog_path", real)
+    load_catalog.cache_clear()
+
+    result = select_routine(
+        skin_type="normal",
+        concerns=["hyperpigmentation"],
+        budget_ngn=50_000,
+        include_products=True,
+        scan=scan_summary(pigment="mild", assessed=True),
+        sensitivities=["retinoids", "salicylic_acid"],
+    )
+    assert result["feasible"] is True
+    catalog = {product.id: product for product in load_catalog()}
+    for line in result["products"]:
+        product = catalog[line["id"]]
+        text = " ".join(
+            (*product.active_ingredients, product.inci.lower())
+        )
+        assert "retin" not in text
+        assert "salicylic acid" not in text
+
+    load_catalog.cache_clear()

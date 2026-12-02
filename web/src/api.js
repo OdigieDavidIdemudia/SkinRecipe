@@ -39,7 +39,7 @@ export function getGuestToken() {
 }
 
 export async function previewBudget(
-  { skinType, concerns, budget, scan },
+  { skinType, concerns, sensitivities, budget, scan },
   includeProducts = false,
   signal,
 ) {
@@ -62,6 +62,7 @@ export async function previewBudget(
       body: JSON.stringify({
         skin_type: skinType || null,
         concerns: concerns || [],
+        sensitivities: sensitivities || [],
         budget_ngn: budget,
         include_products: includeProducts,
         scan: scanPayload,
@@ -236,6 +237,7 @@ export function initializePayment({
   budget,
   skinType,
   concerns,
+  sensitivities,
   scan,
 }) {
   return postJson('/api/v1/payments/initialize', {
@@ -243,6 +245,7 @@ export function initializePayment({
     budget_ngn: budget,
     skin_type: skinType || null,
     concerns: concerns || [],
+    sensitivities: sensitivities || [],
     scan: routineScanPayload(scan),
   })
 }
