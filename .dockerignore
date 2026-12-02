@@ -1,0 +1,17 @@
+.venv
+.git
+.gitignore
+.secrets
+.env
+.env.*
+!.env.example
+.pytest_cache
+__pycache__
+*.pyc
+api/models/*.task
+data
+web/node_modules
+web/dist
+web/test-artifacts
+.playwright-mcp
+moodboard
