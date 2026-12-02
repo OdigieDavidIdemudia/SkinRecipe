@@ -4,6 +4,17 @@
 and dark spots; ₦1,500 unlocks a morning and night routine built from in-stock
 Nigerian partners, inside the user's budget.
 
+## Live
+
+- **Web:** https://skinrecipe-79565.web.app (Firebase Hosting, deployed 2 Dec 2026)
+- **Firebase project:** `skinrecipe-79565` — Email/Password enabled; Google is
+  waiting on a console enable; web app `SkinRecipe Web`.
+- **API:** pending Render. The Hosting build points at
+  `https://skinrecipe-api.onrender.com`; the home page and sign-in work, but the
+  scan/unlock need the Render API and Neon before they work end to end.
+- **Service account:** local file in `.secrets/` (gitignored); paste the JSON into
+  Render as `SKINRECIPE_FIREBASE_CREDENTIALS_JSON`.
+
 ## Status
 
 **Direction 02 — Daylight Clinic** is approved. The scan API, the app's
