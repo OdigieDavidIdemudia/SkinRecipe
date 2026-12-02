@@ -64,7 +64,7 @@ export default function BudgetRail({
       <div className="budget-head">
         <div>
           <h2 id="budget-title">What can you spend?</h2>
-          <p>We fit the real product prices inside this number.</p>
+          <p>We keep the routine inside this number.</p>
         </div>
         <p className="budget-amount">{formatNaira(budget) || '₦0'}</p>
       </div>
@@ -131,29 +131,6 @@ export default function BudgetRail({
         {statusMessage}
       </p>
 
-      {Array.isArray(result?.scan_signals?.basis) &&
-        result.scan_signals.basis.length > 0 && (
-          <div className="budget-basis">
-            <h3>What this routine uses</h3>
-            <ul>
-              {result.scan_signals.basis.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            {result.treatment_reason && (
-              <p>{result.treatment_reason}</p>
-            )}
-            {Array.isArray(result.safety_notes) &&
-              result.safety_notes.length > 0 && (
-                <ul className="budget-safety">
-                  {result.safety_notes.map((note) => (
-                    <li key={note}>{note}</li>
-                  ))}
-                </ul>
-              )}
-          </div>
-        )}
-
       {error && (
         <div className="error-panel" role="alert">
           <strong>Budget check failed</strong>
@@ -197,8 +174,7 @@ export default function BudgetRail({
       )}
 
       <p className="budget-note">
-        Real product names; prices are indicative until vendor confirmation.
-        The recipe fee is separate from the products.
+        Prices are a guide. The recipe fee is separate.
       </p>
     </section>
   )

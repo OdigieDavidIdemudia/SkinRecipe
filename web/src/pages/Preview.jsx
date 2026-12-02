@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import BudgetRail from '../components/BudgetRail.jsx'
 import Dialog from '../components/Dialog.jsx'
+import GuidanceLinks from '../components/GuidanceLinks.jsx'
 import Meter from '../components/Meter.jsx'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 import {
@@ -48,6 +49,21 @@ const PIGMENT_WORDS = {
   severe: 'Severe',
 }
 
+const BREAKOUT_WORDS = {
+  none: 'None reported',
+  mild: 'A few now and then',
+  moderate: 'Frequent',
+  severe: 'Severe',
+}
+
+const BREAKOUT_TEXT = {
+  none: 'You did not report breakouts.',
+  mild: 'You told us breakouts come and go. The routine stays gentle.',
+  moderate:
+    'You told us breakouts are frequent. The routine stays gentle; see a dermatologist if it persists.',
+  severe: 'Severe breakouts need a dermatologist.',
+}
+
 function textureWord(score) {
   if (score >= 70) return 'Relatively smooth'
   if (score >= 55) return 'Slightly uneven'
@@ -70,37 +86,6 @@ function initialBudget(value) {
   const amount = Number(value)
   if (!Number.isFinite(amount) || amount <= 0) return 30000
   return Math.min(100000, Math.max(0, Math.round(amount / 1000) * 1000))
-}
-
-function friendlyBasis(item) {
-  if (item.startsWith('T-zone, pores')) {
-    return 'Texture, pores and T-zone from the front view'
-  }
-  if (item.startsWith('Right cheek assessed')) {
-    return 'Right cheek checked on the left turn'
-  }
-  if (item.startsWith('Left cheek assessed')) {
-    return 'Left cheek checked on the right turn'
-  }
-  if (item.startsWith('Right cheek from')) {
-    return 'Right cheek from the left turn'
-  }
-  if (item.startsWith('Left cheek from')) {
-    return 'Left cheek from the right turn'
-  }
-  if (item.startsWith('Central pigment from the front')) {
-    return 'Forehead, nose and chin from the front view'
-  }
-  if (item.startsWith('Central pigment from the left')) {
-    return 'Central pigment from the left turn'
-  }
-  if (item.startsWith('Central pigment from the right')) {
-    return 'Central pigment from the right turn'
-  }
-  if (item.startsWith('Pigment not assessed')) {
-    return "Dark spots couldn't be read in this light"
-  }
-  return item
 }
 
 export default function Preview() {
@@ -184,7 +169,7 @@ export default function Preview() {
       <div className="container preview-wrap">
         <div className="page-header">
           <h1>No reading yet</h1>
-          <p>Take the three-angle scan first, then we can build the routine.</p>
+          <p>Take a quick scan first, then we can build the routine.</p>
         </div>
         <Link className="button button--primary" to="/scan">
           Scan my skin <ArrowRightIcon />
@@ -209,13 +194,6 @@ export default function Preview() {
   ).map((zone) => ZONE_LABELS[zone] || zone)
   const faceMeasure = result.face_span ?? result.face_ratio
   const faceTarget = result.face_span != null ? 0.22 : 0.18
-  const scannedAt = new Date(result.created_at)
-  const timeLabel = Number.isNaN(scannedAt.getTime())
-    ? null
-    : new Intl.DateTimeFormat('en-NG', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(scannedAt)
 
   const poreWord =
     PORE_WORDS[result.pore_visibility] ||
@@ -287,43 +265,20 @@ export default function Preview() {
   return (
     <div className="container preview-wrap">
       <div className="page-header">
-        <h1>What your skin is telling us</h1>
-        <p>
-          {result.fusion_used
-            ? 'One reading from the front, left and right views. The photos are already deleted.'
-            : 'Read from one photo. The image is already deleted.'}
-        </p>
+        <h1>Your skin reading</h1>
+        <p>Your scan is complete. The photos are already deleted.</p>
       </div>
-
-      <div className="notice" role="status">
-        <strong>Still learning.</strong> These readings come from a scan that is
-        not yet tuned across every skin tone. Use this screen as a guide, not a
-        verdict.
-      </div>
-
-      {result.fusion_used && result.fusion_basis?.length > 0 && (
-        <div className="reading-fusion">
-          <strong>Read from three angles</strong>
-          <div className="reading-fusion-chips">
-            {result.fusion_basis.map((item) => (
-              <span key={item}>{friendlyBasis(item)}</span>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="reading-note">
         <h2>The short version</h2>
         <p>{humanLine || result.plain_language_summary}</p>
         {faceMeasure != null && faceMeasure < faceTarget && (
           <p className="form-hint">
-            The face filled {Math.round(faceMeasure * 100)}% of the frame. A
-            closer photo gives a more reliable reading.
+            Next time, move a little closer for a clearer reading.
           </p>
         )}
         <div className="meta-row">
           <span className="status status--ready">Free reading</span>
-          {timeLabel && <span>Read {timeLabel}</span>}
           <span className="meta-with-icon">
             <CheckIcon /> Photos deleted
           </span>
@@ -362,10 +317,6 @@ export default function Preview() {
               <span>{Math.round(uZone * 100)} / 100</span>
             </div>
             <Meter value={Math.round(uZone * 100)} label="Cheek shine" />
-            <p>
-              Higher means more light bouncing off the skin. The T-zone is the
-              forehead and nose; the rest is the cheeks and chin.
-            </p>
           </section>
 
           <section className="finding">
@@ -383,13 +334,23 @@ export default function Preview() {
                 We could not check the {missing.join(' and ')} in this light.
               </p>
             )}
-            <p>
-              Colour changes with light and camera processing. This is an
-              observation, not a diagnosis.
+          </section>
+
+          <section className="finding">
+            <h2>Breakouts</h2>
+            <p className="finding-word">
+              {BREAKOUT_WORDS[profile?.breakouts] || 'Not reported'}
             </p>
+            <p>
+              {BREAKOUT_TEXT[profile?.breakouts] ||
+                'You can add this before your next scan so the routine stays gentle.'}
+            </p>
+            <p className="form-hint">This comes from what you told us, not the photo.</p>
           </section>
         </div>
       </div>
+
+      <GuidanceLinks />
 
       <BudgetRail
         budget={budget}
@@ -418,29 +379,27 @@ export default function Preview() {
         </Link>
       </div>
 
+      <p className="form-hint">Cosmetic guidance, not a diagnosis.</p>
+
       <Dialog
         open={payOpen}
         onOpenChange={setPayOpen}
         title="Open your full routine"
-        description="The routine has the morning and night steps, the products that fit your budget, and a realistic timeline."
+        description="Morning and night steps, real products that fit your budget, and a realistic timeline."
         closeLabel="Not yet"
         returnFocusRef={unlockButtonRef}
       >
         <div className="unlock-box">
           <p>
-            <strong>{formatNaira(1500)}</strong> unlocks the recipe. The
-            products are paid separately, and the budget already fits their
-            prices.
+            <strong>{formatNaira(1500)}</strong> unlocks your routine. The
+            products are separate and already fit your budget.
           </p>
           {freePromo ? (
             <p className="unlock-promo">
-              <strong>{promo.remaining}</strong> free launch recipes are still
-              available. Yours would be free.
+              <strong>{promo.remaining}</strong> free launch recipes left.
             </p>
           ) : (
-            <p className="form-hint">
-              The launch promo has ended. Payment is handled by Paystack.
-            </p>
+            <p className="form-hint">Payment is secure.</p>
           )}
           {user?.email && (
             <p className="form-hint">Signed in as {user.email}.</p>
@@ -463,11 +422,9 @@ export default function Preview() {
           {paying ? 'Opening…' : unlockLabel}
         </button>
         <p className="form-hint">
-          {firebaseEnabled
-            ? user?.email
-              ? `Signed in as ${user.email}. Your recipe is saved to this account.`
-              : 'You will sign in before the recipe opens.'
-            : 'Local preview: accounts are not configured in this build.'}
+          {firebaseEnabled && !user?.email
+            ? 'You’ll sign in before your recipe opens.'
+            : 'Your recipe is saved to this account.'}
         </p>
       </Dialog>
     </div>

@@ -5,8 +5,8 @@ import { ReplayIcon } from './Icons.jsx'
 const METRICS = [
   { label: 'Pores', value: 'Moderate' },
   { label: 'T-zone shine', value: '42 / 100' },
-  { label: 'U-zone shine', value: '31 / 100' },
-  { label: 'Pigmentation', value: 'Mild · left cheek' },
+  { label: 'Cheek shine', value: '31 / 100' },
+  { label: 'Dark spots', value: 'Mild · left cheek' },
 ]
 
 export default function SampleCard() {
@@ -35,11 +35,11 @@ export default function SampleCard() {
   return (
     <div className="sample-card">
       <div className="sample-top">
-        <span className="sample-kicker">Reading / sample</span>
-        <span className="status status--sample">Sample only</span>
+        <span className="sample-kicker">Example reading</span>
+        <span className="status status--sample">Example</span>
       </div>
 
-      <p className="sample-label">Texture</p>
+      <p className="sample-label">Smoothness</p>
       <div className="sample-score">
         <span className="score-number">64</span>
         <span className="score-unit">/ 100</span>
@@ -48,7 +48,7 @@ export default function SampleCard() {
 
       <div className="sample-footer">
         <p className="sample-foot">
-          An illustrative reading, not a real person.
+          An example of the reading you’ll get.
         </p>
         <button
           type="button"

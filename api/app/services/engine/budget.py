@@ -690,27 +690,26 @@ def select_routine(
     signals = derive_scan_signals(scan, normalized_skin, normalized_concerns)
     effective_skin = signals.reconciled_skin_type
     notes = [
-        "Sample catalog only; no payment or order is connected.",
         "SPF 30+ is required whenever an active treatment is included.",
     ]
     if signals.pigment_partial:
         notes.append(
-            "Pigmentation was not assessed on "
-            f"{_zones_text(signals.unassessed_zones)}; the routine uses only "
-            "the assessed side."
+            "We couldn't read dark spots on "
+            f"{_zones_text(signals.unassessed_zones)}, so they aren't part of "
+            "this plan."
         )
     elif signals.pigment_caveat:
         notes.append(
-            "Pigmentation was not assessed in this light; the routine does not "
-            "use it as a scan signal."
+            "We couldn't read dark spots in this light, so they aren't part "
+            "of this plan."
         )
     if signals.barrier_priority:
         notes.append(
-            "Barrier support is prioritised; strong exfoliants and retinoids "
-            "are held back."
+            "Strong exfoliants and retinoids are held back to protect your "
+            "barrier."
         )
     if signals.max_weekly_active_frequency == 2:
-        notes.append("Active frequency is capped at two nights a week.")
+        notes.append("Use the targeted step no more than twice a week.")
 
     required, missing_label = _select_required(catalog, effective_skin)
     if required is None:
@@ -748,8 +747,8 @@ def select_routine(
             "products": None,
             "totals": None,
             "message": (
-                f"The sample catalog has no suitable {missing_label.lower()} "
-                "for this profile."
+                f"We don't have a suitable {missing_label.lower()} for your "
+                "profile yet."
             ),
             "notes": notes,
             "scan_signals": signals.as_dict() if scan else None,
@@ -825,27 +824,21 @@ def select_routine(
         routine_max_weekly = min(routine_max_weekly, 2)
 
     if not feasible:
-        message = f"Add ₦{shortfall:,} to cover the three basics."
+        message = f"Add ₦{shortfall:,} to cover the basics."
     elif not signals.goals:
         if scan and signals.pigment_partial:
             message = (
                 "The basics fit. We couldn't read dark spots on "
-                f"{_zones_text(signals.unassessed_zones)} in this light."
+                f"{_zones_text(signals.unassessed_zones)}."
             )
         elif scan and signals.pigment_caveat:
-            message = (
-                "The basics fit. The light was uneven, so we didn't read "
-                "dark spots this time."
-            )
+            message = "The basics fit. We didn't read dark spots in this light."
         elif scan:
-            message = (
-                "Your scan looks clear. These are the three basics your "
-                "skin needs."
-            )
+            message = "The basics fit. Your scan looks clear."
         else:
             message = (
-                "These are the three basics that fit your budget. Add a "
-                "concern to tailor the next step."
+                "These are the basics that fit your budget. Add a concern to "
+                "tailor the next step."
             )
     elif treatment is not None:
         message = "Your budget covers the basics and a targeted step."
@@ -854,10 +847,7 @@ def select_routine(
             f"The basics fit. Add ₦{treatment_gap:,} for a targeted step."
         )
     else:
-        message = (
-            "The basics fit. We don't have a targeted step for that concern "
-            "yet."
-        )
+        message = "The basics fit. No targeted step fits that concern yet."
 
     plan = _build_plan(required, treatment, routine_max_weekly)
     timeline = _build_timeline(signals.goals, signals.barrier_priority)
@@ -945,13 +935,11 @@ def select_routine(
                 "Strong exfoliants are held back while your barrier settles."
                 if signals.barrier_priority
                 else None,
-                "Dark spots weren't assessed in this light; the scan didn't "
-                "check them."
+                "Dark spots weren't checked in this light."
                 if signals.pigment_caveat and not signals.pigment_partial
                 else None,
-                "Dark spots weren't assessed on "
-                f"{_zones_text(signals.unassessed_zones)}; the scan couldn't "
-                "rule them out there."
+                "Dark spots weren't checked on "
+                f"{_zones_text(signals.unassessed_zones)}."
                 if signals.pigment_partial
                 else None,
                 "No targeted step needed." if treatment is None else None,

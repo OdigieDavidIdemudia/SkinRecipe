@@ -8,10 +8,7 @@ export default function SiteFooter() {
         <div className="footer-grid">
           <div className="footer-brand">
             <Logo />
-            <p>
-              A free skin scan and a budget-fit routine from in-stock Nigerian
-              partners.
-            </p>
+            <p>A free skin reading and a routine that fits your budget.</p>
           </div>
           <div className="footer-group">
             <h3>Product</h3>
@@ -44,7 +41,7 @@ export default function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>© 2026 Skin Recipe</span>
-          <span>Operator details pending. This build is not launched.</span>
+          <span>Made in Nigeria.</span>
         </div>
       </div>
     </footer>

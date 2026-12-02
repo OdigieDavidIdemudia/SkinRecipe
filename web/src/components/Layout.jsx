@@ -7,6 +7,7 @@ import useOnline from '../useOnline.js'
 export default function Layout() {
   const { pathname, hash } = useLocation()
   const online = useOnline()
+  const hideFooter = pathname.startsWith('/recipe')
 
   useEffect(() => {
     if (hash) {
@@ -33,7 +34,7 @@ export default function Layout() {
       <main id="main-content">
         <Outlet />
       </main>
-      <SiteFooter />
+      {!hideFooter && <SiteFooter />}
     </>
   )
 }

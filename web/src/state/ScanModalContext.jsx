@@ -1,32 +1,21 @@
-import { createContext, useContext, useMemo, useRef, useState } from 'react'
-import ScanModal from '../components/ScanModal.jsx'
+import { createContext, useContext, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const ScanModalContext = createContext(null)
 
 export function ScanModalProvider({ children }) {
-  const [open, setOpen] = useState(false)
-  const triggerRef = useRef(null)
+  const navigate = useNavigate()
 
   const value = useMemo(
     () => ({
-      open,
-      openScanner: (trigger) => {
-        triggerRef.current = trigger || document.activeElement
-        setOpen(true)
-      },
-      closeScanner: () => setOpen(false),
+      openScanner: () => navigate('/scan'),
     }),
-    [open],
+    [navigate],
   )
 
   return (
     <ScanModalContext.Provider value={value}>
       {children}
-      <ScanModal
-        open={open}
-        onClose={() => setOpen(false)}
-        returnFocusRef={triggerRef}
-      />
     </ScanModalContext.Provider>
   )
 }

@@ -38,7 +38,7 @@ export default function ScanModal({ open, onClose, returnFocusRef }) {
         }
       }}
       title="Scan your face"
-      description="Three quick angles — front, left and right — become one reading. The photos are deleted after scoring."
+      description="A quick skin scan. Your photos are deleted right after."
       closeLabel="Close"
       returnFocusRef={returnFocusRef}
     >
@@ -56,8 +56,8 @@ export default function ScanModal({ open, onClose, returnFocusRef }) {
       ) : (
         <div className="scan-modal">
           <div className="notice">
-            <strong>Three angles, one reading.</strong> Turn your head about
-            30° to each side when we ask. Even daylight gives the best result.
+            <strong>We’ll guide each angle.</strong> Even daylight gives the
+            best result.
           </div>
 
           <label className="checkbox-row checkbox-row--consent">
@@ -67,8 +67,8 @@ export default function ScanModal({ open, onClose, returnFocusRef }) {
               onChange={(event) => setConsent(event.target.checked)}
             />
             <span>
-              I agree to use these photos for this scan. They are deleted after
-              scoring.
+              I agree to use these photos for this scan. They are deleted
+              afterwards.
             </span>
           </label>
 
@@ -85,7 +85,7 @@ export default function ScanModal({ open, onClose, returnFocusRef }) {
             onClick={start}
             disabled={!consent}
           >
-            Scan my face
+            Start scan
           </button>
 
           <p className="form-hint">

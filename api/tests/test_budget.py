@@ -348,7 +348,7 @@ def test_scan_with_no_assessed_pigment_is_not_called_clear() -> None:
     assert "didn't read dark spots" in result["message"].lower()
     assert "clear" not in result["message"].lower()
     assert any(
-        "weren't assessed" in note.lower()
+        "weren't checked" in note.lower()
         for note in result["safety_notes"]
     )
 
@@ -371,7 +371,7 @@ def test_partial_pigment_coverage_is_not_called_clear() -> None:
     assert "dark spots on the right cheek" in result["message"]
     assert "clear" not in result["message"].lower()
     assert any(
-        "right cheek" in note and "weren't assessed" in note.lower()
+        "right cheek" in note and "weren't checked" in note.lower()
         for note in result["safety_notes"]
     )
 
@@ -392,7 +392,7 @@ def test_partial_coverage_keeps_assessed_pigment_treatment() -> None:
     assert result["treatment_included"] is True
     assert "hyperpigmentation" in result["goals"]
     assert any(
-        "right cheek" in note and "couldn't rule them out" in note
+        "right cheek" in note and "weren't checked" in note.lower()
         for note in result["safety_notes"]
     )
 

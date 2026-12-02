@@ -4,6 +4,7 @@ import { analyzeScan } from '../api.js'
 import { useScan } from '../state/ScanContext.jsx'
 import useOnline from '../useOnline.js'
 import Dialog from '../components/Dialog.jsx'
+import GuidanceLinks from '../components/GuidanceLinks.jsx'
 import ThreeAngleScan from '../components/ThreeAngleScan.jsx'
 import { UploadIcon } from '../components/Icons.jsx'
 
@@ -23,6 +24,13 @@ const SKIN_TYPES = [
   { value: 'sensitive', label: 'Sensitive' },
 ]
 
+const BREAKOUTS = [
+  { value: 'none', label: 'None right now' },
+  { value: 'mild', label: 'A few now and then' },
+  { value: 'moderate', label: 'Frequent' },
+  { value: 'severe', label: 'Severe or painful' },
+]
+
 const MAX_BYTES = 8 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
 
@@ -33,9 +41,11 @@ export default function Scan() {
 
   const [skinType, setSkinType] = useState(profile.skinType || '')
   const [concerns, setConcerns] = useState(profile.concerns || [])
+  const [breakouts, setBreakouts] = useState(profile.breakouts || '')
   const [budget, setBudget] = useState(profile.budget || '')
   const [consent, setConsent] = useState(false)
   const [consentOpen, setConsentOpen] = useState(false)
+  const [referralOpen, setReferralOpen] = useState(false)
   const [scanning, setScanning] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState(null)
@@ -52,11 +62,18 @@ export default function Scan() {
   }
 
   function saveProfile() {
-    setProfile({ skinType, concerns, budget })
+    setProfile({ skinType, concerns, breakouts, budget })
+  }
+
+  function needsProfessional() {
+    if (breakouts !== 'severe') return false
+    setReferralOpen(true)
+    return true
   }
 
   function startScan() {
     setError(null)
+    if (needsProfessional()) return
     if (!consent) {
       setError({
         title: 'One more thing',
@@ -81,6 +98,7 @@ export default function Scan() {
     if (!file) return
 
     setError(null)
+    if (needsProfessional()) return
     if (!consent) {
       setError({
         title: 'One more thing',
@@ -131,16 +149,7 @@ export default function Scan() {
     <div className="container">
       <div className="page-header">
         <h1>Let's read your skin.</h1>
-        <p>
-          Three quick angles — front, left, right — become one reading. We
-          check the light, then we delete the photos.
-        </p>
-      </div>
-
-      <div className="notice" role="status">
-        <strong>Still learning.</strong> The scan is useful for the routine,
-        but its scores are not yet tuned across every skin tone. Use it as a
-        guide, not a verdict.
+        <p>A quick scan, then a free reading. Your photos are deleted right after.</p>
       </div>
 
       <form
@@ -187,6 +196,33 @@ export default function Scan() {
           </fieldset>
 
           <div className="field">
+            <label htmlFor="breakouts">How are your breakouts?</label>
+            <select
+              id="breakouts"
+              value={breakouts}
+              onChange={(event) => setBreakouts(event.target.value)}
+            >
+              <option value="">Choose one</option>
+              {BREAKOUTS.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            {breakouts === 'severe' ? (
+              <p className="form-hint form-hint--warn">
+                Severe or painful breakouts need a dermatologist. We can’t
+                safely build a product routine for this.
+              </p>
+            ) : (
+              <p className="form-hint">
+                The photo reads texture and dark spots. This answer tells us how
+                gentle the routine should be.
+              </p>
+            )}
+          </div>
+
+          <div className="field">
             <label htmlFor="budget">What can you spend on products?</label>
             <div className="input-with-prefix">
               <span aria-hidden="true">₦</span>
@@ -226,7 +262,7 @@ export default function Scan() {
             <div>
               <label htmlFor="consent">
                 I agree to use these photos for this scan. They are deleted
-                after scoring.
+                afterwards.
               </label>{' '}
               <button
                 ref={consentButtonRef}
@@ -257,7 +293,7 @@ export default function Scan() {
                 onClick={startScan}
                 disabled={!consent || !online || uploading}
               >
-                Scan my face
+                Start scan
               </button>
               <button
                 type="button"
@@ -277,8 +313,8 @@ export default function Scan() {
                 aria-hidden="true"
               />
               <p className="form-hint">
-                The camera takes the front, left and right views. Upload is a
-                single-photo fallback.
+                The camera gives the best result. You can also upload one
+                photo.
               </p>
             </div>
           )}
@@ -301,28 +337,39 @@ export default function Scan() {
         open={consentOpen}
         onOpenChange={setConsentOpen}
         title="How your photos are used"
-        description="Our own scan service reads visible texture, shine and colour from the three views."
+        description="Your photos are used only to create your skin reading."
         closeLabel="Got it"
         returnFocusRef={consentButtonRef}
       >
         <ul className="dialog-list">
+          <li>Your photos are deleted right after the scan.</li>
+          <li>We keep your reading, not your photos.</li>
+          <li>We never use your photos for advertising.</li>
+          <li>You can scan without an account.</li>
+        </ul>
+      </Dialog>
+
+      <Dialog
+        open={referralOpen}
+        onOpenChange={setReferralOpen}
+        title="This needs a dermatologist"
+        description="Severe or painful breakouts are beyond what a product routine can safely handle."
+        closeLabel="Got it"
+      >
+        <ul className="dialog-list">
           <li>
-            Each image is read in memory and deleted after scoring. We do not
-            store the photos.
+            Deep, painful spots or scarring should be checked by a
+            dermatologist.
           </li>
           <li>
-            We keep the derived scores, the fused profile and the recipe, not
-            the images.
+            A dermatologist can decide whether you need prescription treatment.
           </li>
           <li>
-            We do not use the photos for advertising or send them to a
-            third-party face service.
-          </li>
-          <li>
-            You can scan without an account. The recipe unlock is the only paid
-            step.
+            We can still help with a gentle reading, but we won’t build a
+            routine for severe breakouts.
           </li>
         </ul>
+        <GuidanceLinks note="Public guidance from the AAD and the NHS." />
       </Dialog>
     </div>
   )

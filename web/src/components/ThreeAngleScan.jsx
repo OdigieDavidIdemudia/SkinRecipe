@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { analyzeScan, fuseScans } from '../api.js'
-import { pickCopy } from '../lib/copyBank.js'
+import { analyzePose, analyzeScan, fuseScans } from '../api.js'
 import { CameraIcon } from './Icons.jsx'
 
 const POSES = [
@@ -14,14 +13,14 @@ const POSES = [
   },
   {
     key: 'left',
-    label: 'Turn your head to the left',
+    label: 'Turn left',
     hint: 'About 30°. Keep both eyes in view.',
     turn: 'left',
     seconds: 3,
   },
   {
     key: 'right',
-    label: 'Turn your head to the right',
+    label: 'Turn right',
     hint: 'About 30°. Keep both eyes in view.',
     turn: 'right',
     seconds: 3,
@@ -29,9 +28,15 @@ const POSES = [
 ]
 
 const POSE_NAMES = {
-  front: 'Front',
-  left: 'Left',
-  right: 'Right',
+  front: 'Look ahead',
+  left: 'Turn left',
+  right: 'Turn right',
+}
+
+const POSE_TARGETS = {
+  front: { min: -10, max: 10 },
+  left: { min: -34, max: -16 },
+  right: { min: 16, max: 34 },
 }
 
 const ZONE_LABELS = {
@@ -44,6 +49,32 @@ const ZONE_LABELS = {
 
 function wait(ms) {
   return new Promise((resolve) => window.setTimeout(resolve, ms))
+}
+
+function poseFeedback(key, yaw) {
+  const target = POSE_TARGETS[key] || POSE_TARGETS.front
+
+  if (yaw >= target.min && yaw <= target.max) {
+    return { ready: true, message: 'Hold still — that’s the angle' }
+  }
+
+  if (key === 'left') {
+    return {
+      ready: false,
+      message: yaw > target.max ? 'Turn a little more left' : 'Ease back a little',
+    }
+  }
+  if (key === 'right') {
+    return {
+      ready: false,
+      message: yaw < target.min ? 'Turn a little more right' : 'Ease back a little',
+    }
+  }
+
+  return {
+    ready: false,
+    message: yaw < target.min ? 'Turn slightly right' : 'Turn slightly left',
+  }
 }
 
 function summaryFor(scan) {
@@ -119,7 +150,8 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   const [poseIndex, setPoseIndex] = useState(0)
   const [countdown, setCountdown] = useState(3)
   const [progress, setProgress] = useState(0)
-  const [copyLine, setCopyLine] = useState('')
+  const [poseStatus, setPoseStatus] = useState('checking')
+  const [poseMessage, setPoseMessage] = useState('Finding your face…')
   const [flash, setFlash] = useState(false)
   const [error, setError] = useState('')
 
@@ -144,6 +176,34 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
     return false
   }
 
+  async function readPose(key) {
+    const video = videoRef.current
+    const canvas = canvasRef.current
+    if (!video?.videoWidth || !canvas) return null
+
+    const width = 320
+    const height = Math.max(
+      1,
+      Math.round((video.videoHeight / video.videoWidth) * width),
+    )
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (!context) return null
+
+    context.save()
+    context.translate(width, 0)
+    context.scale(-1, 1)
+    context.drawImage(video, 0, 0, width, height)
+    context.restore()
+
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.7),
+    )
+    if (!blob) return null
+    return analyzePose(blob, key)
+  }
+
   async function grabFrame() {
     const video = videoRef.current
     const canvas = canvasRef.current
@@ -166,13 +226,70 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
     return blob
   }
 
+  async function checkPose(token, key) {
+    try {
+      const data = await readPose(key)
+      if (token !== runRef.current) return null
+      if (!data) return null
+      if (!data.face_detected) {
+        setPoseStatus('noface')
+        setPoseMessage('Move your face into the oval')
+        return false
+      }
+      const feedback = poseFeedback(key, Number(data.yaw_degrees ?? 0))
+      setPoseStatus(feedback.ready ? 'ready' : 'turn')
+      setPoseMessage(feedback.message)
+      return feedback.ready
+    } catch {
+      if (token !== runRef.current) return null
+      setPoseStatus('error')
+      setPoseMessage('Keep still — we’ll take it in a moment')
+      return 'error'
+    }
+  }
+
+  async function waitForPose(token, key) {
+    let readyCount = 0
+    let failures = 0
+    while (token === runRef.current && !cancelledRef.current) {
+      const result = await checkPose(token, key)
+      if (result === true) {
+        readyCount += 1
+        if (readyCount >= 2) return true
+      } else if (result === 'error') {
+        failures += 1
+        if (failures >= 2) return true
+        readyCount = 0
+      } else {
+        readyCount = 0
+      }
+      await wait(550)
+    }
+    return false
+  }
+
+  async function runCountdown(token, index) {
+    setStatus('countdown')
+    for (let value = POSES[index].seconds; value > 0; value -= 1) {
+      if (token !== runRef.current || cancelledRef.current) return false
+      setCountdown(value)
+      await wait(850)
+      if (value === 2) {
+        const check = await checkPose(token, POSES[index].key)
+        if (check === false) return false
+      }
+    }
+    return true
+  }
+
   async function run() {
     const token = ++runRef.current
     cancelledRef.current = false
     setError('')
     setProgress(0)
     setPoseIndex(0)
-    setCopyLine('')
+    setPoseStatus('checking')
+    setPoseMessage('Finding your face…')
     setStatus('requesting')
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -200,7 +317,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
         videoRef.current.srcObject = stream
         videoRef.current.play().catch(() => {})
       }
-      setStatus('aim')
+      setStatus('aligning')
     } catch {
       if (token !== runRef.current) return
       setStatus('error')
@@ -222,28 +339,38 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
       for (let index = 0; index < POSES.length; index += 1) {
         if (token !== runRef.current || cancelledRef.current) return
         setPoseIndex(index)
-        setStatus('aim')
-        setCopyLine(pickCopy('live_scan_in_progress'))
-        await wait(700)
-        for (let value = POSES[index].seconds; value > 0; value -= 1) {
+        setProgress(index)
+
+        let captured = false
+        while (!captured) {
           if (token !== runRef.current || cancelledRef.current) return
-          setCountdown(value)
-          setStatus('countdown')
-          await wait(850)
+          setStatus('aligning')
+          setPoseStatus('checking')
+          setPoseMessage('Finding your face…')
+          const aligned = await waitForPose(token, POSES[index].key)
+          if (!aligned) return
+
+          const countdownOk = await runCountdown(token, index)
+          if (!countdownOk) {
+            setStatus('aligning')
+            await wait(300)
+            continue
+          }
+
+          setStatus('capturing')
+          const blob = await grabFrame()
+          setFlash(true)
+          window.setTimeout(() => setFlash(false), 140)
+          const file = new File([blob], `skin-${POSES[index].key}.jpg`, {
+            type: 'image/jpeg',
+          })
+          setStatus('reading')
+          const scan = await analyzeScan(file)
+          if (token !== runRef.current) return
+          collected.push({ pose: POSES[index].key, scan })
+          setProgress(collected.length)
+          captured = true
         }
-        if (token !== runRef.current || cancelledRef.current) return
-        setStatus('capturing')
-        const blob = await grabFrame()
-        setFlash(true)
-        window.setTimeout(() => setFlash(false), 140)
-        const file = new File([blob], `skin-${POSES[index].key}.jpg`, {
-          type: 'image/jpeg',
-        })
-        setStatus('reading')
-        const scan = await analyzeScan(file)
-        if (token !== runRef.current) return
-        collected.push({ pose: POSES[index].key, scan })
-        setProgress(collected.length)
       }
 
       setStatus('fusing')
@@ -258,7 +385,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
       setStatus('error')
       setError(
         scanError.message ||
-          'We could not finish the three views. Try again in even light.',
+          'We could not finish the scan. Try again in even light.',
       )
     }
   }
@@ -301,22 +428,24 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
 
   const pose = POSES[poseIndex]
   const poseName = POSE_NAMES[pose.key]
-  const busy = ['requesting', 'fusing', 'done'].includes(status)
   const reading = status === 'reading'
+  const aligning = status === 'aligning'
   const stepLabel = reading
-    ? `Reading the ${poseName.toLowerCase()} view…`
+    ? `Checking the ${poseName.toLowerCase()} photo…`
     : status === 'fusing'
-      ? 'Combining the three views…'
+      ? 'Putting your reading together…'
       : status === 'requesting'
         ? 'Opening the camera…'
         : pose.label
   const stepHint = reading
-    ? 'Checking texture, shine and tone in this light.'
+    ? 'This only takes a moment.'
     : status === 'fusing'
-      ? 'One profile, then one routine.'
+      ? 'One quick reading.'
       : status === 'requesting'
         ? 'Your browser may ask for camera permission.'
-        : pose.hint
+        : aligning || status === 'countdown'
+          ? poseMessage
+          : pose.hint
 
   function cancel() {
     cancelledRef.current = true
@@ -330,7 +459,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
       className={`scan-capture${flash ? ' is-flashing' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Three-angle face scan"
+      aria-label="Skin scan"
     >
       <div className="scan-capture-viewport">
         <video
@@ -343,7 +472,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
         />
         <div className="scan-capture-shade" aria-hidden="true" />
         <div className="scan-capture-guide" aria-hidden="true">
-          <div className="scan-capture-oval">
+          <div className={`scan-capture-oval is-${poseStatus}`}>
             {pose.turn && (
               <span className={`scan-capture-turn is-${pose.turn}`}>
                 {pose.turn === 'left' ? '←' : '→'}
@@ -362,7 +491,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
         {reading && (
           <span className="scan-capture-pill">
             <span className="scan-capture-spinner" aria-hidden="true" />
-            Reading the {poseName.toLowerCase()} view
+            Checking your photo
           </span>
         )}
         {status === 'requesting' && (
@@ -374,7 +503,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
         {status === 'fusing' && (
           <span className="scan-capture-pill">
             <span className="scan-capture-spinner" aria-hidden="true" />
-            Combining the three views
+            Putting your reading together
           </span>
         )}
         {flash && <span className="scan-capture-flash" aria-hidden="true" />}
@@ -383,13 +512,9 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
       <div className="scan-capture-top">
         <span className="scan-capture-brand">
           <span className="scan-capture-dot" aria-hidden="true" />
-          Three-angle scan
+          Skin scan
         </span>
-        <button
-          type="button"
-          className="scan-capture-cancel"
-          onClick={cancel}
-        >
+        <button type="button" className="scan-capture-cancel" onClick={cancel}>
           Cancel
         </button>
       </div>
@@ -413,9 +538,6 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
 
         <p className="scan-capture-title">{stepLabel}</p>
         <p className="scan-capture-hint">{stepHint}</p>
-        {copyLine && !busy && !reading && (
-          <p className="scan-capture-copy">{copyLine}</p>
-        )}
         {status === 'error' ? (
           <div className="scan-capture-error" role="alert">
             <strong>We need another go</strong>
@@ -438,9 +560,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
             </div>
           </div>
         ) : (
-          <p className="scan-capture-note">
-            Your photos are read in memory and deleted after scoring.
-          </p>
+          <p className="scan-capture-note">Your photos are deleted after the scan.</p>
         )}
       </div>
 

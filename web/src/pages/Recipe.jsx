@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { lookupRecipe } from '../api.js'
+import GuidanceLinks from '../components/GuidanceLinks.jsx'
 import { clearRecipe, readRecipe, saveRecipe } from '../lib/recipeStore.js'
 import {
   copyCategoryForRecipe,
@@ -9,6 +10,7 @@ import {
 } from '../lib/copyBank.js'
 import { useAuth } from '../state/AuthContext.jsx'
 import { useAuthDialog } from '../state/AuthDialogContext.jsx'
+import { useScan } from '../state/ScanContext.jsx'
 import { formatNaira } from '../lib/format.js'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 
@@ -43,6 +45,7 @@ export default function Recipe() {
   const [params] = useSearchParams()
   const { user, loading: authLoading, firebaseEnabled } = useAuth()
   const { openSignIn } = useAuthDialog()
+  const { profile } = useScan()
   const [bundle, setBundle] = useState(() => readRecipe())
   const [humanLine, setHumanLine] = useState('')
   const [loading, setLoading] = useState(false)
@@ -141,6 +144,10 @@ export default function Recipe() {
   const products = recipe.products || []
   const free = status === 'free'
   const productsSubtotal = totals.discounted_ngn
+  const savings = Number(totals.savings_ngn) || 0
+  const totalToStart = free ? productsSubtotal : totals.due_today_ngn
+  const firstName = user?.name?.split(' ')[0] || 'there'
+  const breakouts = profile?.breakouts
 
   return (
     <div className="container recipe-page">
@@ -154,13 +161,23 @@ export default function Recipe() {
             Built for{' '}
             {SKIN_LABELS[recipe.reconciled_skin_type] ||
               'your skin'}{' '}
-            and a budget of {formatNaira(recipe.budget_ngn)}. One morning
-            routine, one night routine, and a plan you can actually keep.
+            and a budget of {formatNaira(recipe.budget_ngn)}. Morning, night,
+            and a plan you can keep.
+          </p>
+          <p className="recipe-welcome">
+            Hey {firstName} — we read your skin, and honestly, it’s lovely.
+            Here’s how we’d care for it.
           </p>
           {humanLine && <p className="recipe-human">{humanLine}</p>}
+          {breakouts && breakouts !== 'none' && (
+            <p className="recipe-note">
+              You told us about breakouts, so this routine stays gentle. If
+              they persist, see a dermatologist.
+            </p>
+          )}
         </div>
         <span className={`status ${free ? 'status--ready' : 'status--scan'}`}>
-          {free ? 'Launch slot' : 'Unlocked'}
+          {free ? 'Free' : 'Unlocked'}
         </span>
       </div>
 
@@ -252,14 +269,12 @@ export default function Recipe() {
                 <span className="recipe-product-brand">
                   {product.brand} · {product.vendor}
                 </span>
-                {product.price_source?.startsWith('indicative') && (
-                  <span className="recipe-price-source">
-                    Indicative price
-                  </span>
-                )}
               </div>
               <div className="recipe-product-price">
-                <span>{formatNaira(product.retail_price_ngn)}</span>
+                {Number(product.retail_price_ngn) >
+                  Number(product.payable_price_ngn) && (
+                  <span>{formatNaira(product.retail_price_ngn)}</span>
+                )}
                 <strong>{formatNaira(product.payable_price_ngn)}</strong>
               </div>
             </li>
@@ -267,35 +282,36 @@ export default function Recipe() {
         </ul>
 
         <dl className="recipe-totals">
+          {savings > 0 && (
+            <div>
+              <dt>Retail</dt>
+              <dd>{formatNaira(totals.retail_ngn)}</dd>
+            </div>
+          )}
           <div>
-            <dt>Retail</dt>
-            <dd>{formatNaira(totals.retail_ngn)}</dd>
+            <dt>Products</dt>
+            <dd>{formatNaira(productsSubtotal)}</dd>
           </div>
-          <div>
-            <dt>You pay for products</dt>
-            <dd>{formatNaira(totals.discounted_ngn)}</dd>
-          </div>
-          <div>
-            <dt>You save</dt>
-            <dd>{formatNaira(totals.savings_ngn) || '₦0'}</dd>
-          </div>
+          {savings > 0 && (
+            <div>
+              <dt>You save</dt>
+              <dd>{formatNaira(savings)}</dd>
+            </div>
+          )}
           <div>
             <dt>Recipe fee</dt>
-            <dd>{free ? 'Free launch slot' : 'Paid'}</dd>
+            <dd>
+              {free ? 'Free' : formatNaira(totals.recipe_fee_ngn)}
+            </dd>
           </div>
           <div className="recipe-total">
-            <dt>Products subtotal</dt>
-            <dd>{formatNaira(productsSubtotal)}</dd>
+            <dt>Total to start</dt>
+            <dd>{formatNaira(totalToStart)}</dd>
           </div>
         </dl>
         <p className="recipe-note">
-          Prices are indicative and confirmed with the vendor before checkout.
-          The recipe fee is paid separately from the products; the launch slot
-          removes the fee only. Delivery is confirmed before checkout.
-        </p>
-        <p className="form-hint">
-          Product data from Open Beauty Facts (ODbL); images CC BY-SA. Product
-          names and INCI are community-maintained and may change.
+          Prices are estimates and may change. The recipe fee is separate from
+          the products.
         </p>
       </section>
 
@@ -333,6 +349,8 @@ export default function Recipe() {
           Scan again
         </button>
       </div>
+
+      <GuidanceLinks />
 
       <p className="form-hint">
         Cosmetic guidance, not a diagnosis. Patch-test new products. If

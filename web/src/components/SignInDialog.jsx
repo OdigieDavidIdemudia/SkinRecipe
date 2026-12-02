@@ -62,7 +62,7 @@ export default function SignInDialog({ open, onOpenChange, onSignedIn }) {
       open={open}
       onOpenChange={onOpenChange}
       title="Save your recipe"
-      description="Your scan and free reading stay open. We ask you to sign in only when you unlock the recipe, so it can be saved and Paystack can send a receipt."
+      description="Sign in to save your recipe and get your receipt."
       closeLabel="Not now"
     >
       {!firebaseEnabled ? (
@@ -164,8 +164,7 @@ export default function SignInDialog({ open, onOpenChange, onSignedIn }) {
           </form>
 
           <p className="form-hint">
-            We use your email for the recipe and the Paystack receipt. The scan
-            itself still needs no account.
+            We use your email for your recipe and receipt.
           </p>
         </>
       )}
