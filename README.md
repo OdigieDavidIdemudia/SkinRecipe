@@ -6,8 +6,8 @@ Nigerian partners, inside the user's budget.
 
 ## Live
 
-- **Web:** https://skinrecipe-79565.web.app (Firebase Hosting, deployed 2 Dec 2026)
-- **Firebase project:** `skinrecipe-79565` — Email/Password enabled; Google is
+- **Web:** https://skinrecipe-92604.web.app (Firebase Hosting, deployed 2 Dec 2026)
+- **Firebase project:** `skinrecipe-92604` — Email/Password enabled; Google is
   waiting on a console enable; web app `SkinRecipe Web`.
 - **API:** pending Render. The Hosting build points at
   `https://skinrecipe-api.onrender.com`; the home page and sign-in work, but the
