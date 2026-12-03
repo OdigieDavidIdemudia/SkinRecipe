@@ -5,9 +5,22 @@ create table if not exists users (
     firebase_uid text primary key,
     email text,
     name text,
+    profile jsonb,
+    onboarding_completed_at timestamptz,
+    terms_version text,
+    terms_accepted_at timestamptz,
+    privacy_version text,
+    privacy_accepted_at timestamptz,
     created_at timestamptz not null default now(),
     last_seen_at timestamptz not null default now()
 );
+
+alter table users add column if not exists profile jsonb;
+alter table users add column if not exists onboarding_completed_at timestamptz;
+alter table users add column if not exists terms_version text;
+alter table users add column if not exists terms_accepted_at timestamptz;
+alter table users add column if not exists privacy_version text;
+alter table users add column if not exists privacy_accepted_at timestamptz;
 
 create table if not exists promo_claims (
     firebase_uid text primary key references users(firebase_uid) on delete cascade,

@@ -29,9 +29,22 @@ create table if not exists users (
     firebase_uid text primary key,
     email text,
     name text,
+    profile jsonb,
+    onboarding_completed_at timestamptz,
+    terms_version text,
+    terms_accepted_at timestamptz,
+    privacy_version text,
+    privacy_accepted_at timestamptz,
     created_at timestamptz not null default now(),
     last_seen_at timestamptz not null default now()
 );
+
+alter table users add column if not exists profile jsonb;
+alter table users add column if not exists onboarding_completed_at timestamptz;
+alter table users add column if not exists terms_version text;
+alter table users add column if not exists terms_accepted_at timestamptz;
+alter table users add column if not exists privacy_version text;
+alter table users add column if not exists privacy_accepted_at timestamptz;
 
 create table if not exists promo_claims (
     firebase_uid text primary key,
@@ -108,6 +121,7 @@ def upsert_user(
         with _lock:
             existing = _memory_users.get(firebase_uid, {})
             _memory_users[firebase_uid] = {
+                **existing,
                 "firebase_uid": firebase_uid,
                 "email": email or existing.get("email"),
                 "name": name or existing.get("name"),
@@ -128,6 +142,100 @@ def upsert_user(
             """,
             (firebase_uid, email, name),
         )
+
+
+def save_account_profile(
+    *,
+    firebase_uid: str,
+    email: str | None,
+    name: str | None,
+    profile: dict[str, object],
+    terms_version: str,
+    privacy_version: str,
+) -> dict[str, object]:
+    now = datetime.now(timezone.utc)
+    if not _db_enabled():
+        with _lock:
+            existing = _memory_users.get(firebase_uid, {})
+            _memory_users[firebase_uid] = {
+                **existing,
+                "firebase_uid": firebase_uid,
+                "email": email or existing.get("email"),
+                "name": name or existing.get("name"),
+                "profile": profile,
+                "onboarding_completed_at": now.isoformat(),
+                "terms_version": terms_version,
+                "terms_accepted_at": now.isoformat(),
+                "privacy_version": privacy_version,
+                "privacy_accepted_at": now.isoformat(),
+                "last_seen_at": now.isoformat(),
+            }
+            return dict(_memory_users[firebase_uid])
+
+    with _connect() as connection:
+        _ensure_schema(connection)
+        connection.execute(
+            """
+            insert into users
+                (firebase_uid, email, name, profile, onboarding_completed_at,
+                 terms_version, terms_accepted_at, privacy_version,
+                 privacy_accepted_at)
+            values (%s, %s, %s, %s::jsonb, now(), %s, now(), %s, now())
+            on conflict (firebase_uid) do update set
+                email = coalesce(excluded.email, users.email),
+                name = coalesce(excluded.name, users.name),
+                profile = excluded.profile,
+                onboarding_completed_at = now(),
+                terms_version = excluded.terms_version,
+                terms_accepted_at = now(),
+                privacy_version = excluded.privacy_version,
+                privacy_accepted_at = now(),
+                last_seen_at = now()
+            """,
+            (
+                firebase_uid,
+                email,
+                name,
+                json.dumps(profile),
+                terms_version,
+                privacy_version,
+            ),
+        )
+    return get_account_profile(firebase_uid) or {}
+
+
+def get_account_profile(firebase_uid: str) -> dict[str, object] | None:
+    if not _db_enabled():
+        with _lock:
+            user = _memory_users.get(firebase_uid)
+            return dict(user) if user else None
+
+    with _connect() as connection:
+        _ensure_schema(connection)
+        row = connection.execute(
+            """
+            select profile, onboarding_completed_at, terms_version,
+                   terms_accepted_at, privacy_version, privacy_accepted_at
+            from users
+            where firebase_uid = %s
+            """,
+            (firebase_uid,),
+        ).fetchone()
+        if not row:
+            return None
+        profile = row[0]
+        if isinstance(profile, str):
+            profile = json.loads(profile)
+        return {
+            "profile": profile,
+            "onboarding_completed_at": (
+                row[1].isoformat() if row[1] else None
+            ),
+            "terms_version": row[2],
+            "terms_accepted_at": row[3].isoformat() if row[3] else None,
+            "privacy_version": row[4],
+            "privacy_accepted_at": row[5].isoformat() if row[5] else None,
+        }
 
 
 def claim_promo(firebase_uid: str) -> tuple[bool, int]:

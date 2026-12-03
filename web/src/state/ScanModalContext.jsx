@@ -1,18 +1,30 @@
 import { createContext, useContext, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { onboardingDone } from '../lib/onboarding.js'
+import { useAuth } from './AuthContext.jsx'
+import { useAuthDialog } from './AuthDialogContext.jsx'
 
 const ScanModalContext = createContext(null)
 
 export function ScanModalProvider({ children }) {
   const navigate = useNavigate()
+  const { user, firebaseEnabled } = useAuth()
+  const { openSignIn } = useAuthDialog()
 
   const value = useMemo(
     () => ({
-      openScanner: () =>
-        navigate(onboardingDone() ? '/scan' : '/welcome?next=%2Fscan'),
+      openScanner: () => {
+        if (firebaseEnabled && !user) {
+          openSignIn(() => navigate('/scan'), {
+            title: 'Sign in to scan',
+            description:
+              'Create an account or sign in to start your skin profile and scan.',
+          })
+          return
+        }
+        navigate('/scan')
+      },
     }),
-    [navigate],
+    [firebaseEnabled, navigate, openSignIn, user],
   )
 
   return (

@@ -3,19 +3,34 @@ export default function Legal() {
     <div className="container">
       <div className="page-header">
         <h1>Privacy, terms and your data</h1>
-        <p>How Skin Recipe handles your photos, your skin profile and payments.</p>
-        <p className="form-hint">Last updated: 2 December 2026.</p>
+        <p>How Skin Recipe handles your account, photos, skin profile and payments.</p>
+        <p className="form-hint">Effective 3 December 2026.</p>
       </div>
 
       <div className="legal-copy">
         <section id="privacy" aria-labelledby="privacy-title">
           <h2 id="privacy-title">Privacy</h2>
 
+          <h3>Who we are</h3>
+          <p>
+            Skin Recipe is a sole-trader business operating in Nigeria. Our
+            registered business details are available on request. For privacy
+            requests, email{' '}
+            <a href="mailto:privacy@skinrecipe.com.ng">
+              privacy@skinrecipe.com.ng
+            </a>
+            .
+          </p>
+
           <h3>What we collect</h3>
           <ul>
             <li>
-              Your skin profile: the name you choose, your goals, age range,
-              skin type, budget and any sensitivities you list.
+              Your account details: email address, name and Firebase account ID.
+            </li>
+            <li>
+              Your skin profile: the name you choose, goals, age range, skin
+              type, budget, sensitivities, irritation history, routine baseline,
+              sun exposure, finish preference and brands you already use.
             </li>
             <li>The face photos you submit for a scan.</li>
             <li>
@@ -26,7 +41,10 @@ export default function Legal() {
               If you unlock a recipe: the recipe, payment reference and any
               order details.
             </li>
-            <li>Your consent record and its version.</li>
+            <li>
+              Your consent and acceptance records: the document version and the
+              time you accepted.
+            </li>
           </ul>
 
           <h3>Why we use it</h3>
@@ -37,42 +55,55 @@ export default function Legal() {
             your photos for advertising, and we do not sell your data.
           </p>
 
-          <h3>Your skin profile</h3>
+          <h3>Your account and profile</h3>
           <p>
-            Your onboarding answers are stored on this device. When you sign in,
-            your recipe and payment are linked to your account.
+            You need a Skin Recipe account to scan. Your profile is stored with
+            your account so it can follow you across devices. You can edit your
+            profile from the scan page.
           </p>
 
           <h3>How long we keep it</h3>
           <ul>
             <li>The face photos are deleted right after your scan.</li>
             <li>
-              Your reading and scan record are kept until you delete them or
-              your account.
+              Your reading, profile and scan record are kept until you delete
+              them or your account.
             </li>
             <li>
               Recipes and orders are kept until you delete your account. Payment
               references are kept for accounting and reconciliation.
             </li>
-            <li>Consent records are versioned and kept.</li>
+            <li>
+              Consent and acceptance records are versioned and kept so we can
+              show which version you accepted.
+            </li>
           </ul>
 
           <h3>Who processes it</h3>
           <p>
             Our scan service processes the photo. Firebase handles sign-in,
-            Paystack handles payments, Neon stores recipe and promo records, and
-            Render and Firebase Hosting process technical logs. Product data and
-            images come from Open Beauty Facts.
+            Paystack handles payments, Neon stores account, profile, recipe and
+            promo records, and Render and Firebase Hosting process technical
+            logs. Product data and images come from Open Beauty Facts.
+          </p>
+
+          <h3>Cookies and analytics</h3>
+          <p>
+            We use only the storage needed to keep you signed in and to run the
+            scan and payment flow. We do not use advertising pixels, marketing
+            cookies or third-party analytics.
           </p>
 
           <h3>Your choices</h3>
           <p>
-            You can scan without an account. You can ask for a copy or deletion
-            of your data, and you can withdraw consent. Email{' '}
+            You can ask for a copy or deletion of your data, and you can
+            withdraw consent. Email{' '}
             <a href="mailto:privacy@skinrecipe.com.ng">
               privacy@skinrecipe.com.ng
             </a>{' '}
-            to make a request.
+            to make a request. Deleting your account removes your profile,
+            readings and recipes, except records we must keep for accounting or
+            legal reasons.
           </p>
         </section>
 
@@ -80,25 +111,44 @@ export default function Legal() {
           <h2 id="data-title">Your data</h2>
           <p>
             The photos are the most sensitive item, so they are not stored. Only
-            your reading remains. Makeup, filters and lighting can change the
-            reading; it is cosmetic guidance, not a medical record.
+            your reading and profile remain. Makeup, filters and lighting can
+            change the reading; it is cosmetic guidance, not a medical record.
           </p>
           <ul>
             <li>Photos: deleted right after the scan.</li>
             <li>
-              Reading and scan record: kept until you delete them or your
-              account.
+              Reading, profile and scan record: kept until you delete them or
+              your account.
             </li>
             <li>
               Recipes and orders: kept until account deletion; payment
               references kept for accounting.
             </li>
-            <li>Consent records: versioned and kept.</li>
+            <li>
+              Acceptance records: document version and timestamp kept as proof
+              of consent.
+            </li>
           </ul>
         </section>
 
         <section id="terms" aria-labelledby="terms-title">
           <h2 id="terms-title">Terms</h2>
+
+          <h3>Eligibility and account</h3>
+          <p>
+            You must be 18 or older to use Skin Recipe. You need an account to
+            scan. You can sign in with Google or create an account with your
+            email and password. Keep your login details private; you are
+            responsible for activity on your account.
+          </p>
+
+          <h3>Accepting these Terms</h3>
+          <p>
+            At the end of onboarding you must tick the box to accept these Terms
+            and the Privacy Policy. We record your account, the document version
+            and the time of acceptance. If we make a material change, we will
+            ask you to accept the new version before your next scan.
+          </p>
 
           <h3>What this is</h3>
           <p>
@@ -117,8 +167,7 @@ export default function Legal() {
           <p>
             Severe or painful breakouts, spreading or changing dark patches, and
             anything that is painful, bleeding or getting worse should be
-            checked by a dermatologist or doctor. If you are under 18, ask a
-            guardian before starting active treatments.
+            checked by a dermatologist or doctor.
           </p>
 
           <h3>Guidance sources</h3>
@@ -160,39 +209,62 @@ export default function Legal() {
           <h3>Pricing and payments</h3>
           <p>
             The routine unlock is ₦2,000. The first 25 launch recipes are free.
-            Product prices are estimates until confirmed with the vendor, and
-            the recipe fee is separate from the product cost. Any saving or
-            delivery charge is shown before checkout. Payments are processed by
-            Paystack; we do not store your card details.
+            The recipe fee is separate from the product cost. Payments are
+            processed by Paystack; we do not store your card details.
+          </p>
+
+          <h3>Refunds</h3>
+          <p>
+            The recipe is a digital service delivered immediately after payment.
+            Once the recipe is unlocked, the fee is non-refundable. If you were
+            charged but the recipe did not open, contact us with the payment
+            reference and we will fix it or refund it.
+          </p>
+
+          <h3>Products and vendors</h3>
+          <p>
+            Skin Recipe recommends products; it does not sell them directly. The
+            vendor handles the sale, delivery, returns and product refunds.
+            Product prices are estimates and can change. Always check the pack,
+            the final price and the delivery charge with the vendor, and
+            patch-test a new product before using it on your face.
           </p>
 
           <h3>Product information</h3>
           <p>
             Product names, images and ingredient data come from Open Beauty
             Facts (ODbL for data, CC BY-SA for images) and are
-            community-maintained. Always check the pack and patch-test a new
-            product before using it on your face.
+            community-maintained. Product availability and formulations can
+            change without notice.
           </p>
 
-          <h3>Eligibility and account</h3>
+          <h3>Acceptable use</h3>
           <p>
-            You can scan without an account. An account is created when you
-            unlock a recipe, using email/password or Google sign-in. Keep your
-            login details private; you are responsible for activity on your
-            account.
+            Do not upload someone else’s face without permission, attempt to
+            break the scan or payment systems, or use the service to harass,
+            mislead or harm another person. We may suspend an account that
+            abuses the service.
+          </p>
+
+          <h3>Changes to these Terms</h3>
+          <p>
+            We may update these Terms as the service changes. If the change is
+            material, we will ask you to accept the new version before your next
+            scan. The effective date at the top of this page shows the current
+            version.
           </p>
 
           <h3>Liability and governing law</h3>
           <p>
-            These terms are governed by the laws of the Federal Republic of
+            These Terms are governed by the laws of the Federal Republic of
             Nigeria. To the extent permitted by law, Skin Recipe is not liable
-            for decisions made from the reading or for reactions to products you
-            choose to use.
+            for decisions made from the reading, for vendor products, or for
+            reactions to products you choose to use.
           </p>
 
           <h3>Contact</h3>
           <p>
-            Questions about these terms or your data? Email{' '}
+            Questions about these Terms or your data? Email{' '}
             <a href="mailto:privacy@skinrecipe.com.ng">
               privacy@skinrecipe.com.ng
             </a>

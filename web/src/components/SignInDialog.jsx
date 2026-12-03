@@ -9,7 +9,13 @@ import {
   signUpWithEmail,
 } from '../lib/firebase.js'
 
-export default function SignInDialog({ open, onOpenChange, onSignedIn }) {
+export default function SignInDialog({
+  open,
+  onOpenChange,
+  onSignedIn,
+  title = 'Sign in to Skin Recipe',
+  description = 'Continue with Google or your email.',
+}) {
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -61,8 +67,8 @@ export default function SignInDialog({ open, onOpenChange, onSignedIn }) {
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Save your recipe"
-      description="Sign in to save your recipe and get your receipt."
+      title={title}
+      description={description}
       closeLabel="Not now"
     >
       {!firebaseEnabled ? (

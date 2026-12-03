@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .routers import payments, recipe, scan
+from .routers import account, payments, recipe, scan
 
 settings = get_settings()
 
@@ -22,6 +22,7 @@ app.add_middleware(
 
 app.include_router(scan.router)
 app.include_router(recipe.router)
+app.include_router(account.router)
 app.include_router(payments.router)
 
 

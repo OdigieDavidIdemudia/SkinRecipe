@@ -82,7 +82,12 @@ export default function PaymentCallback() {
           <button
             type="button"
             className="button button--primary"
-            onClick={() => openSignIn()}
+            onClick={() =>
+              openSignIn(undefined, {
+                title: 'Sign in to open your recipe',
+                description: 'Use the same account you used at checkout.',
+              })
+            }
           >
             Sign in
           </button>

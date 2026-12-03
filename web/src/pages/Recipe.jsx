@@ -134,7 +134,12 @@ export default function Recipe() {
           <button
             type="button"
             className="button button--primary"
-            onClick={() => openSignIn()}
+            onClick={() =>
+              openSignIn(undefined, {
+                title: 'Sign in to open this recipe',
+                description: 'Use the same account you paid with.',
+              })
+            }
           >
             Sign in to open this recipe
           </button>
@@ -218,12 +223,6 @@ export default function Recipe() {
             <p className="recipe-note">
               You flagged sensitivity to {sensitivities.join(', ')}. Patch-test
               new products and introduce one at a time.
-            </p>
-          )}
-          {onboarding.ageRange === 'Under 18' && (
-            <p className="recipe-note">
-              You’re under 18, so ask a guardian before starting active
-              treatments.
             </p>
           )}
         </div>

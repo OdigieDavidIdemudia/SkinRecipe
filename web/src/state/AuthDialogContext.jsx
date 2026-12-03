@@ -7,10 +7,12 @@ const AuthDialogContext = createContext(null)
 export function AuthDialogProvider({ children }) {
   const { refreshUser } = useAuth()
   const [open, setOpen] = useState(false)
+  const [copy, setCopy] = useState(null)
   const onSuccessRef = useRef(null)
 
-  const openSignIn = useCallback((onSuccess) => {
+  const openSignIn = useCallback((onSuccess, options) => {
     onSuccessRef.current = onSuccess || null
+    setCopy(options || null)
     setOpen(true)
   }, [])
 
@@ -29,6 +31,8 @@ export function AuthDialogProvider({ children }) {
         open={open}
         onOpenChange={setOpen}
         onSignedIn={handleSignedIn}
+        title={copy?.title}
+        description={copy?.description}
       />
     </AuthDialogContext.Provider>
   )

@@ -317,3 +317,46 @@ export async function getPromo() {
     return null
   }
 }
+
+export async function getAccountProfile() {
+  try {
+    const response = await fetch(apiUrl('/api/v1/account/profile'), {
+      headers: await authHeaders(),
+    })
+    if (response.status === 401) return null
+    if (!response.ok) return undefined
+    return response.json()
+  } catch {
+    return undefined
+  }
+}
+
+export async function saveAccountProfile(payload) {
+  let response
+  try {
+    response = await fetch(apiUrl('/api/v1/account/profile'), {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(await authHeaders()),
+      },
+      body: JSON.stringify(payload),
+    })
+  } catch {
+    const error = new Error('We could not save your profile. Check your connection.')
+    error.code = 'network'
+    throw error
+  }
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    const detail = data?.detail
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : Array.isArray(detail)
+          ? detail[0]?.msg
+          : detail?.message
+    throw new Error(message || 'We could not save your profile.')
+  }
+  return data
+}

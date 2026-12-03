@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
+import RequireAuth from './components/RequireAuth.jsx'
 import Home from './pages/Home.jsx'
 import Welcome from './pages/Welcome.jsx'
 import Scan from './pages/Scan.jsx'
@@ -19,8 +20,10 @@ export default function App() {
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<Home />} />
-              <Route path="welcome" element={<Welcome />} />
-              <Route path="scan" element={<Scan />} />
+              <Route element={<RequireAuth />}>
+                <Route path="welcome" element={<Welcome />} />
+                <Route path="scan" element={<Scan />} />
+              </Route>
               <Route path="preview" element={<Preview />} />
               <Route path="recipe" element={<Recipe />} />
               <Route path="payment/callback" element={<PaymentCallback />} />

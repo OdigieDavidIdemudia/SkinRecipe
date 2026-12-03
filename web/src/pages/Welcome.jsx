@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRightIcon } from '../components/Icons.jsx'
+import { saveAccountProfile } from '../api.js'
 import { updateDisplayName } from '../lib/firebase.js'
+import { LEGAL_VERSION, PRIVACY_PATH, TERMS_PATH } from '../lib/legal.js'
 import {
   AGE_RANGES,
   BRAND_CATEGORIES,
@@ -15,7 +17,9 @@ import {
   SUN_EXPOSURE,
 } from '../lib/options.js'
 import {
+  accountPayloadFromLocal,
   onboardingDone,
+  onboardingNeedsTerms,
   readOnboarding,
   saveOnboarding,
 } from '../lib/onboarding.js'
@@ -29,6 +33,7 @@ const STEPS = [
   'Routine',
   'Sun',
   'Finish',
+  'Agree',
 ]
 
 function toggleValue(current, key, exclusive) {
@@ -44,13 +49,18 @@ function toggleValue(current, key, exclusive) {
 export default function Welcome() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const { user } = useAuth()
+  const { user, profileLoading, firebaseEnabled } = useAuth()
   const saved = readOnboarding()
   const editing = params.get('edit') === '1'
   const nextParam = params.get('next')
   const next = nextParam?.startsWith('/') ? nextParam : '/scan'
 
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(() =>
+    !editing && onboardingNeedsTerms() ? STEPS.length - 1 : 0,
+  )
+  const [termsAccepted, setTermsAccepted] = useState(false)
+  const [termsError, setTermsError] = useState('')
+  const [saving, setSaving] = useState(false)
   const [name, setName] = useState(saved.name || '')
   const [goals, setGoals] = useState(saved.goals || [])
   const [ageRange, setAgeRange] = useState(saved.ageRange || '')
@@ -84,14 +94,50 @@ export default function Welcome() {
   )
 
   useEffect(() => {
+    if (profileLoading) return
     if (!editing && onboardingDone()) {
       navigate(next, { replace: true })
     }
-  }, [editing, navigate, next])
+  }, [editing, navigate, next, profileLoading])
 
   useEffect(() => {
     if (!name && user?.name) setName(user.name)
   }, [name, user?.name])
+
+  useEffect(() => {
+    if (profileLoading || editing) return
+    if (onboardingNeedsTerms()) {
+      setStep(STEPS.length - 1)
+    }
+  }, [editing, profileLoading])
+
+  useEffect(() => {
+    if (profileLoading) return
+    const latest = readOnboarding()
+    setName((value) => value || latest.name || '')
+    setGoals((value) => (value.length ? value : latest.goals || []))
+    setAgeRange((value) => value || latest.ageRange || '')
+    setSkinType((value) => value || latest.skinType || '')
+    setBudget((value) => value || latest.budget || '')
+    setUsesBrands((value) => value || latest.usesBrands || '')
+    setBrandPreferences((value) =>
+      value.length ? value : latest.brandPreferences || [],
+    )
+    setCustomBrand((value) => value || latest.customBrand || '')
+    setCustomCategories((value) =>
+      value.length ? value : latest.customCategories || [],
+    )
+    setIrritationTriggers((value) =>
+      value.length ? value : latest.irritationTriggers || [],
+    )
+    setSensitivities((value) =>
+      value.length ? value : latest.sensitivities || [],
+    )
+    setOtherSensitivity((value) => value || latest.otherSensitivity || '')
+    setRoutineBaseline((value) => value || latest.routineBaseline || '')
+    setSunExposure((value) => value || latest.sunExposure || '')
+    setFinishPreference((value) => value || latest.finishPreference || '')
+  }, [profileLoading])
 
   function toggleBrand(name) {
     setBrandPreferences((current) => {
@@ -138,8 +184,8 @@ export default function Welcome() {
     return list
   }
 
-  function finish() {
-    const data = {
+  function collectData() {
+    return {
       name: name.trim(),
       goals,
       ageRange,
@@ -155,36 +201,55 @@ export default function Welcome() {
       routineBaseline,
       sunExposure,
       finishPreference,
+    }
+  }
+
+  async function finish() {
+    if (!termsAccepted) {
+      setTermsError(
+        'Tick the box to accept the Terms and Privacy Policy before continuing.',
+      )
+      return
+    }
+    if (ageRange === 'Under 18') {
+      setTermsError('You must be 18 or older to use Skin Recipe.')
+      return
+    }
+    setSaving(true)
+    setTermsError('')
+    const data = {
+      ...collectData(),
       completedAt: new Date().toISOString(),
       skipped: false,
+      termsVersion: LEGAL_VERSION,
+      privacyVersion: LEGAL_VERSION,
+      termsAccepted: true,
     }
-    saveOnboarding(data)
-    if (user && data.name) updateDisplayName(data.name)
-    navigate(next, { replace: true })
+    try {
+      if (firebaseEnabled) {
+        await saveAccountProfile(
+          accountPayloadFromLocal(data, {
+            termsVersion: LEGAL_VERSION,
+            privacyVersion: LEGAL_VERSION,
+            accepted: true,
+          }),
+        )
+      }
+      saveOnboarding(data)
+      if (user && data.name) updateDisplayName(data.name)
+      navigate(next, { replace: true })
+    } catch (error) {
+      setTermsError(
+        error.message || 'We could not save your acceptance. Try again.',
+      )
+    } finally {
+      setSaving(false)
+    }
   }
 
   function skip() {
-    saveOnboarding({
-      ...readOnboarding(),
-      name: name.trim(),
-      goals,
-      ageRange,
-      skinType,
-      budget,
-      usesBrands,
-      brandPreferences: selectedBrandPreferences(),
-      customBrand: customBrand.trim(),
-      customCategories,
-      irritationTriggers,
-      sensitivities,
-      otherSensitivity: otherSensitivity.trim(),
-      routineBaseline,
-      sunExposure,
-      finishPreference,
-      skipped: true,
-      completedAt: null,
-    })
-    navigate(next, { replace: true })
+    setStep(STEPS.length - 1)
+    setTermsError('')
   }
 
   function advance() {
@@ -194,13 +259,25 @@ export default function Welcome() {
 
   const firstName = name.trim().split(' ')[0]
 
+  if (profileLoading) {
+    return (
+      <div className="container">
+        <div className="page-header">
+          <h1>Checking your profile…</h1>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="container onboarding">
       <div className="onboarding-top">
         <span className="status status--scan">Your skin profile</span>
-        <button type="button" className="inline-link" onClick={skip}>
-          Skip for now
-        </button>
+        {step < STEPS.length - 1 && (
+          <button type="button" className="inline-link" onClick={skip}>
+            Skip questions
+          </button>
+        )}
       </div>
 
       <div className="onboarding-card">
@@ -600,6 +677,53 @@ export default function Welcome() {
           </>
         )}
 
+        {step === 7 && (
+          <>
+            <h1>Before you scan.</h1>
+            <p className="onboarding-lede">
+              You must be 18 or older. Please accept the Terms and Privacy
+              Policy so we can save your profile and start your scan.
+            </p>
+            <label className="checkbox-row checkbox-row--consent">
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(event) => {
+                  setTermsAccepted(event.target.checked)
+                  if (event.target.checked) setTermsError('')
+                }}
+              />
+              <span>
+                I am 18 or older and I agree to the{' '}
+                <a
+                  href={TERMS_PATH}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-link"
+                >
+                  Terms of Service
+                </a>{' '}
+                and{' '}
+                <a
+                  href={PRIVACY_PATH}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-link"
+                >
+                  Privacy Policy
+                </a>
+                .
+              </span>
+            </label>
+            {termsError && (
+              <div className="error-panel" role="alert">
+                <strong>One more thing</strong>
+                <span>{termsError}</span>
+              </div>
+            )}
+          </>
+        )}
+
         <div className="onboarding-actions">
           {step > 0 && (
             <button
@@ -614,8 +738,13 @@ export default function Welcome() {
             type="button"
             className="button button--primary"
             onClick={advance}
+            disabled={saving}
           >
-            {step === STEPS.length - 1 ? 'Start my scan' : 'Continue'}{' '}
+            {step === STEPS.length - 1
+              ? saving
+                ? 'Saving…'
+                : 'Agree and start my scan'
+              : 'Continue'}{' '}
             <ArrowRightIcon />
           </button>
         </div>

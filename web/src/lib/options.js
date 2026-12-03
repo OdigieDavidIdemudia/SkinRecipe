@@ -60,13 +60,7 @@ export const GOALS = [
   },
 ]
 
-export const AGE_RANGES = [
-  'Under 18',
-  '18–24',
-  '25–34',
-  '35–44',
-  '45+',
-]
+export const AGE_RANGES = ['18–24', '25–34', '35–44', '45+']
 
 export const IRRITATION_TRIGGERS = [
   {

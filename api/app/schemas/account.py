@@ -1,0 +1,30 @@
+from pydantic import BaseModel, Field
+
+from .recipe import BrandPreference
+
+
+class ProfileSaveRequest(BaseModel):
+    name: str | None = Field(default=None, max_length=120)
+    goals: list[str] = Field(default_factory=list)
+    age_range: str | None = None
+    skin_type: str | None = None
+    budget: str | None = None
+    sensitivities: list[str] = Field(default_factory=list)
+    other_sensitivity: str | None = Field(default=None, max_length=160)
+    irritation_triggers: list[str] = Field(default_factory=list)
+    routine_baseline: str | None = None
+    sun_exposure: str | None = None
+    finish_preference: str | None = None
+    brand_preferences: list[BrandPreference] = Field(default_factory=list)
+    terms_version: str = Field(min_length=1, max_length=40)
+    privacy_version: str = Field(min_length=1, max_length=40)
+    accepted: bool
+
+
+class ProfileResponse(BaseModel):
+    profile: dict[str, object] | None = None
+    onboarding_completed_at: str | None = None
+    terms_version: str | None = None
+    terms_accepted_at: str | None = None
+    privacy_version: str | None = None
+    privacy_accepted_at: str | None = None

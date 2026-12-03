@@ -253,7 +253,10 @@ export default function Preview() {
 
   function requestUnlock() {
     if (firebaseEnabled && !user) {
-      openSignIn(() => setPendingUnlock(true))
+      openSignIn(() => setPendingUnlock(true), {
+        title: 'Save your recipe',
+        description: 'Sign in to save your recipe and get your receipt.',
+      })
       return
     }
     setPayError('')
@@ -263,7 +266,10 @@ export default function Preview() {
   async function handleUnlock() {
     if (firebaseEnabled && !user) {
       setPayOpen(false)
-      openSignIn(() => setPendingUnlock(true))
+      openSignIn(() => setPendingUnlock(true), {
+        title: 'Save your recipe',
+        description: 'Sign in to save your recipe and get your receipt.',
+      })
       return
     }
     setPaying(true)
@@ -416,12 +422,6 @@ export default function Preview() {
           )}
         </div>
       </div>
-
-      {onboarding.ageRange === 'Under 18' && (
-        <p className="form-hint">
-          You’re under 18, so ask a guardian before starting active treatments.
-        </p>
-      )}
 
       <GuidanceLinks />
 

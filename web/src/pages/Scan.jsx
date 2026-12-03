@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { analyzeScan } from '../api.js'
 import { useScan } from '../state/ScanContext.jsx'
+import { useAuth } from '../state/AuthContext.jsx'
 import useOnline from '../useOnline.js'
 import Dialog from '../components/Dialog.jsx'
 import GuidanceLinks from '../components/GuidanceLinks.jsx'
@@ -21,8 +22,9 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
 export default function Scan() {
   const navigate = useNavigate()
   const online = useOnline()
+  const { profileLoading } = useAuth()
   const { profile, setProfile, setResult } = useScan()
-  const [savedProfile] = useState(() => readOnboarding())
+  const [savedProfile, setSavedProfile] = useState(() => readOnboarding())
 
   const [skinType, setSkinType] = useState(
     profile.skinType || savedProfile.skinType || '',
@@ -45,10 +47,22 @@ export default function Scan() {
   const consentButtonRef = useRef(null)
 
   useEffect(() => {
+    if (profileLoading) return
     if (!onboardingDone()) {
       navigate('/welcome?next=%2Fscan', { replace: true })
     }
-  }, [navigate])
+  }, [navigate, profileLoading])
+
+  useEffect(() => {
+    if (profileLoading) return
+    const saved = readOnboarding()
+    setSavedProfile(saved)
+    setSkinType((current) => current || saved.skinType || '')
+    setBudget((current) => current || saved.budget || '')
+    setConcerns((current) =>
+      current.length ? current : concernsFromGoals(saved.goals),
+    )
+  }, [profileLoading])
 
   function toggleConcern(key) {
     setConcerns((current) =>
@@ -158,6 +172,16 @@ export default function Scan() {
     } finally {
       setUploading(false)
     }
+  }
+
+  if (profileLoading) {
+    return (
+      <div className="container">
+        <div className="page-header">
+          <h1>Checking your profile…</h1>
+        </div>
+      </div>
+    )
   }
 
   return (
