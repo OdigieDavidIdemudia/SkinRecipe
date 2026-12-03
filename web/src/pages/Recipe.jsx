@@ -13,7 +13,7 @@ import { useAuthDialog } from '../state/AuthDialogContext.jsx'
 import { useScan } from '../state/ScanContext.jsx'
 import { formatNaira } from '../lib/format.js'
 import { readOnboarding } from '../lib/onboarding.js'
-import { sensitivityLabels } from '../lib/options.js'
+import { consultationLabels, sensitivityLabels } from '../lib/options.js'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 
 const SKIN_LABELS = {
@@ -158,6 +158,13 @@ export default function Recipe() {
     user?.name?.split(' ')[0] ||
     'there'
   const breakouts = profile?.breakouts
+  const tailoredTo = consultationLabels({
+    sunExposure: profile?.sunExposure || onboarding.sunExposure,
+    routineBaseline:
+      profile?.routineBaseline || onboarding.routineBaseline,
+    finishPreference:
+      profile?.finishPreference || onboarding.finishPreference,
+  })
 
   return (
     <div className="container recipe-page">
@@ -179,6 +186,11 @@ export default function Recipe() {
             Here’s how we’d care for it.
           </p>
           {humanLine && <p className="recipe-human">{humanLine}</p>}
+          {tailoredTo.length > 0 && (
+            <p className="recipe-consultation">
+              <strong>Tailored to you:</strong> {tailoredTo.join(' · ')}
+            </p>
+          )}
           {breakouts && breakouts !== 'none' && (
             <p className="recipe-note">
               You told us about breakouts, so this routine stays gentle. If

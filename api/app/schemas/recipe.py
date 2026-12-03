@@ -54,6 +54,10 @@ class BudgetRequest(BaseModel):
     skin_type: str | None = None
     concerns: list[str] = Field(default_factory=list)
     sensitivities: list[str] = Field(default_factory=list)
+    irritation_triggers: list[str] = Field(default_factory=list)
+    routine_baseline: str | None = None
+    sun_exposure: str | None = None
+    finish_preference: str | None = None
     budget_ngn: int = Field(ge=0, le=1_000_000)
     include_products: bool = False
     guest_session_token: str | None = None

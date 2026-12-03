@@ -139,7 +139,17 @@ export default function Preview() {
           {
             skinType: profile?.skinType,
             concerns: profile?.concerns || [],
-            sensitivities: onboarding.sensitivities || [],
+            sensitivities:
+              profile?.sensitivities || onboarding.sensitivities || [],
+            irritationTriggers:
+              profile?.irritationTriggers ||
+              onboarding.irritationTriggers ||
+              [],
+            routineBaseline:
+              profile?.routineBaseline || onboarding.routineBaseline || '',
+            sunExposure: profile?.sunExposure || onboarding.sunExposure || '',
+            finishPreference:
+              profile?.finishPreference || onboarding.finishPreference || '',
             budget,
             scan: result,
           },
@@ -164,8 +174,17 @@ export default function Preview() {
   }, [
     budget,
     budgetRefresh,
+    onboarding.finishPreference,
+    onboarding.irritationTriggers,
+    onboarding.routineBaseline,
     onboarding.sensitivities,
+    onboarding.sunExposure,
+    profile?.finishPreference,
+    profile?.irritationTriggers,
+    profile?.routineBaseline,
+    profile?.sensitivities,
     profile?.skinType,
+    profile?.sunExposure,
     profile?.concerns,
     result,
   ])
@@ -251,7 +270,17 @@ export default function Preview() {
         budget,
         skinType: profile?.skinType,
         concerns: profile?.concerns || [],
-        sensitivities: onboarding.sensitivities || [],
+        sensitivities:
+          profile?.sensitivities || onboarding.sensitivities || [],
+        irritationTriggers:
+          profile?.irritationTriggers ||
+          onboarding.irritationTriggers ||
+          [],
+        routineBaseline:
+          profile?.routineBaseline || onboarding.routineBaseline || '',
+        sunExposure: profile?.sunExposure || onboarding.sunExposure || '',
+        finishPreference:
+          profile?.finishPreference || onboarding.finishPreference || '',
         scan: result,
       })
       if (data.status === 'free' || data.status === 'demo') {

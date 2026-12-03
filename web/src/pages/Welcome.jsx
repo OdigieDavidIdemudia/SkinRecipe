@@ -4,9 +4,13 @@ import { ArrowRightIcon } from '../components/Icons.jsx'
 import { updateDisplayName } from '../lib/firebase.js'
 import {
   AGE_RANGES,
+  FINISH_PREFERENCES,
   GOALS,
+  IRRITATION_TRIGGERS,
+  ROUTINE_BASELINES,
   SENSITIVITIES,
   SKIN_TYPES,
+  SUN_EXPOSURE,
 } from '../lib/options.js'
 import {
   onboardingDone,
@@ -15,7 +19,17 @@ import {
 } from '../lib/onboarding.js'
 import { useAuth } from '../state/AuthContext.jsx'
 
-const STEPS = ['You', 'Age', 'Skin', 'Sensitivities']
+const STEPS = ['You', 'Skin', 'Reacts to', 'Routine', 'Sun', 'Finish']
+
+function toggleValue(current, key, exclusive) {
+  if (exclusive && key === exclusive) {
+    return current.includes(key) ? [] : [key]
+  }
+  const withoutExclusive = current.filter((item) => item !== exclusive)
+  return withoutExclusive.includes(key)
+    ? withoutExclusive.filter((item) => item !== key)
+    : [...withoutExclusive, key]
+}
 
 export default function Welcome() {
   const navigate = useNavigate()
@@ -32,11 +46,21 @@ export default function Welcome() {
   const [ageRange, setAgeRange] = useState(saved.ageRange || '')
   const [skinType, setSkinType] = useState(saved.skinType || '')
   const [budget, setBudget] = useState(saved.budget || '')
+  const [irritationTriggers, setIrritationTriggers] = useState(
+    saved.irritationTriggers || [],
+  )
   const [sensitivities, setSensitivities] = useState(
     saved.sensitivities || [],
   )
   const [otherSensitivity, setOtherSensitivity] = useState(
     saved.otherSensitivity || '',
+  )
+  const [routineBaseline, setRoutineBaseline] = useState(
+    saved.routineBaseline || '',
+  )
+  const [sunExposure, setSunExposure] = useState(saved.sunExposure || '')
+  const [finishPreference, setFinishPreference] = useState(
+    saved.finishPreference || '',
   )
 
   useEffect(() => {
@@ -49,24 +73,6 @@ export default function Welcome() {
     if (!name && user?.name) setName(user.name)
   }, [name, user?.name])
 
-  function toggleGoal(key) {
-    setGoals((current) =>
-      current.includes(key)
-        ? current.filter((item) => item !== key)
-        : [...current, key],
-    )
-  }
-
-  function toggleSensitivity(key) {
-    setSensitivities((current) => {
-      if (key === 'none') return current.includes('none') ? [] : ['none']
-      const withoutNone = current.filter((item) => item !== 'none')
-      return withoutNone.includes(key)
-        ? withoutNone.filter((item) => item !== key)
-        : [...withoutNone, key]
-    })
-  }
-
   function finish() {
     const data = {
       name: name.trim(),
@@ -74,8 +80,12 @@ export default function Welcome() {
       ageRange,
       skinType,
       budget,
+      irritationTriggers,
       sensitivities,
       otherSensitivity: otherSensitivity.trim(),
+      routineBaseline,
+      sunExposure,
+      finishPreference,
       completedAt: new Date().toISOString(),
       skipped: false,
     }
@@ -92,8 +102,12 @@ export default function Welcome() {
       ageRange,
       skinType,
       budget,
+      irritationTriggers,
       sensitivities,
       otherSensitivity: otherSensitivity.trim(),
+      routineBaseline,
+      sunExposure,
+      finishPreference,
       skipped: true,
       completedAt: null,
     })
@@ -165,6 +179,24 @@ export default function Welcome() {
             </label>
 
             <fieldset className="onboarding-group">
+              <legend>How old are you?</legend>
+              <p className="form-hint">Optional.</p>
+              <div className="chip-grid">
+                {AGE_RANGES.map((range) => (
+                  <button
+                    key={range}
+                    type="button"
+                    className={`chip${ageRange === range ? ' is-selected' : ''}`}
+                    aria-pressed={ageRange === range}
+                    onClick={() => setAgeRange(range)}
+                  >
+                    {range}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="onboarding-group">
               <legend>What do you want to achieve?</legend>
               <p className="form-hint">Pick as many as you like.</p>
               <div className="chip-grid">
@@ -174,7 +206,13 @@ export default function Welcome() {
                     type="button"
                     className={`chip${goals.includes(goal.key) ? ' is-selected' : ''}`}
                     aria-pressed={goals.includes(goal.key)}
-                    onClick={() => toggleGoal(goal.key)}
+                    onClick={() =>
+                      setGoals((current) =>
+                        current.includes(goal.key)
+                          ? current.filter((item) => item !== goal.key)
+                          : [...current, goal.key],
+                      )
+                    }
                   >
                     {goal.label}
                   </button>
@@ -185,28 +223,6 @@ export default function Welcome() {
         )}
 
         {step === 1 && (
-          <>
-            <h1>How old are you?</h1>
-            <p className="onboarding-lede">
-              This helps us keep the routine appropriate. It’s optional.
-            </p>
-            <div className="chip-grid">
-              {AGE_RANGES.map((range) => (
-                <button
-                  key={range}
-                  type="button"
-                  className={`chip${ageRange === range ? ' is-selected' : ''}`}
-                  aria-pressed={ageRange === range}
-                  onClick={() => setAgeRange(range)}
-                >
-                  {range}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {step === 2 && (
           <>
             <h1>Your skin and budget.</h1>
             <p className="onboarding-lede">
@@ -246,33 +262,130 @@ export default function Welcome() {
           </>
         )}
 
-        {step === 3 && (
+        {step === 2 && (
           <>
-            <h1>Anything your skin reacts to?</h1>
+            <h1>Has anything ever irritated your skin?</h1>
             <p className="onboarding-lede">
-              Optional. We’ll add a patch-test note to your routine.
+              Pick anything that has caused itching, burning, peeling or bad
+              breakouts.
             </p>
             <div className="chip-grid">
-              {SENSITIVITIES.map((item) => (
+              {IRRITATION_TRIGGERS.map((item) => (
                 <button
                   key={item.key}
                   type="button"
-                  className={`chip${sensitivities.includes(item.key) ? ' is-selected' : ''}`}
-                  aria-pressed={sensitivities.includes(item.key)}
-                  onClick={() => toggleSensitivity(item.key)}
+                  className={`chip${irritationTriggers.includes(item.key) ? ' is-selected' : ''}`}
+                  aria-pressed={irritationTriggers.includes(item.key)}
+                  onClick={() =>
+                    setIrritationTriggers((current) =>
+                      toggleValue(
+                        current,
+                        item.key,
+                        'no_known_irritation',
+                      ),
+                    )
+                  }
                 >
                   {item.label}
                 </button>
               ))}
             </div>
-            <label className="field">
-              <span>Anything else?</span>
-              <input
-                value={otherSensitivity}
-                onChange={(event) => setOtherSensitivity(event.target.value)}
-                placeholder="e.g. a specific product or ingredient"
-              />
-            </label>
+
+            <fieldset className="onboarding-group">
+              <legend>Anything else your skin reacts to?</legend>
+              <p className="form-hint">Optional. We’ll add a patch-test note.</p>
+              <div className="chip-grid">
+                {SENSITIVITIES.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={`chip${sensitivities.includes(item.key) ? ' is-selected' : ''}`}
+                    aria-pressed={sensitivities.includes(item.key)}
+                    onClick={() =>
+                      setSensitivities((current) =>
+                        toggleValue(current, item.key, 'none'),
+                      )
+                    }
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <label className="field">
+                <span>Other sensitivity or allergy</span>
+                <input
+                  value={otherSensitivity}
+                  onChange={(event) => setOtherSensitivity(event.target.value)}
+                  placeholder="e.g. a specific product or ingredient"
+                />
+              </label>
+            </fieldset>
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <h1>What does your routine look like now?</h1>
+            <p className="onboarding-lede">
+              We’ll start from where you actually are.
+            </p>
+            <div className="chip-grid">
+              {ROUTINE_BASELINES.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  className={`chip${routineBaseline === item.value ? ' is-selected' : ''}`}
+                  aria-pressed={routineBaseline === item.value}
+                  onClick={() => setRoutineBaseline(item.value)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {step === 4 && (
+          <>
+            <h1>How much sun do you get?</h1>
+            <p className="onboarding-lede">
+              This helps us choose the right sunscreen finish.
+            </p>
+            <div className="chip-grid">
+              {SUN_EXPOSURE.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  className={`chip${sunExposure === item.value ? ' is-selected' : ''}`}
+                  aria-pressed={sunExposure === item.value}
+                  onClick={() => setSunExposure(item.value)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {step === 5 && (
+          <>
+            <h1>How do you like products to feel?</h1>
+            <p className="onboarding-lede">
+              We’ll match the textures to what you enjoy wearing.
+            </p>
+            <div className="chip-grid">
+              {FINISH_PREFERENCES.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  className={`chip${finishPreference === item.value ? ' is-selected' : ''}`}
+                  aria-pressed={finishPreference === item.value}
+                  onClick={() => setFinishPreference(item.value)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </>
         )}
 

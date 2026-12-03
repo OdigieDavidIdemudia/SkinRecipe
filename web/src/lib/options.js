@@ -68,6 +68,70 @@ export const AGE_RANGES = [
   '45+',
 ]
 
+export const IRRITATION_TRIGGERS = [
+  {
+    key: 'harsh_soaps_strong_acids',
+    label: 'Harsh soaps or strong acids',
+  },
+  {
+    key: 'heavy_creams_oils_clog',
+    label: 'Heavy creams or oils clog me',
+  },
+  {
+    key: 'fragrance_or_random_products',
+    label: 'Fragrance or random products',
+  },
+  {
+    key: 'no_known_irritation',
+    label: 'No known irritation',
+  },
+]
+
+export const ROUTINE_BASELINES = [
+  {
+    value: 'water_or_bath_soap_only',
+    label: 'Just water or bath soap',
+  },
+  {
+    value: 'basic_cleanse_moisturize_no_spf',
+    label: 'Cleanser and moisturiser, no SPF',
+  },
+  {
+    value: 'already_using_actives_serums',
+    label: 'I already use serums or actives',
+  },
+]
+
+export const SUN_EXPOSURE = [
+  {
+    value: 'high_outdoor_commute',
+    label: 'A lot — outdoors most days',
+  },
+  {
+    value: 'moderate_in_and_out',
+    label: 'Moderate — in and out',
+  },
+  {
+    value: 'mostly_indoors',
+    label: 'Mostly indoors',
+  },
+]
+
+export const FINISH_PREFERENCES = [
+  {
+    value: 'lightweight_matte_low_shine',
+    label: 'Lightweight and matte',
+  },
+  {
+    value: 'dewy_hydrated_glow',
+    label: 'Dewy, hydrated glow',
+  },
+  {
+    value: 'no_preference_make_it_work',
+    label: 'No preference, just make it work',
+  },
+]
+
 export const SENSITIVITIES = [
   { key: 'fragrance', label: 'Fragrance' },
   { key: 'alcohol', label: 'Drying alcohol' },
@@ -94,4 +158,19 @@ export function sensitivityLabels(keys = []) {
   return SENSITIVITIES.filter(
     (item) => item.key !== 'none' && selected.has(item.key),
   ).map((item) => item.label)
+}
+
+export function consultationLabels(data = {}) {
+  const labels = []
+  const sun = SUN_EXPOSURE.find((item) => item.value === data.sunExposure)
+  const routine = ROUTINE_BASELINES.find(
+    (item) => item.value === data.routineBaseline,
+  )
+  const finish = FINISH_PREFERENCES.find(
+    (item) => item.value === data.finishPreference,
+  )
+  if (sun) labels.push(sun.label)
+  if (routine) labels.push(routine.label)
+  if (finish) labels.push(finish.label)
+  return labels
 }

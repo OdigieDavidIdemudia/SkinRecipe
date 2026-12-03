@@ -39,7 +39,17 @@ export function getGuestToken() {
 }
 
 export async function previewBudget(
-  { skinType, concerns, sensitivities, budget, scan },
+  {
+    skinType,
+    concerns,
+    sensitivities,
+    irritationTriggers,
+    routineBaseline,
+    sunExposure,
+    finishPreference,
+    budget,
+    scan,
+  },
   includeProducts = false,
   signal,
 ) {
@@ -63,6 +73,10 @@ export async function previewBudget(
         skin_type: skinType || null,
         concerns: concerns || [],
         sensitivities: sensitivities || [],
+        irritation_triggers: irritationTriggers || [],
+        routine_baseline: routineBaseline || null,
+        sun_exposure: sunExposure || null,
+        finish_preference: finishPreference || null,
         budget_ngn: budget,
         include_products: includeProducts,
         scan: scanPayload,
@@ -238,6 +252,10 @@ export function initializePayment({
   skinType,
   concerns,
   sensitivities,
+  irritationTriggers,
+  routineBaseline,
+  sunExposure,
+  finishPreference,
   scan,
 }) {
   return postJson('/api/v1/payments/initialize', {
@@ -246,6 +264,10 @@ export function initializePayment({
     skin_type: skinType || null,
     concerns: concerns || [],
     sensitivities: sensitivities || [],
+    irritation_triggers: irritationTriggers || [],
+    routine_baseline: routineBaseline || null,
+    sun_exposure: sunExposure || null,
+    finish_preference: finishPreference || null,
     scan: routineScanPayload(scan),
   })
 }

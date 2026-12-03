@@ -3216,6 +3216,20 @@ h3 {
   font-size: 17px;
 }
 
+.recipe-consultation {
+  max-width: 68ch;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-sunken);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.recipe-consultation strong {
+  color: var(--ink);
+}
+
 /* Onboarding */
 
 .onboarding {

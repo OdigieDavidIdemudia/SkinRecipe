@@ -64,6 +64,17 @@ export default function Scan() {
       concerns,
       breakouts,
       budget,
+      irritationTriggers:
+        profile.irritationTriggers || savedProfile.irritationTriggers || [],
+      sensitivities:
+        profile.sensitivities || savedProfile.sensitivities || [],
+      otherSensitivity:
+        profile.otherSensitivity || savedProfile.otherSensitivity || '',
+      routineBaseline:
+        profile.routineBaseline || savedProfile.routineBaseline || '',
+      sunExposure: profile.sunExposure || savedProfile.sunExposure || '',
+      finishPreference:
+        profile.finishPreference || savedProfile.finishPreference || '',
     })
   }
 

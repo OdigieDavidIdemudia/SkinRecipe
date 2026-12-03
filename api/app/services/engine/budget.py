@@ -202,6 +202,47 @@ def _avoids(product: Product, terms: tuple[str, ...]) -> bool:
     return any(term in text for term in terms)
 
 
+def _texture_flags(product: Product) -> set[str]:
+    text = f"{product.name} {product.usage}".lower()
+    flags: set[str] = set()
+    if any(
+        word in text
+        for word in ("light", "gel", "fluid", "water", "matte", "oil-free")
+    ):
+        flags.add("light")
+    if any(
+        word in text
+        for word in ("cream", "rich", "balm", "ointment", "butter")
+    ):
+        flags.add("rich")
+    if any(word in text for word in ("hydrat", "moistur", "glow", "dew")):
+        flags.add("hydrating")
+    if product.category == "sunscreen":
+        flags.add("spf")
+    return flags
+
+
+def _texture_penalty(
+    product: Product,
+    *,
+    lightweight: bool = False,
+    dewy: bool = False,
+    high_sun: bool = False,
+) -> int:
+    flags = _texture_flags(product)
+    penalty = 0
+    if lightweight and "rich" in flags and "light" not in flags:
+        penalty += 3
+    if dewy and "matte" in flags:
+        penalty += 2
+    if high_sun and product.category == "sunscreen":
+        if (product.spf or 0) < 50:
+            penalty += 2
+        if "light" in flags:
+            penalty -= 1
+    return penalty
+
+
 def _scan_float(value: object) -> float | None:
     try:
         return float(value)  # type: ignore[arg-type]
@@ -406,6 +447,10 @@ def _select_required(
     catalog: tuple[Product, ...],
     skin_type: str | None,
     avoid: tuple[str, ...] = (),
+    *,
+    lightweight: bool = False,
+    dewy: bool = False,
+    high_sun: bool = False,
 ) -> tuple[list[Product] | None, str | None]:
     selected: list[Product] = []
     for category, label in REQUIRED_SLOTS:
@@ -422,7 +467,16 @@ def _select_required(
             return None, label
         chosen = min(
             candidates,
-            key=lambda product: (_payable(product), product.id),
+            key=lambda product: (
+                _texture_penalty(
+                    product,
+                    lightweight=lightweight,
+                    dewy=dewy,
+                    high_sun=high_sun,
+                ),
+                _payable(product),
+                product.id,
+            ),
         )
         selected.append(chosen)
     return selected, None
@@ -437,6 +491,9 @@ def _treatment_candidates(
     scan_goals: tuple[str, ...] = (),
     barrier_priority: bool = False,
     avoid: tuple[str, ...] = (),
+    lightweight: bool = False,
+    dewy: bool = False,
+    high_sun: bool = False,
 ) -> list[tuple[Product, int, int]]:
     wanted = set(concerns)
     if not wanted:
@@ -461,6 +518,12 @@ def _treatment_candidates(
 
     candidates.sort(
         key=lambda item: (
+            _texture_penalty(
+                item[0],
+                lightweight=lightweight,
+                dewy=dewy,
+                high_sun=high_sun,
+            ),
             -item[2],
             -item[1],
             _payable(item[0]),
@@ -713,6 +776,10 @@ def select_routine(
     skin_type: str | None = None,
     concerns: list[str] | None = None,
     sensitivities: list[str] | None = None,
+    irritation_triggers: list[str] | None = None,
+    routine_baseline: str | None = None,
+    sun_exposure: str | None = None,
+    finish_preference: str | None = None,
     budget_ngn: int = 0,
     include_products: bool = False,
     scan: dict[str, object] | None = None,
@@ -728,12 +795,69 @@ def select_routine(
     )
     budget = max(0, int(budget_ngn))
     avoid = _avoid_terms(sensitivities)
+    triggers = {
+        str(item).strip().lower()
+        for item in (irritation_triggers or [])
+        if str(item).strip()
+    }
+    baseline = (routine_baseline or "").strip().lower() or None
+    sun = (sun_exposure or "").strip().lower() or None
+    finish = (finish_preference or "").strip().lower() or None
+    lightweight = (
+        "heavy_creams_oils_clog" in triggers
+        or finish == "lightweight_matte_low_shine"
+    )
+    dewy = finish == "dewy_hydrated_glow"
+    high_sun = sun == "high_outdoor_commute"
+    consultation_barrier = bool(
+        triggers
+        & {"harsh_soaps_strong_acids", "fragrance_or_random_products"}
+    )
     signals = derive_scan_signals(scan, normalized_skin, normalized_concerns)
+    barrier_priority = signals.barrier_priority or consultation_barrier
     effective_skin = signals.reconciled_skin_type
     notes: list[str] = []
+    if high_sun:
+        notes.append(
+            "You're outdoors a lot, so choose a lightweight SPF 50+ and "
+            "reapply every 2–3 hours."
+        )
+    elif sun == "moderate_in_and_out":
+        notes.append("Keep SPF on every morning, even when you're in and out.")
+    if baseline == "basic_cleanse_moisturize_no_spf":
+        notes.append(
+            "Adding daily SPF is the fastest way to protect your progress and "
+            "help dark spots fade."
+        )
+    elif baseline == "water_or_bath_soap_only":
+        notes.append(
+            "Start with the three basics and add the targeted step slowly."
+        )
+    elif baseline == "already_using_actives_serums":
+        notes.append("We avoided stacking strong actives on the same night.")
+    if consultation_barrier:
+        notes.append(
+            "We kept strong exfoliants and fragrance out while your barrier "
+            "settles."
+        )
+    if finish == "lightweight_matte_low_shine":
+        notes.append(
+            "Textures are matched to your lightweight, low-shine preference."
+        )
+    elif finish == "dewy_hydrated_glow":
+        notes.append(
+            "Textures are matched to your dewy, hydrated preference."
+        )
+    if "heavy_creams_oils_clog" in triggers:
+        notes.append("We chose lighter textures to avoid clogging.")
 
     required, missing_label = _select_required(
-        catalog, effective_skin, avoid
+        catalog,
+        effective_skin,
+        avoid,
+        lightweight=lightweight,
+        dewy=dewy,
+        high_sun=high_sun,
     )
     if required is None:
         slots = [
@@ -778,13 +902,17 @@ def select_routine(
             "goals": list(signals.goals),
             "reconciled_skin_type": effective_skin,
             "diagnostic_flags": list(signals.diagnostic_flags),
-            "max_weekly_active_frequency": signals.max_weekly_active_frequency,
-            "barrier_priority": signals.barrier_priority,
+            "max_weekly_active_frequency": (
+                min(signals.max_weekly_active_frequency, 2)
+                if barrier_priority
+                else signals.max_weekly_active_frequency
+            ),
+            "barrier_priority": barrier_priority,
             "spf_enforced": False,
             "blocked_combinations": [
                 "strong exfoliants/retinoids (barrier priority)"
             ]
-            if signals.barrier_priority
+            if barrier_priority
             else [],
             "safety_notes": [
                 "No active treatment selected."
@@ -803,8 +931,11 @@ def select_routine(
         signals.goals,
         required,
         scan_goals=signals.scan_goals,
-        barrier_priority=signals.barrier_priority,
+        barrier_priority=barrier_priority,
         avoid=avoid,
+        lightweight=lightweight,
+        dewy=dewy,
+        high_sun=high_sun,
     )
     cheapest_treatment = (
         treatment_candidates[0][0] if treatment_candidates else None
@@ -844,6 +975,8 @@ def select_routine(
         else None
     )
     routine_max_weekly = signals.max_weekly_active_frequency
+    if barrier_priority:
+        routine_max_weekly = min(routine_max_weekly, 2)
     if treatment and set(treatment.active_ingredients) & (EXFOLIANTS | RETINOIDS):
         routine_max_weekly = min(routine_max_weekly, 2)
 
@@ -874,7 +1007,7 @@ def select_routine(
         message = "The basics fit. No targeted step fits that concern yet."
 
     plan = _build_plan(required, treatment, routine_max_weekly)
-    timeline = _build_timeline(signals.goals, signals.barrier_priority)
+    timeline = _build_timeline(signals.goals, barrier_priority)
 
     slots: list[dict[str, object]] = []
     for category, label in REQUIRED_SLOTS:
@@ -931,7 +1064,7 @@ def select_routine(
         "reconciled_skin_type": effective_skin,
         "diagnostic_flags": list(signals.diagnostic_flags),
         "max_weekly_active_frequency": routine_max_weekly,
-        "barrier_priority": signals.barrier_priority,
+        "barrier_priority": barrier_priority,
         "spf_enforced": bool(
             treatment
             and set(treatment.active_ingredients) & ACTIVE_WITH_SPF
@@ -939,7 +1072,7 @@ def select_routine(
         "blocked_combinations": [
             "strong exfoliants/retinoids (barrier priority)"
         ]
-        if signals.barrier_priority
+        if barrier_priority
         else [],
         "safety_notes": [
             note
@@ -957,7 +1090,7 @@ def select_routine(
                 and set(treatment.active_ingredients) & (EXFOLIANTS | RETINOIDS)
                 else None,
                 "Strong exfoliants are held back while your barrier settles."
-                if signals.barrier_priority
+                if barrier_priority
                 else None,
                 "Dark spots weren't checked in this light."
                 if signals.pigment_caveat and not signals.pigment_partial

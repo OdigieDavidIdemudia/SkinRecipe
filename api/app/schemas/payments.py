@@ -8,6 +8,10 @@ class PaymentInitializeRequest(BaseModel):
     skin_type: str | None = None
     concerns: list[str] = Field(default_factory=list)
     sensitivities: list[str] = Field(default_factory=list)
+    irritation_triggers: list[str] = Field(default_factory=list)
+    routine_baseline: str | None = None
+    sun_exposure: str | None = None
+    finish_preference: str | None = None
     scan: ScanSummary | None = None
     guest_token: str | None = Field(default=None, max_length=128)
 
