@@ -543,3 +543,34 @@ def test_sensitivities_filter_the_catalog(monkeypatch) -> None:
         assert "salicylic acid" not in text
 
     load_catalog.cache_clear()
+
+def test_owned_brands_cover_slots_and_remove_their_cost() -> None:
+    load_catalog.cache_clear()
+    result = select_routine(
+        skin_type="combination",
+        concerns=[],
+        brand_preferences=[
+            {
+                "brand": "Simple",
+                "categories": ["CAT_CLEANSER", "CAT_MOISTURIZER"],
+            },
+            {
+                "brand": "Nivea Sun",
+                "categories": ["CAT_SUNSCREEN"],
+            },
+        ],
+        budget_ngn=30_000,
+        include_products=True,
+        scan=scan_summary(pigment="none", assessed=True),
+    )
+    assert result["feasible"] is True
+    assert result["minimum_viable_ngn"] == 0
+    assert result["totals"]["discounted_ngn"] == 0
+    assert all(
+        line["price_source"] == "user_owned"
+        for line in result["products"]
+        if line["slot"] != "Targeted step"
+    )
+    assert any(
+        "already own" in note.lower() for note in result["notes"]
+    )

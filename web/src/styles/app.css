@@ -142,9 +142,14 @@ p {
 }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   flex: 0 0 auto;
+  object-fit: contain;
+}
+
+[data-theme='dark'] .brand-mark {
+  filter: brightness(1.25) saturate(1.08);
 }
 
 .nav-links {
@@ -2275,8 +2280,8 @@ h3 {
   }
 
   .brand-mark {
-    width: 26px;
-    height: 26px;
+    width: 30px;
+    height: 30px;
   }
 
   .button--small {
