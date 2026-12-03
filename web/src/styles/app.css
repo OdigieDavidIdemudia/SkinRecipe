@@ -71,7 +71,7 @@ p {
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: var(--rose-soft);
   color: var(--ink);
 }
 
@@ -117,7 +117,7 @@ p {
   top: 0;
   z-index: 30;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--rose-line);
 }
 
 .header-inner {
@@ -341,9 +341,9 @@ p {
   gap: 6px;
   margin: 18px 0 0;
   padding: 7px 12px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--rose);
   border-radius: 999px;
-  background: var(--accent-soft);
+  background: var(--rose-soft);
   color: var(--ink);
   font-size: 13px;
 }
@@ -500,9 +500,9 @@ p {
 }
 
 .status--scan {
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  color: var(--rose-text);
+  background: var(--rose-soft);
+  border-color: var(--rose);
 }
 
 /* Camera framing guide */
@@ -610,7 +610,7 @@ h3 {
 }
 
 .step-number {
-  color: var(--accent-text);
+  color: var(--rose-text);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -759,7 +759,7 @@ h3 {
   margin: 0 16px 20px;
   padding: 24px;
   border: 1px solid var(--border);
-  border-top: 3px solid var(--accent);
+  border-top: 3px solid var(--rose);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
   animation: card-enter 220ms ease-out 1;
@@ -778,7 +778,7 @@ h3 {
 }
 
 .sample-kicker {
-  color: var(--muted);
+  color: var(--rose-text);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.06em;
@@ -1194,9 +1194,10 @@ h3 {
 .notice {
   margin: 16px 0;
   padding: 12px 16px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--rose-line);
+  border-left: 3px solid var(--rose);
   border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
+  background: var(--rose-soft);
   color: var(--ink-soft);
   font-size: 14px;
 }
@@ -1231,7 +1232,7 @@ h3 {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent-text);
+  color: var(--rose-text);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -1322,7 +1323,7 @@ h3 {
 
 .reading-label {
   margin: 0;
-  color: var(--accent-text);
+  color: var(--rose-text);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -2095,7 +2096,7 @@ h3 {
 .site-footer {
   margin-top: 48px;
   padding: 40px 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--rose-line);
 }
 
 .footer-grid {
@@ -3314,13 +3315,13 @@ h3 {
 }
 
 .onboarding-progress-step.is-current {
-  border-color: var(--accent);
+  border-color: var(--rose);
   color: var(--ink);
 }
 
 .onboarding-progress-step.is-done {
-  border-color: var(--accent);
-  color: var(--accent-text);
+  border-color: var(--rose);
+  color: var(--rose-text);
 }
 
 .onboarding-group {
@@ -3362,8 +3363,8 @@ h3 {
 }
 
 .chip.is-selected {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--rose);
+  background: var(--rose-soft);
   color: var(--ink);
   font-weight: 600;
 }
