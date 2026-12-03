@@ -17,9 +17,9 @@ Nigerian partners, inside the user's budget.
   `SKINRECIPE_DATABASE_URL`. Recipes and the 25-recipe promo survive restarts.
   The API refuses new recipe inserts once the database reaches 5 GB
   (`SKINRECIPE_DATABASE_SIZE_LIMIT_BYTES`).
-- **Payments:** the first 25 accounts get a free recipe. A Paystack **test**
-  secret key is configured for paid unlocks; swap it for the live key before
-  taking real money.
+- **Payments:** the first 25 accounts get a free recipe. A Paystack **live**
+  secret key is configured; once the free slots are used, paid unlocks run in
+  live mode.
 - **Sign-in:** Email/Password and Google are enabled. Scanning requires an
   account; onboarding ends with a required Terms + Privacy acceptance.
 - **Recipe history:** signed-in users can open **My recipes** from their name in
