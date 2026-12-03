@@ -48,7 +48,7 @@ export default function Home() {
               </p>
             )}
             <p className="hero-note">
-              No account needed. Your photos are deleted after the scan.
+              Sign in to scan. Your photos are deleted after the scan.
             </p>
           </div>
           <div className="hero-visual">

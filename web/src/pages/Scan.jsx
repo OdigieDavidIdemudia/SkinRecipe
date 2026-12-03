@@ -388,7 +388,7 @@ export default function Scan() {
           <li>Your photos are deleted right after the scan.</li>
           <li>We keep your reading, not your photos.</li>
           <li>We never use your photos for advertising.</li>
-          <li>You can scan without an account.</li>
+          <li>Your scan stays in your account history.</li>
         </ul>
       </Dialog>
 
