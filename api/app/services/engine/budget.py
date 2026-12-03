@@ -66,7 +66,7 @@ SCAN_TEXTURE_DEHYDRATED = 55.0
 SCAN_T_ZONE_DELTA = 0.08
 SCAN_U_ZONE_LOW = 0.20
 
-RECIPE_FEE_NGN = 1_500
+RECIPE_FEE_NGN = 2_000
 ACTIVE_NIGHTS = {
     2: ("Monday", "Thursday"),
     3: ("Monday", "Wednesday", "Friday"),

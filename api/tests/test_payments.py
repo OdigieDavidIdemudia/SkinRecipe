@@ -49,7 +49,7 @@ def test_launch_promo_returns_a_free_recipe() -> None:
     assert data["status"] == "free"
     assert data["recipe_id"]
     assert data["recipe"]["plan"]["am"]
-    assert data["recipe"]["totals"]["due_today_ngn"] == 23_505
+    assert data["recipe"]["totals"]["due_today_ngn"] == 24_005
 
 
 def test_promo_is_one_per_account_and_reports_remaining() -> None:
@@ -130,7 +130,7 @@ def test_paystack_initialize_and_verify(monkeypatch) -> None:
     monkeypatch.setattr(settings, "demo_unlock", False)
 
     def fake_initialize(**kwargs):
-        assert kwargs["amount_kobo"] == 150_000
+        assert kwargs["amount_kobo"] == 200_000
         assert kwargs["reference"].startswith("SR-")
         return {
             "authorization_url": "https://checkout.paystack.com/test",
@@ -152,7 +152,7 @@ def test_paystack_initialize_and_verify(monkeypatch) -> None:
     monkeypatch.setattr(
         paystack,
         "verify",
-        lambda ref: {"status": "success", "amount": 150_000, "reference": ref},
+        lambda ref: {"status": "success", "amount": 200_000, "reference": ref},
     )
     verified = client.post(
         "/api/v1/payments/verify",
@@ -187,7 +187,7 @@ def test_webhook_marks_a_paid_recipe(monkeypatch) -> None:
             "event": "charge.success",
             "data": {
                 "reference": created["reference"],
-                "amount": 150_000,
+                "amount": 200_000,
                 "currency": "NGN",
             },
         }

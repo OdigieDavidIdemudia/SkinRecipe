@@ -224,7 +224,7 @@ export default function Preview() {
       ? 'Open my routine'
       : freePromo
         ? 'Claim a free launch recipe'
-        : `Pay ${formatNaira(1500)} and open my routine`
+        : `Pay ${formatNaira(2000)} and open my routine`
 
   function requestUnlock() {
     if (firebaseEnabled && !user) {
@@ -427,7 +427,7 @@ export default function Preview() {
       >
         <div className="unlock-box">
           <p>
-            <strong>{formatNaira(1500)}</strong> unlocks your routine. The
+            <strong>{formatNaira(2000)}</strong> unlocks your routine. The
             products are separate and already fit your budget.
           </p>
           {freePromo ? (

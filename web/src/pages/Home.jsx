@@ -154,7 +154,7 @@ export default function Home() {
               </p>
             </details>
             <details>
-              <summary>What does ₦1,500 unlock?</summary>
+              <summary>What does ₦2,000 unlock?</summary>
               <p>
                 Your morning and night routine with real named products,
                 application steps, a results window and prices. The products are

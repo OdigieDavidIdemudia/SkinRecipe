@@ -1,7 +1,7 @@
 # Skin Recipe
 
 **Skin, read in daylight.** A free three-angle reading of texture, pores, shine
-and dark spots; ₦1,500 unlocks a morning and night routine built from in-stock
+and dark spots; ₦2,000 unlocks a morning and night routine built from in-stock
 Nigerian partners, inside the user's budget.
 
 ## Live
@@ -260,7 +260,7 @@ Paystack has a real email and the recipe has an owner.
 
 `POST /api/v1/payments/initialize` takes the bearer token, budget, profile and
 scan. The first 25 accounts get a free recipe (one per Firebase UID). After
-that, Paystack initializes a ₦1,500 transaction for that email and returns an
+that, Paystack initializes a ₦2,000 transaction for that email and returns an
 authorization URL.
 
 `POST /api/v1/payments/verify` verifies the Paystack reference, checks the
@@ -394,7 +394,7 @@ tone and lighting. No accuracy claim is made until that review passes.
 - Budget and recipe: ₦25,000 covers the three basics plus a targeted step at the
   partner price (₦22,005); ₦20,000 leaves a ₦2,005 gap for the step; ₦15,000 is
   ₦630 short of the basics. The sample bundle is ₦25,000 retail → ₦22,005 partner;
-  the ₦1,500 recipe fee is separate and there is no rebate. One-column slots at
+  the ₦2,000 recipe fee is separate and there is no rebate. One-column slots at
   320; no overflow or small targets. A forced API failure disables the unlock;
   “Try again” recovers.
 - Palette: `scripts/contrast_check.py` reports 22/22 text and control pairs pass.

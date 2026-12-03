@@ -149,7 +149,7 @@ static file.
 2. Start with test keys. A test payment uses the Paystack test checkout. The
    callback verifies the reference; the webhook (HMAC SHA-512) covers a closed
    browser and marks the recipe paid.
-3. The recipe fee is ₦1,500. The first 25 signed-in accounts skip Paystack and
+3. The recipe fee is ₦2,000. The first 25 signed-in accounts skip Paystack and
    receive a free launch recipe.
 4. Payment is bound to the Firebase UID, not the browser session. Signing in on
    another device with the same account recovers the recipe. The guest token is

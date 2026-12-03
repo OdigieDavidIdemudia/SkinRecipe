@@ -187,8 +187,8 @@ def test_sample_products_and_totals() -> None:
         "discounted_ngn": 22_005,
         "rebate_ngn": 0,
         "final_ngn": 22_005,
-        "recipe_fee_ngn": 1_500,
-        "due_today_ngn": 23_505,
+        "recipe_fee_ngn": 2_000,
+        "due_today_ngn": 24_005,
         "savings_ngn": 2_995,
     }
 

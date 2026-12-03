@@ -244,7 +244,7 @@ export default function Scan() {
               />
             </div>
             <p className="form-hint" id="budget-hint">
-              We fit the real product prices inside this number. The ₦1,500
+              We fit the real product prices inside this number. The ₦2,000
               recipe fee is separate.
             </p>
           </div>

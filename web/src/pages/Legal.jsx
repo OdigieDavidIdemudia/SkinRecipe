@@ -159,7 +159,7 @@ export default function Legal() {
 
           <h3>Pricing and payments</h3>
           <p>
-            The routine unlock is ₦1,500. The first 25 launch recipes are free.
+            The routine unlock is ₦2,000. The first 25 launch recipes are free.
             Product prices are estimates until confirmed with the vendor, and
             the recipe fee is separate from the product cost. Any saving or
             delivery charge is shown before checkout. Payments are processed by
