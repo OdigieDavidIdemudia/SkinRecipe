@@ -75,6 +75,7 @@ export default function Scan() {
   function saveProfile() {
     setProfile({
       skinType: skinType === 'unsure' ? '' : skinType,
+      gender: profile.gender || savedProfile.gender || '',
       concerns,
       breakouts,
       budget,

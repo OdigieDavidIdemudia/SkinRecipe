@@ -78,6 +78,7 @@ def _recipe_payload(
         "promo": promo,
         "profile": {
             "skin_type": request.skin_type,
+            "gender": request.gender,
             "concerns": request.concerns,
             "sensitivities": request.sensitivities,
             "irritation_triggers": request.irritation_triggers,

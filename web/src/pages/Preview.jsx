@@ -295,6 +295,7 @@ export default function Preview() {
         guestToken: token,
         budget,
         skinType: profile?.skinType,
+        gender: profile?.gender || onboarding.gender || '',
         concerns: profile?.concerns || [],
         sensitivities:
           profile?.sensitivities || onboarding.sensitivities || [],

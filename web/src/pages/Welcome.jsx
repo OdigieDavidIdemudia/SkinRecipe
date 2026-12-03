@@ -9,6 +9,7 @@ import {
   BRAND_CATEGORIES,
   CATALOG_BRANDS,
   FINISH_PREFERENCES,
+  GENDERS,
   GOALS,
   IRRITATION_TRIGGERS,
   ROUTINE_BASELINES,
@@ -58,6 +59,7 @@ export default function Welcome() {
   const [step, setStep] = useState(() =>
     !editing && onboardingNeedsTerms() ? STEPS.length - 1 : 0,
   )
+  const [gender, setGender] = useState(saved.gender || '')
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [termsError, setTermsError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -115,6 +117,7 @@ export default function Welcome() {
     if (profileLoading) return
     const latest = readOnboarding()
     setName((value) => value || latest.name || '')
+    setGender((value) => value || latest.gender || '')
     setGoals((value) => (value.length ? value : latest.goals || []))
     setAgeRange((value) => value || latest.ageRange || '')
     setSkinType((value) => value || latest.skinType || '')
@@ -187,6 +190,7 @@ export default function Welcome() {
   function collectData() {
     return {
       name: name.trim(),
+      gender,
       goals,
       ageRange,
       skinType,
@@ -327,6 +331,24 @@ export default function Welcome() {
                 autoComplete="given-name"
               />
             </label>
+
+            <fieldset className="onboarding-group">
+              <legend>How do you describe yourself?</legend>
+              <p className="form-hint">Optional, so the routine fits you.</p>
+              <div className="chip-grid">
+                {GENDERS.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className={`chip${gender === item.value ? ' is-selected' : ''}`}
+                    aria-pressed={gender === item.value}
+                    onClick={() => setGender(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
 
             <fieldset className="onboarding-group">
               <legend>How old are you?</legend>

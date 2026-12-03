@@ -18,44 +18,47 @@ export default function SiteHeader() {
       <div className="container header-inner">
         <Logo />
         <nav className="nav-links" aria-label="Primary">
-          <Link className="nav-link" to="/#how-it-works">
+          <Link className="nav-link nav-link--main" to="/#how-it-works">
             How it works
           </Link>
-          <Link className="nav-link" to="/#limits">
+          <Link className="nav-link nav-link--main" to="/#limits">
             Limits
           </Link>
-          <Link className="nav-link" to="/#faq">
+          <Link className="nav-link nav-link--main" to="/#faq">
             FAQ
           </Link>
-        </nav>
-        <div className="header-actions">
-          {firebaseEnabled &&
-            (user ? (
-              <div className="header-account">
-                <Link
-                  className="header-account-link"
-                  to="/recipes"
-                  title="My recipes"
-                >
-                  {user.name || user.email}
-                </Link>
+          {firebaseEnabled && (
+            <div className="nav-auth">
+              {user ? (
+                <>
+                  <Link
+                    className="nav-link nav-auth-name"
+                    to="/recipes"
+                    title="My recipes"
+                  >
+                    {user.name || user.email}
+                  </Link>
+                  <button
+                    type="button"
+                    className="nav-link nav-auth-action"
+                    onClick={signOut}
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
                 <button
                   type="button"
-                  className="header-account-link"
-                  onClick={signOut}
+                  className="nav-link nav-auth-action"
+                  onClick={() => openSignIn()}
                 >
-                  Sign out
+                  Sign in
                 </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="header-account-link"
-                onClick={() => openSignIn()}
-              >
-                Sign in
-              </button>
-            ))}
+              )}
+            </div>
+          )}
+        </nav>
+        <div className="header-actions">
           <button
             type="button"
             className="icon-button"

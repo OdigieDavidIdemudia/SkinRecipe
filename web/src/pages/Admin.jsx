@@ -360,6 +360,7 @@ export default function Admin() {
                   <h4>Profile</h4>
                   <dl className="admin-facts">
                     <div><dt>Name</dt><dd>{detail.user.profile?.name || detail.user.name || '—'}</dd></div>
+                    <div><dt>Gender</dt><dd>{detail.user.profile?.gender || '—'}</dd></div>
                     <div><dt>Skin type</dt><dd>{detail.user.profile?.skin_type || '—'}</dd></div>
                     <div><dt>Budget</dt><dd>{detail.user.profile?.budget || '—'}</dd></div>
                     <div><dt>Goals</dt><dd>{(detail.user.profile?.goals || []).join(', ') || '—'}</dd></div>
