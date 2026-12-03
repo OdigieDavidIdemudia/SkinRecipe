@@ -13,13 +13,10 @@ export default function Legal() {
 
           <h3>Who we are</h3>
           <p>
-            Skin Recipe is a sole-trader business operating in Nigeria. Our
-            registered business details are available on request. For privacy
-            requests, email{' '}
-            <a href="mailto:privacy@skinrecipe.com.ng">
-              privacy@skinrecipe.com.ng
-            </a>
-            .
+            Skin Recipe is a trading name of <strong>David Odigie</strong>, a
+            sole trader in Lagos State, Nigeria. You can contact us at{' '}
+            <a href="mailto:skinrecipe@gmail.com">skinrecipe@gmail.com</a> or{' '}
+            <a href="tel:+2349013274980">0901 327 4980</a>.
           </p>
 
           <h3>What we collect</h3>
@@ -98,12 +95,10 @@ export default function Legal() {
           <p>
             You can ask for a copy or deletion of your data, and you can
             withdraw consent. Email{' '}
-            <a href="mailto:privacy@skinrecipe.com.ng">
-              privacy@skinrecipe.com.ng
-            </a>{' '}
-            to make a request. Deleting your account removes your profile,
-            readings and recipes, except records we must keep for accounting or
-            legal reasons.
+            <a href="mailto:skinrecipe@gmail.com">skinrecipe@gmail.com</a> to
+            make a request. Deleting your account removes your profile, readings
+            and recipes, except records we must keep for accounting or legal
+            reasons.
           </p>
         </section>
 
@@ -264,11 +259,11 @@ export default function Legal() {
 
           <h3>Contact</h3>
           <p>
-            Questions about these Terms or your data? Email{' '}
-            <a href="mailto:privacy@skinrecipe.com.ng">
-              privacy@skinrecipe.com.ng
-            </a>
-            .
+            Questions about these Terms or your data? Contact David Odigie,
+            trading as Skin Recipe, at{' '}
+            <a href="mailto:skinrecipe@gmail.com">skinrecipe@gmail.com</a> or{' '}
+            <a href="tel:+2349013274980">0901 327 4980</a>. Business location:
+            Lagos State, Nigeria.
           </p>
         </section>
       </div>
