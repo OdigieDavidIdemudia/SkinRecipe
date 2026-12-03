@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     promo_free_slots: int = 25
     demo_unlock: bool = False
 
+    terms_version: str = "2026-12-03.3"
+    privacy_version: str = "2026-12-03.3"
+
     firebase_project_id: str | None = None
     admin_emails: str = "skinrecipe@gmail.com"
     allow_insecure_auth: bool = False

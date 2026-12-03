@@ -1,7 +1,9 @@
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from starlette.concurrency import run_in_threadpool
 
+from ..auth import AuthUser, current_user
 from ..config import get_settings
+from ..security import user_rate_limit
 from ..schemas.recipe import ScanFusionRequest, ScanFusionResponse
 from ..schemas.scan import PoseReading, ScanPreview
 from ..services.scan.errors import ScanError
@@ -35,8 +37,15 @@ def scan_settings() -> dict[str, object]:
     }
 
 
-@router.post("/fuse", response_model=ScanFusionResponse)
-def fuse_scan(payload: ScanFusionRequest) -> ScanFusionResponse:
+@router.post(
+    "/fuse",
+    response_model=ScanFusionResponse,
+    dependencies=[Depends(user_rate_limit("scan_fuse", 60))],
+)
+def fuse_scan(
+    payload: ScanFusionRequest,
+    user: AuthUser = Depends(current_user),
+) -> ScanFusionResponse:
     try:
         result = fuse_views(
             [view.model_dump() for view in payload.views]
@@ -50,10 +59,15 @@ def fuse_scan(payload: ScanFusionRequest) -> ScanFusionResponse:
     return ScanFusionResponse(**result)
 
 
-@router.post("/pose", response_model=PoseReading)
+@router.post(
+    "/pose",
+    response_model=PoseReading,
+    dependencies=[Depends(user_rate_limit("scan_pose", 600))],
+)
 async def pose_check(
     image: UploadFile = File(...),
     pose: str | None = None,
+    user: AuthUser = Depends(current_user),
 ) -> PoseReading:
     contents = await image.read()
     try:
@@ -79,10 +93,15 @@ async def pose_check(
     )
 
 
-@router.post("/analyze", response_model=ScanPreview)
+@router.post(
+    "/analyze",
+    response_model=ScanPreview,
+    dependencies=[Depends(user_rate_limit("scan_analyze", 180))],
+)
 async def analyze_scan(
     image: UploadFile = File(...),
     guest_session_token: str | None = Form(default=None),
+    user: AuthUser = Depends(current_user),
 ) -> ScanPreview:
     contents = await image.read()
     try:

@@ -7,7 +7,7 @@ import Meter from '../components/Meter.jsx'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 import {
   getGuestToken,
-  getPromo,
+  getMyPromo,
   initializePayment,
   previewBudget,
   saveScanEvent,
@@ -116,8 +116,15 @@ export default function Preview() {
   const savedScanRef = useRef('')
 
   useEffect(() => {
-    getPromo().then(setPromo)
-  }, [])
+    if (!user) return
+    let active = true
+    getMyPromo().then((data) => {
+      if (active) setPromo(data)
+    })
+    return () => {
+      active = false
+    }
+  }, [user])
 
   useEffect(() => {
     if (!result) {
@@ -253,7 +260,8 @@ export default function Preview() {
     PORE_DESCRIPTIONS[result.pore_visibility] ||
     'No pore reading was returned.'
 
-  const freePromo = Number(promo?.remaining) > 0
+  const freePromo =
+    promo?.eligible ?? (promo != null && Number(promo.remaining) > 0)
   const unlockLabel =
     promo == null
       ? 'Open my routine'

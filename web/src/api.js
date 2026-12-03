@@ -69,7 +69,10 @@ export async function previewBudget(
   try {
     response = await fetch(apiUrl('/api/v1/recipe/preview-budget'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(await authHeaders()),
+      },
       body: JSON.stringify({
         skin_type: skinType || null,
         concerns: concerns || [],
@@ -113,7 +116,10 @@ export async function fuseScans(views) {
   try {
     response = await fetch(apiUrl('/api/v1/scan/fuse'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(await authHeaders()),
+      },
       body: JSON.stringify({ views }),
     })
   } catch {
@@ -145,6 +151,7 @@ export async function analyzePose(blob, pose) {
   try {
     response = await fetch(apiUrl(`/api/v1/scan/pose${query}`), {
       method: 'POST',
+      headers: await authHeaders(),
       body: form,
     })
   } catch {
@@ -177,6 +184,7 @@ export async function analyzeScan(file) {
   try {
     response = await fetch(apiUrl('/api/v1/scan/analyze'), {
       method: 'POST',
+      headers: await authHeaders(),
       body: form,
     })
   } catch {
@@ -316,6 +324,18 @@ export async function getPromo() {
   try {
     const response = await fetch(apiUrl('/api/v1/payments/promo'))
     if (!response.ok) return null
+    return response.json()
+  } catch {
+    return null
+  }
+}
+
+export async function getMyPromo() {
+  try {
+    const response = await fetch(apiUrl('/api/v1/payments/promo/me'), {
+      headers: await authHeaders(),
+    })
+    if (!response.ok) return getPromo()
     return response.json()
   } catch {
     return null

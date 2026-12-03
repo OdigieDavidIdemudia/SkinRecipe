@@ -13,9 +13,8 @@ This is the smallest deployable shape: static React on Firebase Hosting, the
 FastAPI scan/recipe service on Render, and Neon for the recipe + promo records.
 No images are stored, so the database only holds small JSON records.
 
-The folder is not a Git repository yet. Before Render can build it, run
-`git init`, commit, and push to GitHub. `.venv`, `node_modules`, `dist` and the
-MediaPipe model are ignored; the model is downloaded during the Render build.
+`.venv`, `node_modules`, `dist` and the MediaPipe model are ignored; the model
+is downloaded during the Render build.
 
 ## 1. Neon
 
@@ -50,6 +49,8 @@ safety net rather than a hard requirement.
 | `SKINRECIPE_CORS_ORIGINS` | `https://<your-firebase-domain>` |
 | `SKINRECIPE_PROMO_FREE_SLOTS` | `25` |
 | `SKINRECIPE_DEMO_UNLOCK` | `false` |
+| `SKINRECIPE_TERMS_VERSION` | `2026-12-03.3` |
+| `SKINRECIPE_PRIVACY_VERSION` | `2026-12-03.3` |
 
 4. Confirm `GET /health` returns `{"status":"ok","environment":"production"}`.
 
@@ -67,9 +68,10 @@ runtime or the build files, trigger a new deploy.
 
 ## 3. Firebase Auth
 
-The scan and free reading stay guest-first. Sign-in is required only when the
-user unlocks a recipe, because Paystack needs an email and the recipe needs an
-owner.
+An account is required before every scan. New accounts finish onboarding and
+accept the current Terms and Privacy Policy before the scanner opens; returning
+accounts with a current profile go straight to the scanner. Sign-in is also what
+lets Paystack address a receipt and keeps every recipe owned by the account.
 
 1. Create (or choose) the Firebase project.
 2. **Authentication → Get started**, enable:
@@ -102,9 +104,10 @@ is shown. After enabling it, set `VITE_FIREBASE_GOOGLE_ENABLED=true` and rebuild
    with `SKINRECIPE_ENVIRONMENT=local` uses a debug identity, so the flow can be
    tested without Firebase.
 
-The API verifies the Firebase ID token on `/payments/initialize`,
-`/payments/verify` and the recipe lookup. Recipes, promo claims and payments are
-stored under the Firebase UID; the guest token is kept only as the scan origin.
+The API verifies the Firebase ID token on every scan, recipe, payment, account
+and admin request. Recipes, promo claims and payments are stored under the
+Firebase UID; the guest token is kept only as the scan origin. Admin access also
+requires a verified email on the `SKINRECIPE_ADMIN_EMAILS` allowlist.
 
 ## 4. Firebase Hosting
 
@@ -112,8 +115,6 @@ The free Render instance sleeps after inactivity. The first scan after a sleep
 will be slow; that is a hosting trade-off, not a scan bug. If the free instance
 runs out of memory while loading MediaPipe, move the service to the Starter
 plan; the scan model is the largest memory consumer.
-
-## 3. Firebase Hosting
 
 1. `npm install -g firebase-tools`
 2. `firebase login`
@@ -150,8 +151,9 @@ static file.
 2. Start with test keys. A test payment uses the Paystack test checkout. The
    callback verifies the reference; the webhook (HMAC SHA-512) covers a closed
    browser and marks the recipe paid.
-3. The recipe fee is ₦2,000. The first 25 signed-in accounts skip Paystack and
-   receive a free launch recipe.
+3. The recipe fee is ₦2,000. The launch promo is one free recipe per new
+   account, capped at 25 accounts in total. Later unlocks from the same account
+   go through Paystack normally.
 4. Payment is bound to the Firebase UID, not the browser session. Signing in on
    another device with the same account recovers the recipe. The guest token is
    kept only as the scan origin.

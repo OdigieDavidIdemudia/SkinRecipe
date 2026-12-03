@@ -319,14 +319,14 @@ def set_promo_limit(total: int) -> dict[str, int]:
 def claim_promo(firebase_uid: str) -> tuple[bool, int]:
     """Claim one of the launch slots for this account.
 
-    Returns ``(entitled, remaining)``. An account that already claimed keeps
-    the entitlement even after the counter reaches zero.
+    Returns ``(entitled, remaining)``. The launch promo is one free recipe per
+    account; later unlocks are paid.
     """
     if not _db_enabled():
         total = _promo_limit()
         with _lock:
             if firebase_uid in _memory_promo:
-                return True, max(0, total - len(_memory_promo))
+                return False, max(0, total - len(_memory_promo))
             if len(_memory_promo) < total:
                 _memory_promo.add(firebase_uid)
                 return True, max(0, total - len(_memory_promo))
@@ -335,46 +335,51 @@ def claim_promo(firebase_uid: str) -> tuple[bool, int]:
     with _connect() as connection:
         _ensure_schema(connection)
         total = _promo_limit(connection)
-        # The main SELECT cannot see rows inserted by the data-modifying CTE
-        # (both share the statement snapshot), so entitlement must come from
-        # the CTE's RETURNING rows plus any row that already existed.
-        row = connection.execute(
-            """
-            with inserted as (
-                insert into promo_claims (firebase_uid)
-                select %s
-                where (select count(*) from promo_claims) < %s
-                on conflict (firebase_uid) do nothing
-                returning firebase_uid
-            ),
-            existing as (
-                select firebase_uid
-                from promo_claims
-                where firebase_uid = %s
+        # Serialise the last-slot check so two accounts cannot both take the
+        # final slot.
+        with connection.transaction():
+            connection.execute(
+                "select pg_advisory_xact_lock(hashtext('skinrecipe_promo'))"
             )
-            select
-                (select count(*) from inserted)
-                    + (select count(*) from existing) > 0 as entitled,
-                (select count(*) from promo_claims)
-                    + (select count(*) from inserted) as claimed
-            """,
-            (firebase_uid, total, firebase_uid),
-        ).fetchone()
+            # The main SELECT cannot see rows inserted by the data-modifying
+            # CTE (both share the statement snapshot), so entitlement must come
+            # from the CTE's RETURNING rows plus any row that already existed.
+            row = connection.execute(
+                """
+                with inserted as (
+                    insert into promo_claims (firebase_uid)
+                    select %s
+                    where (select count(*) from promo_claims) < %s
+                    on conflict (firebase_uid) do nothing
+                    returning firebase_uid
+                )
+                select
+                    (select count(*) from inserted) > 0 as entitled,
+                    (select count(*) from promo_claims)
+                        + (select count(*) from inserted) as claimed
+                """,
+                (firebase_uid, total),
+            ).fetchone()
         entitled = bool(row[0])
         claimed = int(row[1])
         return entitled, max(0, total - claimed)
 
 
-def promo_status() -> dict[str, int]:
+def promo_status(firebase_uid: str | None = None) -> dict[str, object]:
     if not _db_enabled():
         total = _promo_limit()
         with _lock:
             claimed = len(_memory_promo)
-            return {
+            status = {
                 "total": total,
                 "claimed": claimed,
                 "remaining": max(0, total - claimed),
             }
+            if firebase_uid is not None:
+                status["eligible"] = (
+                    claimed < total and firebase_uid not in _memory_promo
+                )
+            return status
 
     with _connect() as connection:
         _ensure_schema(connection)
@@ -383,11 +388,18 @@ def promo_status() -> dict[str, int]:
             "select count(*) from promo_claims"
         ).fetchone()
         claimed = int(row[0])
-        return {
+        status = {
             "total": total,
             "claimed": claimed,
             "remaining": max(0, total - claimed),
         }
+        if firebase_uid is not None:
+            mine = connection.execute(
+                "select 1 from promo_claims where firebase_uid = %s",
+                (firebase_uid,),
+            ).fetchone()
+            status["eligible"] = claimed < total and not mine
+        return status
 
 
 def _row_to_recipe(row) -> dict[str, object]:
@@ -514,6 +526,9 @@ def save_scan_event(
     pores = scan.get("pore_visibility")
     if not _db_enabled():
         with _lock:
+            existing = _memory_scans.get(scan_id)
+            if existing and existing.get("firebase_uid") != firebase_uid:
+                return
             _memory_scans[scan_id] = {
                 "scan_id": scan_id,
                 "firebase_uid": firebase_uid,
@@ -535,6 +550,7 @@ def save_scan_event(
             values (%s, %s, %s, %s, %s, %s::jsonb)
             on conflict (scan_id) do update set
                 payload = excluded.payload
+            where scans.firebase_uid = excluded.firebase_uid
             """,
             (
                 scan_id,

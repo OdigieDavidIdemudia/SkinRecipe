@@ -45,6 +45,7 @@ class PromoStatus(BaseModel):
     total: int
     claimed: int
     remaining: int
+    eligible: bool | None = None
 
 
 class RecipeLookupResponse(BaseModel):

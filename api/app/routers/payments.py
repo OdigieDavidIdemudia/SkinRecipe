@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..auth import AuthUser, current_user
 from ..config import get_settings
+from ..security import user_rate_limit
 from ..schemas.payments import (
     AccountOut,
     PaymentInitializeRequest,
@@ -106,8 +107,13 @@ def _require_email(user: AuthUser) -> str:
 
 
 @router.get("/promo", response_model=PromoStatus)
-def promo() -> dict[str, int]:
+def promo() -> dict[str, object]:
     return promo_status()
+
+
+@router.get("/promo/me", response_model=PromoStatus)
+def my_promo(user: AuthUser = Depends(current_user)) -> dict[str, object]:
+    return promo_status(user.uid)
 
 
 @router.get("/me", response_model=AccountOut)
@@ -116,7 +122,11 @@ def me(user: AuthUser = Depends(current_user)) -> dict[str, object]:
     return {"uid": user.uid, "email": user.email, "name": user.name}
 
 
-@router.post("/initialize", response_model=PaymentInitializeResponse)
+@router.post(
+    "/initialize",
+    response_model=PaymentInitializeResponse,
+    dependencies=[Depends(user_rate_limit("payment_initialize", 30))],
+)
 def initialize(
     payload: PaymentInitializeRequest,
     user: AuthUser = Depends(current_user),
@@ -265,12 +275,18 @@ def verify(
             status_code=402,
             detail="That payment was not completed.",
         )
+    if data.get("currency") not in {None, "NGN"}:
+        raise HTTPException(
+            status_code=402,
+            detail="That payment was not made in naira.",
+        )
     expected_kobo = int(recipe["amount_ngn"]) * 100
     if int(data.get("amount") or 0) < expected_kobo:
         raise HTTPException(
             status_code=402,
             detail="The payment amount does not match the recipe fee.",
         )
+    _assert_payment_identity(data, recipe)
 
     updated = mark_paid(payload.reference)
     return {
@@ -279,6 +295,30 @@ def verify(
         "recipe": routine,
         "message": "Payment confirmed. Your routine is ready.",
     }
+
+
+def _payment_metadata(data: dict[str, object]) -> dict[str, object]:
+    metadata = data.get("metadata") or {}
+    if isinstance(metadata, str):
+        try:
+            metadata = json.loads(metadata)
+        except ValueError:
+            metadata = {}
+    return metadata if isinstance(metadata, dict) else {}
+
+
+def _assert_payment_identity(
+    data: dict[str, object],
+    recipe: dict[str, object],
+) -> None:
+    """Reject a charge whose metadata points at a different recipe/account."""
+    metadata = _payment_metadata(data)
+    recipe_id = metadata.get("recipe_id")
+    uid = metadata.get("firebase_uid")
+    if recipe_id and str(recipe_id) != str(recipe["id"]):
+        raise HTTPException(status_code=402, detail="Payment does not match.")
+    if uid and str(uid) != str(recipe["firebase_uid"]):
+        raise HTTPException(status_code=402, detail="Payment does not match.")
 
 
 def _valid_signature(
@@ -321,8 +361,11 @@ async def webhook(request: Request) -> dict[str, object]:
     if not recipe:
         return {"ok": True, "ignored": True}
 
+    if data.get("currency") not in {None, "NGN"}:
+        raise HTTPException(status_code=400, detail="Currency mismatch.")
     if int(data.get("amount") or 0) < int(recipe["amount_ngn"]) * 100:
         raise HTTPException(status_code=400, detail="Amount mismatch.")
+    _assert_payment_identity(data, recipe)
 
     mark_paid(reference)
     return {"ok": True}

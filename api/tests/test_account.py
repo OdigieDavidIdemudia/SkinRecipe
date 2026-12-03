@@ -39,8 +39,8 @@ def profile_payload(**overrides) -> dict[str, object]:
         "brand_preferences": [
             {"brand": "Simple", "categories": ["CAT_CLEANSER"]}
         ],
-        "terms_version": "2026-12-03",
-        "privacy_version": "2026-12-03",
+        "terms_version": settings.terms_version,
+        "privacy_version": settings.privacy_version,
         "accepted": True,
     }
     payload.update(overrides)
@@ -57,6 +57,16 @@ def test_profile_requires_explicit_acceptance() -> None:
     assert response.status_code == 400
 
 
+def test_stale_legal_version_is_rejected() -> None:
+    as_user()
+    client = TestClient(app)
+    response = client.put(
+        "/api/v1/account/profile",
+        json=profile_payload(terms_version="2020-01-01"),
+    )
+    assert response.status_code == 409
+
+
 def test_profile_is_saved_and_returned() -> None:
     as_user()
     client = TestClient(app)
@@ -67,7 +77,7 @@ def test_profile_is_saved_and_returned() -> None:
     data = saved.json()
     assert data["profile"]["name"] == "Ada"
     assert data["profile"]["brand_preferences"][0]["brand"] == "Simple"
-    assert data["terms_version"] == "2026-12-03"
+    assert data["terms_version"] == settings.terms_version
     assert data["terms_accepted_at"]
 
     fetched = client.get("/api/v1/account/profile")

@@ -24,9 +24,13 @@ RUN pip install --no-cache-dir -r api/requirements.txt
 
 COPY api ./api
 COPY scripts ./scripts
-RUN python scripts/fetch_model.py
+RUN python scripts/fetch_model.py \
+    && useradd --create-home --uid 10001 appuser \
+    && chown -R appuser:appuser /app
 
-ENV PORT=8000
+ENV PORT=8000 \
+    HOME=/home/appuser
+USER appuser
 EXPOSE 8000
 
 CMD ["sh", "-c", "uvicorn api.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

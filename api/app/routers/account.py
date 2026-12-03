@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from ..auth import AuthUser, current_user
+from ..config import get_settings
+from ..security import user_rate_limit
 from ..schemas.account import (
     ProfileResponse,
     ProfileSaveRequest,
@@ -16,6 +18,7 @@ from ..services.entitlements import (
 )
 
 router = APIRouter(prefix="/api/v1/account", tags=["account"])
+settings = get_settings()
 
 
 @router.get("/profile", response_model=ProfileResponse)
@@ -38,6 +41,17 @@ def save_profile(
         raise HTTPException(
             status_code=400,
             detail="You must be 18 or older to use SkinRecipe.",
+        )
+    if (
+        payload.terms_version != settings.terms_version
+        or payload.privacy_version != settings.privacy_version
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "The Terms or Privacy Policy changed. Read and accept the "
+                "current version."
+            ),
         )
     email = (user.email or "").strip()
     if not email:
@@ -75,13 +89,16 @@ def delete_recipe(
     return {"ok": True}
 
 
-@router.post("/scans")
+@router.post(
+    "/scans",
+    dependencies=[Depends(user_rate_limit("scan_events", 120))],
+)
 def save_scan(
     payload: ScanEventRequest,
     user: AuthUser = Depends(current_user),
 ) -> dict[str, bool]:
     save_scan_event(
-        scan_id=payload.scan_id,
+        scan_id=str(payload.scan_id),
         firebase_uid=user.uid,
         email=user.email,
         scan=payload.scan,

@@ -158,14 +158,16 @@ export default function Home() {
               <p>
                 Your morning and night routine with real named products,
                 application steps, a results window and prices. The products are
-                paid separately. The first 25 launch recipes are free.
+                paid separately. The first 25 launch recipes are free — one
+                per new account.
               </p>
             </details>
             <details>
               <summary>Do I need an account?</summary>
               <p>
-                No. You can scan and see your reading for free. You will sign in
-                only when you unlock your routine.
+                You need an account to scan, so your profile and recipe history
+                stay with you. Your skin reading is free; the routine is free
+                for one launch recipe per new account, then ₦2,000 to unlock.
               </p>
             </details>
             <details>

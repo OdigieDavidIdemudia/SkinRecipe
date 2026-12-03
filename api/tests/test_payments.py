@@ -62,11 +62,28 @@ def test_promo_is_one_per_account_and_reports_remaining() -> None:
         "/api/v1/payments/initialize",
         json=payload("guest-promo-0002"),
     )
-    assert again.json()["status"] == "free"
+    assert again.status_code == 503
+    assert again.json()["detail"].startswith("Payments are not configured")
     status = client.get("/api/v1/payments/promo").json()
     assert status["total"] == 25
     assert status["claimed"] == 1
     assert status["remaining"] == 24
+
+
+def test_promo_eligibility_is_per_account() -> None:
+    client = TestClient(app)
+    before = client.get("/api/v1/payments/promo/me")
+    assert before.status_code == 200
+    assert before.json()["eligible"] is True
+
+    client.post(
+        "/api/v1/payments/initialize",
+        json=payload("guest-promo-0003"),
+    )
+
+    after = client.get("/api/v1/payments/promo/me").json()
+    assert after["eligible"] is False
+    assert after["remaining"] == 24
 
 
 def test_recipe_lookup_is_owned_by_the_signed_in_user() -> None:

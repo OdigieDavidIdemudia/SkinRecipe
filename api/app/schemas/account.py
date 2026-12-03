@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import BaseModel, Field
 
 from .recipe import BrandPreference
@@ -23,7 +25,7 @@ class ProfileSaveRequest(BaseModel):
 
 
 class ScanEventRequest(BaseModel):
-    scan_id: str = Field(min_length=1, max_length=80)
+    scan_id: UUID
     scan: dict[str, object]
 
 

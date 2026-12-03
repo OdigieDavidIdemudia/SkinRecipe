@@ -23,6 +23,12 @@ function loadDataUrl(url) {
     .catch(() => null)
 }
 
+function imageFormat(dataUrl) {
+  const match = /^data:image\/([a-zA-Z0-9+.-]+);/.exec(dataUrl || '')
+  const format = (match?.[1] || 'jpeg').toUpperCase()
+  return format === 'JPG' ? 'JPEG' : format
+}
+
 class Writer {
   constructor(doc, margin) {
     this.doc = doc
@@ -203,19 +209,58 @@ export async function downloadRecipePdf({
     doc.addPage()
     writer.y = 18
     writer.heading('What is in the routine')
+
+    const productImages = new Map()
+    await Promise.all(
+      products.map(async (product) => {
+        if (!product.image_url) return
+        const data = await loadDataUrl(product.image_url)
+        if (data) productImages.set(product.id || product.name, data)
+      }),
+    )
+
     products.forEach((product) => {
       const owned = product.price_source?.startsWith('user_owned')
+      const image = productImages.get(product.id || product.name)
+      writer.ensure(17)
+      const top = writer.y - 3.4
+
+      if (image) {
+        doc.addImage(
+          image,
+          imageFormat(image),
+          16,
+          top,
+          13,
+          13,
+        )
+      } else {
+        doc.setFillColor(247, 224, 230)
+        doc.roundedRect(16, top, 13, 13, 2, 2, 'F')
+        doc.setFont('helvetica', 'bold')
+        doc.setFontSize(8)
+        doc.setTextColor(...BERRY)
+        doc.text(
+          (product.brand || product.slot || 'S').slice(0, 1).toUpperCase(),
+          22.5,
+          top + 8,
+          { align: 'center' },
+        )
+      }
+
       writer.paragraph(`${product.slot} — ${product.name}`, {
         size: 9.5,
         style: 'bold',
         after: 0,
+        indent: 17,
       })
       writer.paragraph(
         `${product.brand || ''}${product.brand && product.vendor ? ' · ' : ''}${product.vendor || ''}${
           owned ? ' · Using your own' : ` · ${naira(product.payable_price_ngn)}`
         }`,
-        { size: 8.2, color: MUTED, after: 1.6 },
+        { size: 8.2, color: MUTED, after: 1.6, indent: 17 },
       )
+      writer.gap(2)
     })
 
     writer.rule()
