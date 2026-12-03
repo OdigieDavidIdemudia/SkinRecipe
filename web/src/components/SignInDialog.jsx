@@ -15,6 +15,8 @@ export default function SignInDialog({
   onSignedIn,
   title = 'Sign in to Skin Recipe',
   description = 'Continue with Google or your email.',
+  signInLabel = 'Sign in',
+  signUpLabel = 'Create account',
 }) {
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
@@ -164,13 +166,13 @@ export default function SignInDialog({
               {busy
                 ? 'Please wait…'
                 : mode === 'signup'
-                  ? 'Create account and unlock'
-                  : 'Sign in and unlock'}
+                  ? signUpLabel
+                  : signInLabel}
             </button>
           </form>
 
           <p className="form-hint">
-            We use your email for your recipe and receipt.
+            We use your email for your account, recipe and receipt.
           </p>
         </>
       )}

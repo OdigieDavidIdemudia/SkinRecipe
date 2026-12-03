@@ -15,6 +15,8 @@ export default function RequireAuth() {
       title: 'Sign in to scan',
       description:
         'Create an account or sign in to start your skin profile and scan.',
+      signInLabel: 'Sign in and continue',
+      signUpLabel: 'Create account and continue',
     })
   }, [firebaseEnabled, loading, openSignIn, user])
 
@@ -46,6 +48,8 @@ export default function RequireAuth() {
               title: 'Sign in to scan',
               description:
                 'Create an account or sign in to start your skin profile and scan.',
+              signInLabel: 'Sign in and continue',
+              signUpLabel: 'Create account and continue',
             })
           }
         >

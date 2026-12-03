@@ -256,6 +256,8 @@ export default function Preview() {
       openSignIn(() => setPendingUnlock(true), {
         title: 'Save your recipe',
         description: 'Sign in to save your recipe and get your receipt.',
+        signInLabel: 'Sign in and unlock',
+        signUpLabel: 'Create account and unlock',
       })
       return
     }
@@ -269,6 +271,8 @@ export default function Preview() {
       openSignIn(() => setPendingUnlock(true), {
         title: 'Save your recipe',
         description: 'Sign in to save your recipe and get your receipt.',
+        signInLabel: 'Sign in and unlock',
+        signUpLabel: 'Create account and unlock',
       })
       return
     }

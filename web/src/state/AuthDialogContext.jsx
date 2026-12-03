@@ -33,6 +33,8 @@ export function AuthDialogProvider({ children }) {
         onSignedIn={handleSignedIn}
         title={copy?.title}
         description={copy?.description}
+        signInLabel={copy?.signInLabel}
+        signUpLabel={copy?.signUpLabel}
       />
     </AuthDialogContext.Provider>
   )

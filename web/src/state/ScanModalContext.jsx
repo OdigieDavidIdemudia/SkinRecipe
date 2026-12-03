@@ -18,6 +18,8 @@ export function ScanModalProvider({ children }) {
             title: 'Sign in to scan',
             description:
               'Create an account or sign in to start your skin profile and scan.',
+            signInLabel: 'Sign in and continue',
+            signUpLabel: 'Create account and continue',
           })
           return
         }
