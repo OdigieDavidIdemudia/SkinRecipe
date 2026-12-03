@@ -44,6 +44,7 @@ safety net rather than a hard requirement.
 | `SKINRECIPE_PAYSTACK_SECRET_KEY` | `sk_test_...` then `sk_live_...` |
 | `SKINRECIPE_FIREBASE_PROJECT_ID` | `skinrecipe-92604` |
 | `SKINRECIPE_FIREBASE_CREDENTIALS_JSON` | the service-account JSON, one line |
+| `SKINRECIPE_ADMIN_EMAILS` | comma-separated verified admin emails |
 | `SKINRECIPE_ALLOW_INSECURE_AUTH` | `false` |
 | `SKINRECIPE_APP_PUBLIC_URL` | `https://<your-firebase-domain>` |
 | `SKINRECIPE_CORS_ORIGINS` | `https://<your-firebase-domain>` |

@@ -9,8 +9,8 @@ Nigerian partners, inside the user's budget.
 - **Web:** https://skinrecipe-fy.web.app (Firebase Hosting site `skinrecipe-fy`,
   deployed 2 Dec 2026). The project default `skinrecipe-92604.web.app` redirects
   here.
-- **Firebase project:** `skinrecipe-92604` — Email/Password enabled; Google is
-  waiting on a console enable; web app `SkinRecipe Web`.
+- **Firebase project:** `skinrecipe-92604` — Email/Password and Google enabled;
+  web app `SkinRecipe Web`.
 - **API:** https://skinrecipe-api.onrender.com (Render Docker, live 2 Dec 2026).
   Scan, sign-in and the free recipe work end to end on the live domain.
 - **Database:** Neon PostgreSQL (`neondb`, `us-east-1`) is connected through
@@ -20,8 +20,15 @@ Nigerian partners, inside the user's budget.
 - **Payments:** the first 25 accounts get a free recipe. A Paystack **test**
   secret key is configured for paid unlocks; swap it for the live key before
   taking real money.
-- **Sign-in:** Email/Password and Google are enabled. The live build exposes
-  “Continue with Google”.
+- **Sign-in:** Email/Password and Google are enabled. Scanning requires an
+  account; onboarding ends with a required Terms + Privacy acceptance.
+- **Recipe history:** signed-in users can open **My recipes** from their name in
+  the header or the footer. Recipes stay until account deletion and can be
+  deleted individually; PDFs are generated on demand.
+- **Admin:** `/admin` is protected by a verified-email allowlist
+  (`SKINRECIPE_ADMIN_EMAILS`). It shows users, scans, recipes, payments,
+  revenue, promo usage, a user detail view, disable/delete actions and an audit
+  log.
 - **Service account:** local file in `.secrets/` (gitignored); the same JSON is
   in Render as `SKINRECIPE_FIREBASE_CREDENTIALS_JSON`.
 
