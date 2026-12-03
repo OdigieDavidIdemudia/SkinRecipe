@@ -40,12 +40,24 @@ export function mapUser(user) {
   }
 }
 
+let authPromise = null
+
 async function getAuthInstance() {
-  const [{ getAuth }, app] = await Promise.all([
-    import('firebase/auth'),
-    getFirebaseApp(),
-  ])
-  return getAuth(app)
+  if (!authPromise) {
+    authPromise = Promise.all([
+      import('firebase/auth'),
+      getFirebaseApp(),
+    ]).then(async ([{ getAuth, setPersistence, browserLocalPersistence }, app]) => {
+      const auth = getAuth(app)
+      try {
+        await setPersistence(auth, browserLocalPersistence)
+      } catch {
+        // Fall back to Firebase's default persistence.
+      }
+      return auth
+    })
+  }
+  return authPromise
 }
 
 export async function watchAuth(callback) {
@@ -54,11 +66,10 @@ export async function watchAuth(callback) {
     return () => undefined
   }
   try {
-    const [{ onAuthStateChanged }, app] = await Promise.all([
+    const [{ onAuthStateChanged }, auth] = await Promise.all([
       import('firebase/auth'),
-      getFirebaseApp(),
+      getAuthInstance(),
     ])
-    const auth = getAuth(app)
     return onAuthStateChanged(auth, (user) => {
       callback(mapUser(user))
     })
