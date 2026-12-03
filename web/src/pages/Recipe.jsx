@@ -14,6 +14,7 @@ import { useScan } from '../state/ScanContext.jsx'
 import { formatNaira } from '../lib/format.js'
 import { readOnboarding } from '../lib/onboarding.js'
 import { consultationLabels, sensitivityLabels } from '../lib/options.js'
+import { downloadRecipePdf } from '../lib/recipePdf.js'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 
 const SKIN_LABELS = {
@@ -56,6 +57,7 @@ export default function Recipe() {
   const [bundle, setBundle] = useState(() => readRecipe())
   const [humanLine, setHumanLine] = useState('')
   const [loading, setLoading] = useState(false)
+  const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
 
   const recipeId = params.get('id')
@@ -165,6 +167,21 @@ export default function Recipe() {
     finishPreference:
       profile?.finishPreference || onboarding.finishPreference,
   })
+
+  async function handleDownloadPdf() {
+    setDownloading(true)
+    try {
+      await downloadRecipePdf({
+        recipe,
+        humanLine,
+        name: firstName,
+        tailoredTo,
+        free,
+      })
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   return (
     <div className="container recipe-page">
@@ -375,9 +392,10 @@ export default function Recipe() {
         <button
           type="button"
           className="button button--primary"
-          onClick={() => window.print()}
+          onClick={handleDownloadPdf}
+          disabled={downloading}
         >
-          Save or print the recipe
+          {downloading ? 'Preparing PDF…' : 'Download recipe PDF'}
         </button>
         <button
           type="button"
