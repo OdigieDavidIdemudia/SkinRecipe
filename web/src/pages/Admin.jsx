@@ -239,7 +239,7 @@ export default function Admin() {
             />
             <Stat
               label="Revenue"
-              value={formatNaira(summary.revenue_ngn)}
+              value={summary.revenue_ngn ? formatNaira(summary.revenue_ngn) : '?0'}
               hint="Paid recipe fees"
             />
             <Stat
@@ -312,7 +312,7 @@ export default function Admin() {
                     <td>{item.name || '—'}</td>
                     <td>{dateLabel(item.created_at)}</td>
                     <td>{item.recipe_count}</td>
-                    <td>{formatNaira(item.paid_ngn)}</td>
+                    <td>{formatNaira(item.paid_ngn) || '?0'}</td>
                     <td>
                       {item.disabled_at ? (
                         <span className="admin-pill is-disabled">suspended</span>
@@ -394,7 +394,7 @@ export default function Admin() {
                     <li key={recipe.id}>
                       <span>{dateLabel(recipe.created_at)}</span>
                       <span className={`admin-pill is-${recipe.status}`}>{recipe.status}</span>
-                      <strong>{formatNaira(recipe.amount_ngn)}</strong>
+                      <strong>{recipe.amount_ngn ? formatNaira(recipe.amount_ngn) : 'Free'}</strong>
                       <code>{recipe.reference || '—'}</code>
                     </li>
                   ))}
@@ -438,7 +438,7 @@ export default function Admin() {
                     <td>{dateLabel(recipe.created_at)}</td>
                     <td>{recipe.email || '—'}</td>
                     <td><span className={`admin-pill is-${recipe.status}`}>{recipe.status}</span></td>
-                    <td>{formatNaira(recipe.amount_ngn)}</td>
+                    <td>{recipe.amount_ngn ? formatNaira(recipe.amount_ngn) : 'Free'}</td>
                     <td>{(recipe.products || []).join(', ') || '—'}</td>
                   </tr>
                 ))}
