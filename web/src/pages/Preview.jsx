@@ -488,8 +488,14 @@ export default function Preview() {
       >
         <div className="unlock-box">
           <p>
-            <strong>{formatNaira(2000)}</strong> unlocks your routine. The
-            products are separate and already fit your budget.
+            {freePromo ? (
+              <>Your first launch recipe is free.</>
+            ) : (
+              <>
+                <strong>{formatNaira(2000)}</strong> unlocks your routine.
+              </>
+            )}{' '}
+            The products are separate and already fit your budget.
           </p>
           {freePromo ? (
             <p className="unlock-promo">
