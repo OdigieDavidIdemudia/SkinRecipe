@@ -36,6 +36,8 @@ def _request(
             "Authorization": f"Bearer {secret}",
             "Content-Type": "application/json",
             "Accept": "application/json",
+            # Paystack's edge blocks Python's default urllib user agent.
+            "User-Agent": "SkinRecipe/1.0 (+https://skinrecipe-fy.web.app)",
         },
     )
     try:
