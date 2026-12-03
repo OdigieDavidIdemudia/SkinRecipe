@@ -17,6 +17,9 @@ export default function SiteFooter() {
                 <Link to="/recipes">My recipes</Link>
               </li>
               <li>
+                <Link to="/recipes#referrals">Refer friends</Link>
+              </li>
+              <li>
                 <Link to="/#how-it-works">How it works</Link>
               </li>
               <li>

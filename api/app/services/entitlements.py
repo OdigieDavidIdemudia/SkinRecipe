@@ -36,6 +36,9 @@ create table if not exists users (
     privacy_version text,
     privacy_accepted_at timestamptz,
     disabled_at timestamptz,
+    referral_code text,
+    signup_ip_hash text,
+    signup_ua_hash text,
     created_at timestamptz not null default now(),
     last_seen_at timestamptz not null default now()
 );
@@ -47,6 +50,13 @@ alter table users add column if not exists terms_accepted_at timestamptz;
 alter table users add column if not exists privacy_version text;
 alter table users add column if not exists privacy_accepted_at timestamptz;
 alter table users add column if not exists disabled_at timestamptz;
+alter table users add column if not exists referral_code text;
+alter table users add column if not exists signup_ip_hash text;
+alter table users add column if not exists signup_ua_hash text;
+
+create unique index if not exists users_referral_code_idx
+    on users (referral_code)
+    where referral_code is not null;
 
 create table if not exists scans (
     scan_id uuid primary key,
@@ -96,6 +106,52 @@ alter table recipes add column if not exists deleted_at timestamptz;
 
 create index if not exists recipes_firebase_uid_idx
     on recipes (firebase_uid);
+
+create table if not exists referrals (
+    referred_uid text primary key
+        references users(firebase_uid) on delete cascade,
+    referrer_uid text not null
+        references users(firebase_uid) on delete cascade,
+    code text not null,
+    status text not null,
+    signup_ip_hash text,
+    signup_ua_hash text,
+    flagged_reason text,
+    scan_id uuid,
+    qualified_at timestamptz,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create index if not exists referrals_referrer_idx
+    on referrals (referrer_uid, status);
+
+create table if not exists referral_rewards (
+    id uuid primary key,
+    firebase_uid text not null
+        references users(firebase_uid) on delete cascade,
+    milestone integer not null,
+    badge_title text not null,
+    reward_type text not null,
+    amount_ngn integer not null,
+    quantity integer not null default 1,
+    uses_remaining integer not null default 1,
+    vendor_discount_pct integer not null default 0,
+    vendor_code text,
+    status text not null,
+    recipe_id uuid,
+    reserved_at timestamptz,
+    claimed_at timestamptz,
+    created_at timestamptz not null default now(),
+    unique (firebase_uid, milestone)
+);
+
+create index if not exists referral_rewards_user_idx
+    on referral_rewards (firebase_uid, status);
+
+create unique index if not exists referral_rewards_vendor_code_idx
+    on referral_rewards (vendor_code)
+    where vendor_code is not null;
 """
 
 _lock = threading.RLock()

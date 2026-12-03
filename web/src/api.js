@@ -409,6 +409,30 @@ export async function deleteMyRecipe(recipeId) {
   return response.json()
 }
 
+export async function getReferralSummary() {
+  const response = await fetch(apiUrl('/api/v1/referrals/me'), {
+    headers: await authHeaders(),
+  })
+  if (!response.ok) throw new Error('We could not load your referrals.')
+  return response.json()
+}
+
+export async function claimReferralReward(milestone) {
+  const response = await fetch(apiUrl('/api/v1/referrals/claim'), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(await authHeaders()),
+    },
+    body: JSON.stringify({ milestone }),
+  })
+  const payload = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new Error(payload?.detail || 'We could not claim that reward.')
+  }
+  return payload
+}
+
 async function adminRequest(path, options = {}) {
   let response
   try {
@@ -458,3 +482,13 @@ export const updateAdminPromo = (total) =>
     body: JSON.stringify({ total }),
   })
 export const getAdminAudit = () => adminRequest('/audit?limit=100')
+export const getAdminReferrals = () =>
+  adminRequest('/referrals?limit=200')
+export const approveAdminReferral = (uid) =>
+  adminRequest(`/referrals/${encodeURIComponent(uid)}/approve`, {
+    method: 'POST',
+  })
+export const voidAdminReferral = (uid) =>
+  adminRequest(`/referrals/${encodeURIComponent(uid)}/void`, {
+    method: 'POST',
+  })

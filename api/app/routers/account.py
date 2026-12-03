@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..auth import AuthUser, current_user
 from ..config import get_settings
 from ..security import user_rate_limit
+from ..services import referrals
 from ..schemas.account import (
     ProfileResponse,
     ProfileSaveRequest,
@@ -30,6 +31,7 @@ def get_profile(user: AuthUser = Depends(current_user)) -> dict[str, object]:
 @router.put("/profile", response_model=ProfileResponse)
 def save_profile(
     payload: ProfileSaveRequest,
+    request: Request,
     user: AuthUser = Depends(current_user),
 ) -> dict[str, object]:
     if not payload.accepted:
@@ -61,8 +63,24 @@ def save_profile(
         )
 
     profile = payload.model_dump(
-        exclude={"terms_version", "privacy_version", "accepted"}
+        exclude={
+            "terms_version",
+            "privacy_version",
+            "accepted",
+            "referral_code",
+        }
     )
+    existing = get_account_profile(user.uid)
+    first_profile = not (existing and existing.get("onboarding_completed_at"))
+    forwarded = request.headers.get("x-forwarded-for", "")
+    client_ip = (
+        forwarded.split(",")[0].strip()
+        if forwarded
+        else (request.client.host if request.client else "")
+    )
+    ip_hash = referrals.hash_context(client_ip)
+    ua_hash = referrals.hash_context(request.headers.get("user-agent"))
+
     saved = save_account_profile(
         firebase_uid=user.uid,
         email=email,
@@ -71,6 +89,15 @@ def save_profile(
         terms_version=payload.terms_version,
         privacy_version=payload.privacy_version,
     )
+    referrals.record_signup_context(user.uid, ip_hash, ua_hash)
+    if first_profile and payload.referral_code:
+        referrals.apply_referral_code(
+            firebase_uid=user.uid,
+            email=email,
+            code=payload.referral_code,
+            ip_hash=ip_hash,
+            ua_hash=ua_hash,
+        )
     return saved
 
 
@@ -103,4 +130,5 @@ def save_scan(
         email=user.email,
         scan=payload.scan,
     )
+    referrals.qualify_referral(user.uid, str(payload.scan_id))
     return {"ok": True}

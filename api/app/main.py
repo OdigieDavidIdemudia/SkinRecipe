@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .routers import account, admin, payments, recipe, scan
+from .routers import account, admin, payments, recipe, referrals, scan
 
 settings = get_settings()
 _production = settings.environment == "production"
@@ -37,6 +37,7 @@ async def security_headers(request: Request, call_next):
         (
             "/api/v1/payments",
             "/api/v1/account",
+            "/api/v1/referrals",
             "/api/v1/admin",
             "/api/v1/scan",
         )
@@ -57,6 +58,7 @@ app.add_middleware(
 app.include_router(scan.router)
 app.include_router(recipe.router)
 app.include_router(account.router)
+app.include_router(referrals.router)
 app.include_router(admin.router)
 app.include_router(payments.router)
 

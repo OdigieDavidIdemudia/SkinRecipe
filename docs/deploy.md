@@ -49,8 +49,9 @@ safety net rather than a hard requirement.
 | `SKINRECIPE_CORS_ORIGINS` | `https://<your-firebase-domain>` |
 | `SKINRECIPE_PROMO_FREE_SLOTS` | `25` |
 | `SKINRECIPE_DEMO_UNLOCK` | `false` |
-| `SKINRECIPE_TERMS_VERSION` | `2026-12-03.3` |
-| `SKINRECIPE_PRIVACY_VERSION` | `2026-12-03.3` |
+| `SKINRECIPE_TERMS_VERSION` | `2026-12-03.4` |
+| `SKINRECIPE_PRIVACY_VERSION` | `2026-12-03.4` |
+| `SKINRECIPE_REFERRAL_HASH_SALT` | a private random string for IP/UA hashes |
 
 4. Confirm `GET /health` returns `{"status":"ok","environment":"production"}`.
 
@@ -158,14 +159,32 @@ static file.
    another device with the same account recovers the recipe. The guest token is
    kept only as the scan origin.
 
-## 6. Space and data rules
+## 6. Referral rewards
+
+1. Every account gets a 7-character code and a share link
+   `https://<your-firebase-domain>/?ref=CODE`. The code is captured on the next
+   onboarding save.
+2. A referral qualifies after the invited account saves its profile and saves a
+   completed scan. Milestones stack at 2, 4, 6, 8 and 10 qualified referrals.
+3. Rewards are claimed on `/recipes#referrals` and auto-applied at the next
+   unlock: free recipes first, then the highest discount. The free recipe
+   covers the ₦2,000 unlock fee; product costs stay separate.
+4. Milestones 6, 8 and 10 generate one-use vendor codes (5%, 10%, 15%). The
+   vendor order flow still needs to enforce redemption.
+5. Sign-up IP and user-agent are hashed with `SKINRECIPE_REFERRAL_HASH_SALT`.
+   The same device is flagged for review, not auto-voided. More than five
+   qualified referrals from one IP hash in 24 hours are held for admin review.
+6. Admin can approve or void a referral from **Admin → Referrals**. Voiding
+   recalculates the referrer's unclaimed rewards.
+
+## 7. Space and data rules
 
 - Photos are deleted after scoring; no image is written to disk or Neon.
 - Neon stores only the recipe JSON, status, reference and amounts.
 - The app bundle is static; fonts and code are the only large assets.
 - The 3.7 MB MediaPipe model is downloaded at build time, not committed.
 
-## 7. What is still a preview
+## 8. What is still a preview
 
 - Product names, barcodes, INCI and images are real Open Beauty Facts records,
   but NGN prices and vendors are indicative seeds. Connect the vendor price and

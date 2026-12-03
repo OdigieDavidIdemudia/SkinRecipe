@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import AdminGate from './components/AdminGate.jsx'
@@ -14,8 +15,13 @@ import Legal from './pages/Legal.jsx'
 import NotFound from './pages/NotFound.jsx'
 import { ScanProvider } from './state/ScanContext.jsx'
 import { ScanModalProvider } from './state/ScanModalContext.jsx'
+import { captureReferralFromUrl } from './lib/referral.js'
 
 export default function App() {
+  useEffect(() => {
+    captureReferralFromUrl()
+  }, [])
+
   return (
     <BrowserRouter>
       <ScanProvider>

@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  approveAdminReferral,
   deleteAdminUser,
   getAdminAudit,
   getAdminPayments,
   getAdminPromo,
   getAdminRecipes,
+  getAdminReferrals,
   getAdminSummary,
   getAdminUser,
   getAdminUsers,
   setAdminUserDisabled,
   updateAdminPromo,
+  voidAdminReferral,
 } from '../api.js'
 import { formatNaira } from '../lib/format.js'
 import { useAuth } from '../state/AuthContext.jsx'
@@ -77,6 +80,7 @@ export default function Admin() {
   const [users, setUsers] = useState([])
   const [recipes, setRecipes] = useState([])
   const [audit, setAudit] = useState([])
+  const [referrals, setReferrals] = useState([])
   const [promo, setPromo] = useState(null)
   const [search, setSearch] = useState('')
   const [selectedUid, setSelectedUid] = useState('')
@@ -89,15 +93,23 @@ export default function Admin() {
     setLoading(true)
     setError('')
     try {
-      const [summaryData, paymentData, userData, recipeData, promoData, auditData] =
-        await Promise.all([
-          getAdminSummary(),
-          getAdminPayments(),
-          getAdminUsers(search),
-          getAdminRecipes(),
-          getAdminPromo(),
-          getAdminAudit(),
-        ])
+      const [
+        summaryData,
+        paymentData,
+        userData,
+        recipeData,
+        promoData,
+        auditData,
+        referralData,
+      ] = await Promise.all([
+        getAdminSummary(),
+        getAdminPayments(),
+        getAdminUsers(search),
+        getAdminRecipes(),
+        getAdminPromo(),
+        getAdminAudit(),
+        getAdminReferrals(),
+      ])
       setSummary(summaryData)
       setPayments(paymentData.payments || [])
       setUsers(userData.users || [])
@@ -105,6 +117,7 @@ export default function Admin() {
       setPromo(promoData)
       setPromoTotal(String(promoData.total))
       setAudit(auditData.audit || [])
+      setReferrals(referralData.referrals || [])
     } catch (err) {
       setError(err.message)
     } finally {
@@ -116,6 +129,28 @@ export default function Admin() {
     loadAll()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  async function handleReferral(referral, action) {
+    const verb = action === 'approve' ? 'approve' : 'void'
+    if (
+      action === 'void' &&
+      !window.confirm(
+        `Void the referral from ${referral.referrer_email || referral.referrer_uid}? Unused rewards may be removed.`,
+      )
+    ) {
+      return
+    }
+    try {
+      if (action === 'approve') {
+        await approveAdminReferral(referral.referred_uid)
+      } else {
+        await voidAdminReferral(referral.referred_uid)
+      }
+      await loadAll()
+    } catch (err) {
+      setError(`Could not ${verb} the referral: ${err.message}`)
+    }
+  }
 
   async function runSearch(event) {
     event.preventDefault()
@@ -197,7 +232,15 @@ export default function Admin() {
       )}
 
       <div className="admin-tabs">
-        {['overview', 'users', 'payments', 'recipes', 'promo', 'audit'].map(
+        {[
+          'overview',
+          'users',
+          'payments',
+          'recipes',
+          'referrals',
+          'promo',
+          'audit',
+        ].map(
           (item) => (
             <button
               key={item}
@@ -446,6 +489,73 @@ export default function Admin() {
               </tbody>
             </table>
           </div>
+        </section>
+      )}
+
+      {!loading && tab === 'referrals' && (
+        <section className="admin-panel">
+          <div className="admin-panel-head">
+            <h2>Referrals</h2>
+            <span>{referrals.length} records</span>
+          </div>
+          {referrals.length === 0 ? (
+            <p className="admin-empty">No referrals yet.</p>
+          ) : (
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Referrer</th>
+                    <th>Referred</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {referrals.map((referral) => (
+                    <tr key={referral.referred_uid}>
+                      <td>{dateLabel(referral.created_at)}</td>
+                      <td>{referral.referrer_email || referral.referrer_uid}</td>
+                      <td>
+                        {referral.referred_email || referral.referred_uid}
+                      </td>
+                      <td>
+                        <span className="admin-pill">
+                          {referral.status}
+                        </span>
+                      </td>
+                      <td>{referral.flagged_reason || '—'}</td>
+                      <td className="admin-actions">
+                        {referral.status !== 'QUALIFIED' &&
+                          referral.status !== 'VOIDED' && (
+                            <button
+                              type="button"
+                              className="button button--primary button--small"
+                              onClick={() =>
+                                handleReferral(referral, 'approve')
+                              }
+                            >
+                              Approve
+                            </button>
+                          )}
+                        {referral.status !== 'VOIDED' && (
+                          <button
+                            type="button"
+                            className="button button--secondary button--small"
+                            onClick={() => handleReferral(referral, 'void')}
+                          >
+                            Void
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       )}
 

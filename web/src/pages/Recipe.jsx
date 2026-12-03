@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { lookupRecipe } from '../api.js'
+import { getReferralSummary, lookupRecipe } from '../api.js'
 import GuidanceLinks from '../components/GuidanceLinks.jsx'
 import { clearRecipe, readRecipe, saveRecipe } from '../lib/recipeStore.js'
 import {
@@ -59,6 +59,7 @@ export default function Recipe() {
   const [loading, setLoading] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
+  const [badge, setBadge] = useState(null)
 
   const recipeId = params.get('id')
   const status = bundle?.status || 'paid'
@@ -85,6 +86,19 @@ export default function Recipe() {
       setBundle(null)
     }
   }, [bundle, user])
+
+  useEffect(() => {
+    if (!user) return
+    let active = true
+    getReferralSummary()
+      .then((data) => {
+        if (active) setBadge(data.badge)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [user])
 
   useEffect(() => {
     if (recipe || !recipeId || authLoading) return
@@ -182,6 +196,7 @@ export default function Recipe() {
         name: firstName,
         tailoredTo,
         free,
+        badge,
       })
     } finally {
       setDownloading(false)

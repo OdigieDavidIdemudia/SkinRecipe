@@ -24,6 +24,7 @@ import {
   readOnboarding,
   saveOnboarding,
 } from '../lib/onboarding.js'
+import { clearReferralCode, readReferralCode } from '../lib/referral.js'
 import { useAuth } from '../state/AuthContext.jsx'
 
 const STEPS = [
@@ -205,6 +206,7 @@ export default function Welcome() {
       routineBaseline,
       sunExposure,
       finishPreference,
+      referralCode: readReferralCode(),
     }
   }
 
@@ -240,6 +242,7 @@ export default function Welcome() {
         )
       }
       saveOnboarding(data)
+      clearReferralCode()
       if (user && data.name) updateDisplayName(data.name)
       navigate(next, { replace: true })
     } catch (error) {

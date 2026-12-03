@@ -113,6 +113,7 @@ export async function downloadRecipePdf({
   name,
   tailoredTo = [],
   free = false,
+  badge = null,
 }) {
   if (!recipe) return
   const { jsPDF } = await import('jspdf')
@@ -146,6 +147,13 @@ export async function downloadRecipePdf({
     writer.paragraph(`Tailored to you: ${tailoredTo.join(' · ')}`, {
       size: 8.5,
       color: ROSE,
+    })
+  }
+  if (badge?.title) {
+    writer.paragraph(`SkinRecipe badge: ${badge.title}`, {
+      size: 8.5,
+      color: BERRY,
+      style: 'bold',
     })
   }
   writer.rule()

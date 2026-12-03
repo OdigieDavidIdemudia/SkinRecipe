@@ -86,6 +86,7 @@ export function accountPayloadFromLocal(
     sun_exposure: data.sunExposure || null,
     finish_preference: data.finishPreference || null,
     brand_preferences: data.brandPreferences || [],
+    referral_code: data.referralCode || null,
     terms_version: termsVersion,
     privacy_version: privacyVersion,
     accepted,

@@ -8,6 +8,7 @@ import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 import {
   getGuestToken,
   getMyPromo,
+  getReferralSummary,
   initializePayment,
   previewBudget,
   saveScanEvent,
@@ -111,6 +112,7 @@ export default function Preview() {
   const [payError, setPayError] = useState('')
   const [pendingUnlock, setPendingUnlock] = useState(false)
   const [promo, setPromo] = useState(null)
+  const [referral, setReferral] = useState(null)
   const [humanLine, setHumanLine] = useState('')
   const unlockButtonRef = useRef(null)
   const savedScanRef = useRef('')
@@ -121,6 +123,11 @@ export default function Preview() {
     getMyPromo().then((data) => {
       if (active) setPromo(data)
     })
+    getReferralSummary()
+      .then((data) => {
+        if (active) setReferral(data)
+      })
+      .catch(() => {})
     return () => {
       active = false
     }
@@ -262,12 +269,37 @@ export default function Preview() {
 
   const freePromo =
     promo?.eligible ?? (promo != null && Number(promo.remaining) > 0)
+  const claimedRewards = (referral?.rewards || [])
+    .filter(
+      (reward) =>
+        reward.status === 'CLAIMED' && Number(reward.uses_remaining) > 0,
+    )
+    .sort(
+      (first, second) =>
+        (first.reward_type === 'free_recipe' ? 0 : 1) -
+          (second.reward_type === 'free_recipe' ? 0 : 1) ||
+        Number(second.amount_ngn) - Number(first.amount_ngn),
+    )
+  const bestReward = freePromo ? null : claimedRewards[0] || null
+  const rewardFree = bestReward?.reward_type === 'free_recipe'
+  const rewardDiscount =
+    bestReward?.reward_type === 'discount'
+      ? Number(bestReward.amount_ngn)
+      : 0
+  const unlockPrice = Math.max(0, 2000 - rewardDiscount)
+  const unclaimedRewards = (referral?.rewards || []).filter(
+    (reward) => reward.status === 'READY_TO_CLAIM',
+  )
   const unlockLabel =
     promo == null
       ? 'Open my routine'
       : freePromo
         ? 'Claim a free launch recipe'
-        : `Pay ${formatNaira(2000)} and open my routine`
+        : rewardFree
+          ? 'Use my free referral recipe'
+          : rewardDiscount
+            ? `Pay ${formatNaira(unlockPrice)} and open my routine`
+            : `Pay ${formatNaira(2000)} and open my routine`
 
   function requestUnlock() {
     if (firebaseEnabled && !user) {
@@ -490,6 +522,14 @@ export default function Preview() {
           <p>
             {freePromo ? (
               <>Your first launch recipe is free.</>
+            ) : rewardFree ? (
+              <>Your referral free recipe covers the unlock.</>
+            ) : rewardDiscount ? (
+              <>
+                Your <strong>{formatNaira(rewardDiscount)}</strong> referral
+                discount is applied. Pay{' '}
+                <strong>{formatNaira(unlockPrice)}</strong> to unlock.
+              </>
             ) : (
               <>
                 <strong>{formatNaira(2000)}</strong> unlocks your routine.
@@ -500,6 +540,12 @@ export default function Preview() {
           {freePromo ? (
             <p className="unlock-promo">
               <strong>{promo.remaining}</strong> free launch recipes left.
+            </p>
+          ) : unclaimedRewards.length ? (
+            <p className="form-hint">
+              You have {unclaimedRewards.length} referral reward
+              {unclaimedRewards.length > 1 ? 's' : ''} to claim on{' '}
+              <Link to="/recipes#referrals">your rewards page</Link>.
             </p>
           ) : (
             <p className="form-hint">Payment is secure.</p>

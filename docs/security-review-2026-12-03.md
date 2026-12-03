@@ -50,6 +50,15 @@ OWASP ZAP) against the live site before spending on paid traffic.
 - Admin requires a verified email on `SKINRECIPE_ADMIN_EMAILS`; admins cannot
   disable or delete their own account; views and mutations are written to
   `admin_audit`.
+- Referral codes are random and unique per account. Self-referrals are blocked
+  by UID and normalized email; sign-up IP and user-agent are hashed with a
+  private salt and used only to flag a same-device cluster for review. More
+  than five qualified referrals from one IP hash in 24 hours are held as
+  `PENDING_VERIFICATION`. Suspicious referrals are never auto-credited.
+- Referral rewards are capped at 10 qualified referrals, claimed once per
+  milestone, and reserved atomically during checkout so a reward cannot be
+  applied to two payments. Free rewards are consumed immediately; discounts are
+  consumed only after Paystack verification or a signed webhook.
 - Admin responses never include face photos. Only scan metadata is stored.
 - Uploads are limited by size and dimension and are decoded in memory. No image
   is written to disk or Neon.
@@ -72,7 +81,7 @@ OWASP ZAP) against the live site before spending on paid traffic.
 ## Verification performed
 
 ```powershell
-.venv\Scripts\python.exe -m pytest -q          # 81 passed
+.venv\Scripts\python.exe -m pytest -q          # 86 passed
 .venv\Scripts\python.exe -m pip_audit -r api\requirements.txt
 cd web; npm.cmd audit --omit=dev               # 0 vulnerabilities
 cd web; npm.cmd run build
@@ -82,6 +91,9 @@ cd web; npm.cmd run build
 
 - Rate limiting is in-process. It protects the single Render instance today; if
   the API scales horizontally, move the buckets to Redis/Upstash.
+- Vendor discount codes are generated and stored but cannot be enforced
+  single-use until the vendor checkout exists. Enforce redemption at that
+  integration and reconcile used codes before broad rollout.
 - Admin protection is Google/email verification plus the allowlist. Add MFA or
   Google Workspace policy for the two admin accounts.
 - The Paystack live webhook still needs to be saved in the Paystack dashboard:

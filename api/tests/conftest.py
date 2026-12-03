@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from api.app.config import get_settings
+from api.app.services import referrals
 from api.app.services.engine import budget
 
 SAMPLE = (
@@ -23,5 +24,7 @@ def sample_catalog(monkeypatch):
     settings = get_settings()
     monkeypatch.setattr(settings, "catalog_path", SAMPLE)
     budget.load_catalog.cache_clear()
+    referrals.reset_referrals()
     yield
+    referrals.reset_referrals()
     budget.load_catalog.cache_clear()

@@ -5,7 +5,7 @@ export default function Legal() {
         <h1>Privacy, terms and your data</h1>
         <p>How SkinRecipe handles your account, photos, skin profile and payments.</p>
         <p className="form-hint">
-          Effective 3 December 2026 · version 2026-12-03.3.
+          Effective 3 December 2026 · version 2026-12-03.4.
         </p>
       </div>
 
@@ -31,6 +31,11 @@ export default function Legal() {
               skin type, budget, sensitivities, irritation history, routine
               baseline, sun exposure, finish preference and brands you already
               use.
+            </li>
+            <li>
+              Referral details if you use a referral link: your referral code,
+              who invited you, a hashed sign-up IP and browser identifier,
+              referral status, milestone rewards and any vendor discount code.
             </li>
             <li>The face photos you submit for a scan.</li>
             <li>
@@ -78,6 +83,11 @@ export default function Legal() {
             <li>
               Consent and acceptance records are versioned and kept so we can
               show which version you accepted.
+            </li>
+            <li>
+              Referral links, status and reward records are kept until you
+              delete your account, except records needed to prevent fraud or
+              meet accounting obligations.
             </li>
           </ul>
 
@@ -220,6 +230,18 @@ export default function Legal() {
             The routine unlock is ₦2,000. The first 25 launch recipes are free.
             The recipe fee is separate from the product cost. Payments are
             processed by Paystack; we do not store your card details.
+          </p>
+
+          <h3>Referrals and rewards</h3>
+          <p>
+            Referral rewards are a limited promotional benefit, not cash. A
+            referral qualifies after the invited account saves a valid profile
+            and completes its first scan. We cap qualified referrals at 10 and
+            may hold or void referrals that look like self-referrals, duplicate
+            accounts or automated sign-ups. Rewards stack at the published
+            milestones, apply only to recipe unlocks, and cannot be exchanged
+            for cash. Partner discount codes are single-use, tied to the
+            milestone that generated them and subject to the vendor's terms.
           </p>
 
           <h3>Refunds</h3>

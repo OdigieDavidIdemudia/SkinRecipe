@@ -19,6 +19,7 @@ class ProfileSaveRequest(BaseModel):
     sun_exposure: str | None = None
     finish_preference: str | None = None
     brand_preferences: list[BrandPreference] = Field(default_factory=list)
+    referral_code: str | None = Field(default=None, max_length=16)
     terms_version: str = Field(min_length=1, max_length=40)
     privacy_version: str = Field(min_length=1, max_length=40)
     accepted: bool

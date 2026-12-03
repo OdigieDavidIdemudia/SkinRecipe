@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from ..auth import AuthUser, current_user
 from ..config import get_settings
 from ..services import admin as admin_service
+from ..services import referrals as referral_service
 from ..services.entitlements import promo_status, set_promo_limit
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
@@ -171,3 +172,44 @@ def audit(
     user: AuthUser = Depends(require_admin),
 ) -> dict[str, object]:
     return admin_service.audit(min(limit, 500))
+
+
+@router.get("/referrals")
+def referrals(
+    limit: int = 100,
+    offset: int = 0,
+    user: AuthUser = Depends(require_admin),
+) -> dict[str, object]:
+    return referral_service.list_referrals(min(limit, 500), max(offset, 0))
+
+
+@router.post("/referrals/{referred_uid}/approve")
+def approve_referral(
+    referred_uid: str,
+    user: AuthUser = Depends(require_admin),
+) -> dict[str, bool]:
+    if not referral_service.approve_referral(referred_uid):
+        raise HTTPException(status_code=404, detail="Referral not found.")
+    admin_service.log_admin_action(
+        admin_uid=user.uid,
+        admin_email=user.email,
+        action="approve_referral",
+        target_uid=referred_uid,
+    )
+    return {"ok": True}
+
+
+@router.post("/referrals/{referred_uid}/void")
+def void_referral(
+    referred_uid: str,
+    user: AuthUser = Depends(require_admin),
+) -> dict[str, bool]:
+    if not referral_service.void_referral(referred_uid):
+        raise HTTPException(status_code=404, detail="Referral not found.")
+    admin_service.log_admin_action(
+        admin_uid=user.uid,
+        admin_email=user.email,
+        action="void_referral",
+        target_uid=referred_uid,
+    )
+    return {"ok": True}
