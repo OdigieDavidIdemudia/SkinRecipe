@@ -4,7 +4,9 @@ export default function Legal() {
       <div className="page-header">
         <h1>Privacy, terms and your data</h1>
         <p>How SkinRecipe handles your account, photos, skin profile and payments.</p>
-        <p className="form-hint">Effective 3 December 2026.</p>
+        <p className="form-hint">
+          Effective 3 December 2026 · version 2026-12-03.2.
+        </p>
       </div>
 
       <div className="legal-copy">
@@ -32,7 +34,9 @@ export default function Legal() {
             <li>The face photos you submit for a scan.</li>
             <li>
               The reading from those photos: texture, pores, shine and dark
-              spots, plus the breakouts you tell us about.
+              spots, plus the breakouts you tell us about. We store the reading
+              as scan metadata even if you do not unlock a recipe, so we can
+              count scans and show your history.
             </li>
             <li>
               If you unlock a recipe: the recipe, payment reference and any
@@ -84,6 +88,15 @@ export default function Legal() {
             logs. Product data and images come from Open Beauty Facts.
           </p>
 
+          <h3>Admin access</h3>
+          <p>
+            Only allowlisted SkinRecipe admin accounts can access account,
+            payment and recipe records. Admin views of user records and
+            destructive actions are logged in an audit trail. Admins do not
+            have access to your face photos because the photos are deleted after
+            scoring.
+          </p>
+
           <h3>Cookies and analytics</h3>
           <p>
             We use only the storage needed to keep you signed in and to run the
@@ -93,12 +106,12 @@ export default function Legal() {
 
           <h3>Your choices</h3>
           <p>
-            You can ask for a copy or deletion of your data, and you can
-            withdraw consent. Email{' '}
+            You can delete individual recipes from My recipes, or ask for a copy
+            or deletion of your data, and you can withdraw consent. Email{' '}
             <a href="mailto:skinrecipe@gmail.com">skinrecipe@gmail.com</a> to
             make a request. Deleting your account removes your profile, readings
-            and recipes, except records we must keep for accounting or legal
-            reasons.
+            and recipes, except payment references we must keep for accounting
+            or legal reasons.
           </p>
         </section>
 
