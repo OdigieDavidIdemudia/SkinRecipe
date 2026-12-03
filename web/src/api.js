@@ -47,6 +47,7 @@ export async function previewBudget(
     routineBaseline,
     sunExposure,
     finishPreference,
+    brandPreferences,
     budget,
     scan,
   },
@@ -77,6 +78,7 @@ export async function previewBudget(
         routine_baseline: routineBaseline || null,
         sun_exposure: sunExposure || null,
         finish_preference: finishPreference || null,
+        brand_preferences: brandPreferences || [],
         budget_ngn: budget,
         include_products: includeProducts,
         scan: scanPayload,
@@ -256,6 +258,7 @@ export function initializePayment({
   routineBaseline,
   sunExposure,
   finishPreference,
+  brandPreferences,
   scan,
 }) {
   return postJson('/api/v1/payments/initialize', {
@@ -268,6 +271,7 @@ export function initializePayment({
     routine_baseline: routineBaseline || null,
     sun_exposure: sunExposure || null,
     finish_preference: finishPreference || null,
+    brand_preferences: brandPreferences || [],
     scan: routineScanPayload(scan),
   })
 }

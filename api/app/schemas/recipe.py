@@ -50,6 +50,11 @@ class ScanFusionResponse(BaseModel):
     used_views: list[str] = Field(default_factory=list)
 
 
+class BrandPreference(BaseModel):
+    brand: str = Field(min_length=1, max_length=80)
+    categories: list[str] = Field(default_factory=list)
+
+
 class BudgetRequest(BaseModel):
     skin_type: str | None = None
     concerns: list[str] = Field(default_factory=list)
@@ -58,6 +63,7 @@ class BudgetRequest(BaseModel):
     routine_baseline: str | None = None
     sun_exposure: str | None = None
     finish_preference: str | None = None
+    brand_preferences: list[BrandPreference] = Field(default_factory=list)
     budget_ngn: int = Field(ge=0, le=1_000_000)
     include_products: bool = False
     guest_session_token: str | None = None

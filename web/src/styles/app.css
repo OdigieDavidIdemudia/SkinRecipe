@@ -2999,6 +2999,17 @@ h3 {
   text-decoration: line-through;
 }
 
+.recipe-product-own {
+  align-self: center;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: right;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .recipe-totals {
   display: grid;
   gap: 8px;
@@ -3375,6 +3386,20 @@ h3 {
   background: var(--accent-soft);
   color: var(--ink);
   font-weight: 700;
+}
+
+.brand-block {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.brand-block strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
 }
 
 .onboarding-actions {

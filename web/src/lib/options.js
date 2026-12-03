@@ -132,6 +132,41 @@ export const FINISH_PREFERENCES = [
   },
 ]
 
+export const BRAND_CATEGORIES = [
+  { key: 'CAT_CLEANSER', label: 'Cleanser' },
+  { key: 'CAT_SCRUB_EXFOLIANT', label: 'Scrub / exfoliant' },
+  { key: 'CAT_TONER_ESSENCE', label: 'Toner / essence' },
+  { key: 'CAT_SERUM_TREATMENT', label: 'Serum / treatment' },
+  { key: 'CAT_MOISTURIZER', label: 'Moisturiser' },
+  { key: 'CAT_SUNSCREEN', label: 'Sunscreen' },
+  { key: 'CAT_SOAP_WASH', label: 'Bar soap / wash' },
+]
+
+export const CATALOG_BRANDS = [
+  { name: 'COSRX', categories: ['CAT_CLEANSER'] },
+  {
+    name: 'CeraVe',
+    categories: ['CAT_CLEANSER', 'CAT_MOISTURIZER', 'CAT_SERUM_TREATMENT'],
+  },
+  { name: 'Cetaphil', categories: ['CAT_CLEANSER', 'CAT_MOISTURIZER'] },
+  { name: 'Garnier', categories: ['CAT_SERUM_TREATMENT'] },
+  {
+    name: 'La Roche-Posay',
+    categories: ['CAT_SUNSCREEN', 'CAT_SERUM_TREATMENT'],
+  },
+  { name: 'NIVEA', categories: ['CAT_MOISTURIZER'] },
+  { name: 'Neutrogena', categories: ['CAT_MOISTURIZER'] },
+  { name: 'Nivea Sun', categories: ['CAT_SUNSCREEN'] },
+  { name: "Paula's Choice", categories: ['CAT_SERUM_TREATMENT'] },
+  { name: 'Simple', categories: ['CAT_CLEANSER', 'CAT_MOISTURIZER'] },
+  { name: 'The INKEY List', categories: ['CAT_CLEANSER'] },
+  {
+    name: 'The Ordinary',
+    categories: ['CAT_MOISTURIZER', 'CAT_SERUM_TREATMENT'],
+  },
+  { name: 'Vichy', categories: ['CAT_SERUM_TREATMENT'] },
+]
+
 export const SENSITIVITIES = [
   { key: 'fragrance', label: 'Fragrance' },
   { key: 'alcohol', label: 'Drying alcohol' },

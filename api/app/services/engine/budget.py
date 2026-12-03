@@ -222,6 +222,63 @@ def _texture_flags(product: Product) -> set[str]:
     return flags
 
 
+OWNED_SLOT_MAP = {
+    "CAT_CLEANSER": "cleanser",
+    "CAT_SOAP_WASH": "cleanser",
+    "CAT_MOISTURIZER": "moisturizer",
+    "CAT_SUNSCREEN": "sunscreen",
+    "CAT_SERUM_TREATMENT": "treatment",
+    "CAT_TONER_ESSENCE": "treatment",
+    "CAT_SCRUB_EXFOLIANT": "treatment",
+}
+OWNED_CATEGORY_LABELS = {
+    "CAT_CLEANSER": "cleanser",
+    "CAT_SOAP_WASH": "face wash",
+    "CAT_MOISTURIZER": "moisturiser",
+    "CAT_SUNSCREEN": "sunscreen",
+    "CAT_SERUM_TREATMENT": "serum",
+    "CAT_TONER_ESSENCE": "toner",
+    "CAT_SCRUB_EXFOLIANT": "scrub",
+}
+
+
+def _owned_products(
+    brand_preferences: list[dict[str, object]] | None,
+) -> dict[str, Product]:
+    owned: dict[str, Product] = {}
+    for preference in brand_preferences or []:
+        brand = str(preference.get("brand") or "").strip()
+        if not brand:
+            continue
+        for raw_category in preference.get("categories") or []:
+            category = str(raw_category).strip().upper()
+            slot = OWNED_SLOT_MAP.get(category)
+            if not slot or slot in owned:
+                continue
+            label = OWNED_CATEGORY_LABELS.get(category, "product")
+            owned[slot] = Product(
+                id=f"owned-{slot}-{brand.lower().replace(' ', '-')}",
+                name=f"Your {brand} {label}",
+                brand=brand,
+                category=slot,
+                active_ingredients=(),
+                suitable_skin_types=(),
+                target_concerns=(),
+                retail_price_ngn=0,
+                partner_discount_pct=0,
+                vendor="Your own",
+                in_stock=True,
+                spf=50 if slot == "sunscreen" else None,
+                usage="Use the product you already own.",
+                price_source=(
+                    "user_owned_scrub"
+                    if category == "CAT_SCRUB_EXFOLIANT"
+                    else "user_owned"
+                ),
+            )
+    return owned
+
+
 def _texture_penalty(
     product: Product,
     *,
@@ -451,9 +508,13 @@ def _select_required(
     lightweight: bool = False,
     dewy: bool = False,
     high_sun: bool = False,
+    owned: dict[str, Product] | None = None,
 ) -> tuple[list[Product] | None, str | None]:
     selected: list[Product] = []
     for category, label in REQUIRED_SLOTS:
+        if owned and category in owned:
+            selected.append(owned[category])
+            continue
         candidates = [
             product
             for product in catalog
@@ -780,6 +841,7 @@ def select_routine(
     routine_baseline: str | None = None,
     sun_exposure: str | None = None,
     finish_preference: str | None = None,
+    brand_preferences: list[dict[str, object]] | None = None,
     budget_ngn: int = 0,
     include_products: bool = False,
     scan: dict[str, object] | None = None,
@@ -813,10 +875,18 @@ def select_routine(
         triggers
         & {"harsh_soaps_strong_acids", "fragrance_or_random_products"}
     )
+    owned = _owned_products(brand_preferences)
     signals = derive_scan_signals(scan, normalized_skin, normalized_concerns)
     barrier_priority = signals.barrier_priority or consultation_barrier
     effective_skin = signals.reconciled_skin_type
     notes: list[str] = []
+    for slot, product in owned.items():
+        if slot == "treatment":
+            continue
+        notes.append(
+            f"You already own {product.name.removeprefix('Your ')}; we "
+            "didn't spend your budget replacing it."
+        )
     if high_sun:
         notes.append(
             "You're outdoors a lot, so choose a lightweight SPF 50+ and "
@@ -858,6 +928,7 @@ def select_routine(
         lightweight=lightweight,
         dewy=dewy,
         high_sun=high_sun,
+        owned=owned,
     )
     if required is None:
         slots = [
@@ -925,36 +996,52 @@ def select_routine(
     feasible = budget >= minimum
     shortfall = max(0, minimum - budget)
 
-    treatment_candidates = _treatment_candidates(
-        catalog,
-        effective_skin,
-        signals.goals,
-        required,
-        scan_goals=signals.scan_goals,
-        barrier_priority=barrier_priority,
-        avoid=avoid,
-        lightweight=lightweight,
-        dewy=dewy,
-        high_sun=high_sun,
-    )
-    cheapest_treatment = (
-        treatment_candidates[0][0] if treatment_candidates else None
-    )
-    treatment_threshold = (
-        minimum + _payable(cheapest_treatment)
-        if cheapest_treatment
-        else None
-    )
-
+    owned_treatment = owned.get("treatment")
     treatment: Product | None = None
-    if feasible:
-        affordable = [
-            product
-            for product, _, _ in treatment_candidates
-            if minimum + _payable(product) <= budget
-        ]
-        if affordable:
-            treatment = affordable[0]
+    treatment_candidates: list[tuple[Product, int, int]] = []
+
+    if owned_treatment is not None:
+        treatment = owned_treatment
+        treatment_threshold = minimum
+        if owned_treatment.price_source == "user_owned_scrub":
+            notes.append(
+                "You already use a scrub; keep it to 1–2 nights a week and "
+                "don't pair it with strong acids or retinoids."
+            )
+        else:
+            notes.append(
+                "You already use a treatment; we didn't spend your budget "
+                "replacing it."
+            )
+    else:
+        treatment_candidates = _treatment_candidates(
+            catalog,
+            effective_skin,
+            signals.goals,
+            required,
+            scan_goals=signals.scan_goals,
+            barrier_priority=barrier_priority,
+            avoid=avoid,
+            lightweight=lightweight,
+            dewy=dewy,
+            high_sun=high_sun,
+        )
+        cheapest_treatment = (
+            treatment_candidates[0][0] if treatment_candidates else None
+        )
+        treatment_threshold = (
+            minimum + _payable(cheapest_treatment)
+            if cheapest_treatment
+            else None
+        )
+        if feasible:
+            affordable = [
+                product
+                for product, _, _ in treatment_candidates
+                if minimum + _payable(product) <= budget
+            ]
+            if affordable:
+                treatment = affordable[0]
 
     total = minimum + (_payable(treatment) if treatment else 0)
     retail_total = retail_minimum + (

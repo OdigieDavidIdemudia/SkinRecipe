@@ -304,13 +304,17 @@ export default function Recipe() {
                   {product.brand} · {product.vendor}
                 </span>
               </div>
-              <div className="recipe-product-price">
-                {Number(product.retail_price_ngn) >
-                  Number(product.payable_price_ngn) && (
-                  <span>{formatNaira(product.retail_price_ngn)}</span>
-                )}
-                <strong>{formatNaira(product.payable_price_ngn)}</strong>
-              </div>
+              {product.price_source?.startsWith('user_owned') ? (
+                <span className="recipe-product-own">Using your own</span>
+              ) : (
+                <div className="recipe-product-price">
+                  {Number(product.retail_price_ngn) >
+                    Number(product.payable_price_ngn) && (
+                    <span>{formatNaira(product.retail_price_ngn)}</span>
+                  )}
+                  <strong>{formatNaira(product.payable_price_ngn)}</strong>
+                </div>
+              )}
             </li>
           ))}
         </ul>

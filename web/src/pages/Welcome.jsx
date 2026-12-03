@@ -4,6 +4,8 @@ import { ArrowRightIcon } from '../components/Icons.jsx'
 import { updateDisplayName } from '../lib/firebase.js'
 import {
   AGE_RANGES,
+  BRAND_CATEGORIES,
+  CATALOG_BRANDS,
   FINISH_PREFERENCES,
   GOALS,
   IRRITATION_TRIGGERS,
@@ -19,7 +21,15 @@ import {
 } from '../lib/onboarding.js'
 import { useAuth } from '../state/AuthContext.jsx'
 
-const STEPS = ['You', 'Skin', 'Reacts to', 'Routine', 'Sun', 'Finish']
+const STEPS = [
+  'You',
+  'Skin',
+  'Brands',
+  'Reacts to',
+  'Routine',
+  'Sun',
+  'Finish',
+]
 
 function toggleValue(current, key, exclusive) {
   if (exclusive && key === exclusive) {
@@ -46,6 +56,16 @@ export default function Welcome() {
   const [ageRange, setAgeRange] = useState(saved.ageRange || '')
   const [skinType, setSkinType] = useState(saved.skinType || '')
   const [budget, setBudget] = useState(saved.budget || '')
+  const [usesBrands, setUsesBrands] = useState(
+    saved.usesBrands || (saved.brandPreferences?.length ? 'yes' : ''),
+  )
+  const [brandPreferences, setBrandPreferences] = useState(
+    saved.brandPreferences || [],
+  )
+  const [customBrand, setCustomBrand] = useState(saved.customBrand || '')
+  const [customCategories, setCustomCategories] = useState(
+    saved.customCategories || [],
+  )
   const [irritationTriggers, setIrritationTriggers] = useState(
     saved.irritationTriggers || [],
   )
@@ -73,6 +93,51 @@ export default function Welcome() {
     if (!name && user?.name) setName(user.name)
   }, [name, user?.name])
 
+  function toggleBrand(name) {
+    setBrandPreferences((current) => {
+      if (current.some((item) => item.brand === name)) {
+        return current.filter((item) => item.brand !== name)
+      }
+      return [...current, { brand: name, categories: [] }]
+    })
+  }
+
+  function toggleBrandCategory(brand, category) {
+    setBrandPreferences((current) =>
+      current.map((item) =>
+        item.brand === brand
+          ? {
+              ...item,
+              categories: item.categories.includes(category)
+                ? item.categories.filter((key) => key !== category)
+                : [...item.categories, category],
+            }
+          : item,
+      ),
+    )
+  }
+
+  function toggleCustomCategory(category) {
+    setCustomCategories((current) =>
+      current.includes(category)
+        ? current.filter((key) => key !== category)
+        : [...current, category],
+    )
+  }
+
+  function selectedBrandPreferences() {
+    const list = brandPreferences.filter(
+      (item) => item.categories.length > 0,
+    )
+    if (customBrand.trim() && customCategories.length > 0) {
+      list.push({
+        brand: customBrand.trim(),
+        categories: customCategories,
+      })
+    }
+    return list
+  }
+
   function finish() {
     const data = {
       name: name.trim(),
@@ -80,6 +145,10 @@ export default function Welcome() {
       ageRange,
       skinType,
       budget,
+      usesBrands,
+      brandPreferences: selectedBrandPreferences(),
+      customBrand: customBrand.trim(),
+      customCategories,
       irritationTriggers,
       sensitivities,
       otherSensitivity: otherSensitivity.trim(),
@@ -102,6 +171,10 @@ export default function Welcome() {
       ageRange,
       skinType,
       budget,
+      usesBrands,
+      brandPreferences: selectedBrandPreferences(),
+      customBrand: customBrand.trim(),
+      customCategories,
       irritationTriggers,
       sensitivities,
       otherSensitivity: otherSensitivity.trim(),
@@ -264,6 +337,144 @@ export default function Welcome() {
 
         {step === 2 && (
           <>
+            <h1>Do you already use brands you like?</h1>
+            <p className="onboarding-lede">
+              We’ll keep what works and fill the gaps.
+            </p>
+            <div className="chip-grid">
+              <button
+                type="button"
+                className={`chip${usesBrands === 'yes' ? ' is-selected' : ''}`}
+                aria-pressed={usesBrands === 'yes'}
+                onClick={() => setUsesBrands('yes')}
+              >
+                Yes, I have brands I like
+              </button>
+              <button
+                type="button"
+                className={`chip${usesBrands === 'no' ? ' is-selected' : ''}`}
+                aria-pressed={usesBrands === 'no'}
+                onClick={() => {
+                  setUsesBrands('no')
+                  setBrandPreferences([])
+                  setCustomBrand('')
+                  setCustomCategories([])
+                }}
+              >
+                No, choose for me
+              </button>
+            </div>
+
+            {usesBrands === 'yes' && (
+              <>
+                <fieldset className="onboarding-group">
+                  <legend>Which brands?</legend>
+                  <p className="form-hint">
+                    Pick a brand, then the product types you already use.
+                  </p>
+                  <div className="chip-grid">
+                    {CATALOG_BRANDS.map((brand) => (
+                      <button
+                        key={brand.name}
+                        type="button"
+                        className={`chip${
+                          brandPreferences.some(
+                            (item) => item.brand === brand.name,
+                          )
+                            ? ' is-selected'
+                            : ''
+                        }`}
+                        aria-pressed={brandPreferences.some(
+                          (item) => item.brand === brand.name,
+                        )}
+                        onClick={() => toggleBrand(brand.name)}
+                      >
+                        {brand.name}
+                      </button>
+                    ))}
+                  </div>
+
+                  {brandPreferences.map((preference) => {
+                    const brand = CATALOG_BRANDS.find(
+                      (item) => item.name === preference.brand,
+                    )
+                    if (!brand) return null
+                    return (
+                      <div className="brand-block" key={preference.brand}>
+                        <strong>{preference.brand}</strong>
+                        <div className="chip-grid">
+                          {BRAND_CATEGORIES.filter((category) =>
+                            brand.categories.includes(category.key),
+                          ).map((category) => (
+                            <button
+                              key={category.key}
+                              type="button"
+                              className={`chip${
+                                preference.categories.includes(category.key)
+                                  ? ' is-selected'
+                                  : ''
+                              }`}
+                              aria-pressed={preference.categories.includes(
+                                category.key,
+                              )}
+                              onClick={() =>
+                                toggleBrandCategory(
+                                  preference.brand,
+                                  category.key,
+                                )
+                              }
+                            >
+                              {category.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </fieldset>
+
+                <fieldset className="onboarding-group">
+                  <legend>Other brand</legend>
+                  <p className="form-hint">
+                    Type a brand we don’t list and pick the product types.
+                  </p>
+                  <label className="field">
+                    <span>Brand name</span>
+                    <input
+                      value={customBrand}
+                      onChange={(event) => setCustomBrand(event.target.value)}
+                      placeholder="e.g. a local brand"
+                    />
+                  </label>
+                  {customBrand.trim() && (
+                    <div className="chip-grid">
+                      {BRAND_CATEGORIES.map((category) => (
+                        <button
+                          key={category.key}
+                          type="button"
+                          className={`chip${
+                            customCategories.includes(category.key)
+                              ? ' is-selected'
+                              : ''
+                          }`}
+                          aria-pressed={customCategories.includes(
+                            category.key,
+                          )}
+                          onClick={() => toggleCustomCategory(category.key)}
+                        >
+                          {category.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </fieldset>
+              </>
+            )}
+          </>
+        )}
+
+        {step === 3 && (
+          <>
             <h1>Has anything ever irritated your skin?</h1>
             <p className="onboarding-lede">
               Pick anything that has caused itching, burning, peeling or bad
@@ -323,7 +534,7 @@ export default function Welcome() {
           </>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <>
             <h1>What does your routine look like now?</h1>
             <p className="onboarding-lede">
@@ -345,7 +556,7 @@ export default function Welcome() {
           </>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <>
             <h1>How much sun do you get?</h1>
             <p className="onboarding-lede">
@@ -367,7 +578,7 @@ export default function Welcome() {
           </>
         )}
 
-        {step === 5 && (
+        {step === 6 && (
           <>
             <h1>How do you like products to feel?</h1>
             <p className="onboarding-lede">

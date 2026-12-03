@@ -150,6 +150,10 @@ export default function Preview() {
             sunExposure: profile?.sunExposure || onboarding.sunExposure || '',
             finishPreference:
               profile?.finishPreference || onboarding.finishPreference || '',
+            brandPreferences:
+              profile?.brandPreferences ||
+              onboarding.brandPreferences ||
+              [],
             budget,
             scan: result,
           },
@@ -174,11 +178,13 @@ export default function Preview() {
   }, [
     budget,
     budgetRefresh,
+    onboarding.brandPreferences,
     onboarding.finishPreference,
     onboarding.irritationTriggers,
     onboarding.routineBaseline,
     onboarding.sensitivities,
     onboarding.sunExposure,
+    profile?.brandPreferences,
     profile?.finishPreference,
     profile?.irritationTriggers,
     profile?.routineBaseline,
@@ -281,6 +287,8 @@ export default function Preview() {
         sunExposure: profile?.sunExposure || onboarding.sunExposure || '',
         finishPreference:
           profile?.finishPreference || onboarding.finishPreference || '',
+        brandPreferences:
+          profile?.brandPreferences || onboarding.brandPreferences || [],
         scan: result,
       })
       if (data.status === 'free' || data.status === 'demo') {

@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from .recipe import ScanSummary
+from .recipe import BrandPreference, ScanSummary
 
 
 class PaymentInitializeRequest(BaseModel):
@@ -12,6 +12,7 @@ class PaymentInitializeRequest(BaseModel):
     routine_baseline: str | None = None
     sun_exposure: str | None = None
     finish_preference: str | None = None
+    brand_preferences: list[BrandPreference] = Field(default_factory=list)
     scan: ScanSummary | None = None
     guest_token: str | None = Field(default=None, max_length=128)
 

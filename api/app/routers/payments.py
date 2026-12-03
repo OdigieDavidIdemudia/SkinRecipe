@@ -43,6 +43,9 @@ def _routine_for(payload: PaymentInitializeRequest) -> dict[str, object]:
         routine_baseline=payload.routine_baseline,
         sun_exposure=payload.sun_exposure,
         finish_preference=payload.finish_preference,
+        brand_preferences=[
+            item.model_dump() for item in payload.brand_preferences
+        ],
         budget_ngn=payload.budget_ngn,
         include_products=True,
         scan=payload.scan.model_dump() if payload.scan else None,

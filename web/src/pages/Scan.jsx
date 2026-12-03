@@ -66,6 +66,8 @@ export default function Scan() {
       budget,
       irritationTriggers:
         profile.irritationTriggers || savedProfile.irritationTriggers || [],
+      brandPreferences:
+        profile.brandPreferences || savedProfile.brandPreferences || [],
       sensitivities:
         profile.sensitivities || savedProfile.sensitivities || [],
       otherSensitivity:
