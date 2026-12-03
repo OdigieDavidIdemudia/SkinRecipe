@@ -20,7 +20,7 @@ def clean_store():
 
 def as_user(uid: str = "account-user", email: str = "user@example.com") -> None:
     app.dependency_overrides[current_user] = lambda: AuthUser(
-        uid=uid, email=email, name="Ada"
+        uid=uid, email=email, name="Ada", email_verified=True
     )
 
 

@@ -12,7 +12,11 @@ settings = get_settings()
 
 def require_admin(user: AuthUser = Depends(current_user)) -> AuthUser:
     email = (user.email or "").strip().lower()
-    if not email or email not in settings.admin_email_list:
+    if (
+        not user.email_verified
+        or not email
+        or email not in settings.admin_email_list
+    ):
         raise HTTPException(status_code=403, detail="Admin access required.")
     return user
 
