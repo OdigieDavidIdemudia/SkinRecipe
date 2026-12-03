@@ -1,1 +1,1 @@
-"""FastAPI application for Skin Recipe."""
+"""FastAPI application for SkinRecipe."""

@@ -1,4 +1,4 @@
-# Skin Recipe
+# SkinRecipe
 
 **Skin, read in daylight.** A free three-angle reading of texture, pores, shine
 and dark spots; ₦2,000 unlocks a morning and night routine built from in-stock

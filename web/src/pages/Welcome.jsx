@@ -212,7 +212,7 @@ export default function Welcome() {
       return
     }
     if (ageRange === 'Under 18') {
-      setTermsError('You must be 18 or older to use Skin Recipe.')
+      setTermsError('You must be 18 or older to use SkinRecipe.')
       return
     }
     setSaving(true)

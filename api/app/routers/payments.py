@@ -140,7 +140,7 @@ def initialize(
                 metadata={
                     "recipe_id": recipe_id,
                     "firebase_uid": user.uid,
-                    "product": "Skin Recipe routine",
+                    "product": "SkinRecipe routine",
                 },
             )
         except paystack.PaystackError as error:

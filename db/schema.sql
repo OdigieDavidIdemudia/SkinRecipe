@@ -1,4 +1,4 @@
--- Neon / PostgreSQL schema for the Skin Recipe MVP.
+-- Neon / PostgreSQL schema for the SkinRecipe MVP.
 -- Run this once against the Neon branch used by the API.
 
 create table if not exists users (

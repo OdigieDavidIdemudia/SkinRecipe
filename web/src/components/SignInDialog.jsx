@@ -13,7 +13,7 @@ export default function SignInDialog({
   open,
   onOpenChange,
   onSignedIn,
-  title = 'Sign in to Skin Recipe',
+  title = 'Sign in to SkinRecipe',
   description = 'Continue with Google or your email.',
   signInLabel = 'Sign in',
   signUpLabel = 'Create account',

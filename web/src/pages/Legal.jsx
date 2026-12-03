@@ -3,7 +3,7 @@ export default function Legal() {
     <div className="container">
       <div className="page-header">
         <h1>Privacy, terms and your data</h1>
-        <p>How Skin Recipe handles your account, photos, skin profile and payments.</p>
+        <p>How SkinRecipe handles your account, photos, skin profile and payments.</p>
         <p className="form-hint">Effective 3 December 2026.</p>
       </div>
 
@@ -13,7 +13,7 @@ export default function Legal() {
 
           <h3>Who we are</h3>
           <p>
-            Skin Recipe is a trading name of <strong>David Odigie</strong>, a
+            SkinRecipe is a trading name of <strong>David Odigie</strong>, a
             sole trader in Lagos State, Nigeria. You can contact us at{' '}
             <a href="mailto:skinrecipe@gmail.com">skinrecipe@gmail.com</a> or{' '}
             <a href="tel:+2349013274980">0901 327 4980</a>.
@@ -54,7 +54,7 @@ export default function Legal() {
 
           <h3>Your account and profile</h3>
           <p>
-            You need a Skin Recipe account to scan. Your profile is stored with
+            You need a SkinRecipe account to scan. Your profile is stored with
             your account so it can follow you across devices. You can edit your
             profile from the scan page.
           </p>
@@ -131,7 +131,7 @@ export default function Legal() {
 
           <h3>Eligibility and account</h3>
           <p>
-            You must be 18 or older to use Skin Recipe. You need an account to
+            You must be 18 or older to use SkinRecipe. You need an account to
             scan. You can sign in with Google or create an account with your
             email and password. Keep your login details private; you are
             responsible for activity on your account.
@@ -147,7 +147,7 @@ export default function Legal() {
 
           <h3>What this is</h3>
           <p>
-            Skin Recipe provides cosmetic guidance: a skin reading and a
+            SkinRecipe provides cosmetic guidance: a skin reading and a
             suggested routine. It is not medical advice, a diagnosis or a
             treatment plan.
           </p>
@@ -218,7 +218,7 @@ export default function Legal() {
 
           <h3>Products and vendors</h3>
           <p>
-            Skin Recipe recommends products; it does not sell them directly. The
+            SkinRecipe recommends products; it does not sell them directly. The
             vendor handles the sale, delivery, returns and product refunds.
             Product prices are estimates and can change. Always check the pack,
             the final price and the delivery charge with the vendor, and
@@ -252,7 +252,7 @@ export default function Legal() {
           <h3>Liability and governing law</h3>
           <p>
             These Terms are governed by the laws of the Federal Republic of
-            Nigeria. To the extent permitted by law, Skin Recipe is not liable
+            Nigeria. To the extent permitted by law, SkinRecipe is not liable
             for decisions made from the reading, for vendor products, or for
             reactions to products you choose to use.
           </p>
@@ -260,7 +260,7 @@ export default function Legal() {
           <h3>Contact</h3>
           <p>
             Questions about these Terms or your data? Contact David Odigie,
-            trading as Skin Recipe, at{' '}
+            trading as SkinRecipe, at{' '}
             <a href="mailto:skinrecipe@gmail.com">skinrecipe@gmail.com</a> or{' '}
             <a href="tel:+2349013274980">0901 327 4980</a>. Business location:
             Lagos State, Nigeria.

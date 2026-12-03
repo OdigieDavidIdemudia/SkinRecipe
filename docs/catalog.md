@@ -8,7 +8,7 @@ Facts URLs; the app loads them lazily.
 
 - **Product data:** [Open Beauty Facts](https://world.openbeautyfacts.org/)
   (ODbL). Barcodes, brands, product names, INCI and front images come from OBF.
-- **Editorial fields:** Skin Recipe adds the category, skin-type suitability,
+- **Editorial fields:** SkinRecipe adds the category, skin-type suitability,
   concern mapping, usage, vendor and NGN price.
 - **Prices:** indicative NGN seeds (`price_source: indicative_ngn_2026-12`) until
   a vendor price/stock feed is connected. The UI labels them as indicative.

@@ -1,4 +1,4 @@
-"""Build the Skin Recipe catalogue from real Open Beauty Facts products.
+"""Build the SkinRecipe catalogue from real Open Beauty Facts products.
 
 The catalogue is a static JSON file: no database, no image files. It keeps the
 fields the routine engine needs plus the OBF barcode, image URL and INCI for
@@ -25,7 +25,7 @@ PRICE_SOURCE = "indicative_ngn_2026-12"
 LAST_VERIFIED = "2026-12-02"
 
 # Curated set: real products, real barcodes, real OBF records. The price, vendor
-# and suitability are Skin Recipe editorial fields, not OBF data.
+# and suitability are SkinRecipe editorial fields, not OBF data.
 PRODUCTS = [
     {
         "barcode": "3337875597180",

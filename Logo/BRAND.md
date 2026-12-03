@@ -1,4 +1,4 @@
-# Skin Recipe brand mark
+# SkinRecipe brand mark
 
 ## Files
 
@@ -30,7 +30,7 @@ Below those sizes the whisk and fine petals stop being legible.
 ## Allowed use
 
 - On the cream `#F7F1E7` surface and other light, calm backgrounds.
-- In the site header at 32–40 px, paired with the live “Skin Recipe” wordmark.
+- In the site header at 32–40 px, paired with the live “SkinRecipe” wordmark.
 - As the favicon and app icon.
 - On the exported recipe PDF, with the clear space above.
 

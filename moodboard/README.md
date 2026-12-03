@@ -1,6 +1,6 @@
 # Direction 02 — Daylight Clinic
 
-A visual direction board for Skin Recipe. This is a design document, not the
+A visual direction board for SkinRecipe. This is a design document, not the
 product.
 
 ## View it

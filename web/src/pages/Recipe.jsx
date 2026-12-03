@@ -195,7 +195,7 @@ export default function Recipe() {
           <p className="recipe-kicker">
             {free ? 'Free launch recipe' : 'Your unlocked routine'}
           </p>
-          <h1>Your Skin Recipe</h1>
+          <h1>Your SkinRecipe</h1>
           <p className="recipe-lede">
             Built for{' '}
             {SKIN_LABELS[recipe.reconciled_skin_type] ||

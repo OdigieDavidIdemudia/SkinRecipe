@@ -120,13 +120,13 @@ export async function downloadRecipePdf({
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(14)
   doc.setTextColor(...BERRY)
-  doc.text('Skin Recipe', 33, writer.y + 4)
+  doc.text('SkinRecipe', 33, writer.y + 4)
   writer.y += 17
 
   doc.setFont('helvetica', 'bolditalic')
   doc.setFontSize(24)
   doc.setTextColor(...BERRY)
-  doc.text('Your Skin Recipe', writer.margin, writer.y)
+  doc.text('Your SkinRecipe', writer.margin, writer.y)
   writer.y += 10
 
   writer.paragraph(
@@ -253,7 +253,7 @@ export async function downloadRecipePdf({
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(7.5)
     doc.setTextColor(...MUTED)
-    doc.text(`Skin Recipe · ${page} of ${pages}`, 16, 287)
+    doc.text(`SkinRecipe · ${page} of ${pages}`, 16, 287)
   }
 
   doc.save('skin-recipe.pdf')

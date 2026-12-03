@@ -2,7 +2,7 @@
   "$schema": "design-project-profile-v1",
   "profileVersion": "1.0.0",
   "project": {
-    "name": "Skin Recipe",
+    "name": "SkinRecipe",
     "oneLine": "Scan your face, set a budget, and get a skincare routine you can buy in Nigeria.",
     "repository": "",
     "profileDate": "2026-12-01"
@@ -155,7 +155,7 @@
     },
     "logo": {
       "mark": "",
-      "wordmark": "Skin Recipe set in Newsreader 600",
+      "wordmark": "SkinRecipe set in Newsreader 600",
       "oneColourFallback": "ink only"
     },
     "radiusScale": [

@@ -40,7 +40,7 @@ export default function SiteFooter() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 Skin Recipe</span>
+          <span>© 2026 SkinRecipe</span>
           <span>Made in Nigeria.</span>
         </div>
       </div>

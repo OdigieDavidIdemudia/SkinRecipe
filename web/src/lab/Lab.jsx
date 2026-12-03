@@ -1819,7 +1819,7 @@ export default function Lab() {
 
   function downloadSession() {
     const payload = {
-      app: 'Skin Recipe Scan Lab',
+      app: 'SkinRecipe Scan Lab',
       exported_at: new Date().toISOString(),
       engine: settings,
       photo_note: includePhotos
@@ -1878,7 +1878,7 @@ export default function Lab() {
     <div className="lab">
       <header className="lab-head">
         <div>
-          <p className="lab-kicker">Skin Recipe · internal tool</p>
+          <p className="lab-kicker">SkinRecipe · internal tool</p>
           <h1>Scan Lab</h1>
           <p className="lab-lede">
             One tap opens the camera for the three-angle scan: front, turn left,

@@ -1,7 +1,7 @@
 {
   "document_type": "skin_recipe_engine_spec_detailed",
   "engine": {
-    "name": "Skin Recipe Core Engine",
+    "name": "SkinRecipe Core Engine",
     "version": "1.1.0-mvp",
     "description": "Complete algorithmic specification for facial texture diagnostics, skin type reconciliation, budget-constrained routine synthesis, ingredient conflict resolution, timeline projection, .ics schedule generation, and discount/rebate commerce calculation."
   },
@@ -227,22 +227,22 @@
       "timezone_handling": "User local timezone or WAT (Africa/Lagos, UTC+1) default",
       "scheduled_events": [
         {
-          "summary": "Skin Recipe \u2014 AM Routine",
+          "summary": "SkinRecipe \u2014 AM Routine",
           "frequency": "DAILY",
           "default_time": "07:30"
         },
         {
-          "summary": "Skin Recipe \u2014 PM Routine",
+          "summary": "SkinRecipe \u2014 PM Routine",
           "frequency": "DAILY",
           "default_time": "21:30"
         },
         {
-          "summary": "Skin Recipe \u2014 Weekly Skin Check-In",
+          "summary": "SkinRecipe \u2014 Weekly Skin Check-In",
           "frequency": "WEEKLY",
           "interval_days": 7
         },
         {
-          "summary": "Skin Recipe \u2014 Earliest Expected Results Milestone",
+          "summary": "SkinRecipe \u2014 Earliest Expected Results Milestone",
           "frequency": "ONCE",
           "offset_days_from_start": "earliest_visible_results_days"
         }

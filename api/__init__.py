@@ -1,1 +1,1 @@
-"""Skin Recipe API package."""
+"""SkinRecipe API package."""

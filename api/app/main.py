@@ -9,7 +9,7 @@ settings = get_settings()
 app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
-    description="Guest-first facial scan and skincare routine API for Skin Recipe.",
+    description="Guest-first facial scan and skincare routine API for SkinRecipe.",
 )
 
 app.add_middleware(

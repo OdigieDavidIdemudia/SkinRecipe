@@ -168,13 +168,13 @@ def summarise(path: Path, target: float) -> int:
         print(f"ERROR: could not read {path}: {exc}")
         return 1
 
-    if payload.get("app") != "Skin Recipe Scan Lab":
-        print("ERROR: this is not a Skin Recipe Scan Lab export.")
+    if payload.get("app") != "SkinRecipe Scan Lab":
+        print("ERROR: this is not a SkinRecipe Scan Lab export.")
         return 1
 
     entries = payload.get("entries") or []
     engine = payload.get("engine") or {}
-    print("Skin Recipe Scan Lab session")
+    print("SkinRecipe Scan Lab session")
     print(f"file:      {path.name}")
     print(f"exported:  {payload.get('exported_at', 'unknown')}")
     print(

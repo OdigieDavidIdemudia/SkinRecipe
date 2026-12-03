@@ -8,7 +8,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    app_name: str = "Skin Recipe API"
+    app_name: str = "SkinRecipe API"
     environment: str = "local"
 
     model_path: Path = REPO_ROOT / "api" / "models" / "face_landmarker.task"

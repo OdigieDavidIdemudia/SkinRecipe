@@ -30,7 +30,7 @@ def save_profile(
     if payload.age_range == "Under 18":
         raise HTTPException(
             status_code=400,
-            detail="You must be 18 or older to use Skin Recipe.",
+            detail="You must be 18 or older to use SkinRecipe.",
         )
     email = (user.email or "").strip()
     if not email:

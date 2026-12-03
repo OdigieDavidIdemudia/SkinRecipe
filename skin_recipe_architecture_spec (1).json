@@ -1,10 +1,10 @@
 {
   "document_type": "system_architecture_spec",
   "project": {
-    "name": "Skin Recipe",
+    "name": "SkinRecipe",
     "version": "1.0.0-mvp",
     "target_market": "Nigeria (NGN)",
-    "description": "System infrastructure, tech stack, database schema, authentication flow, and API contracts for Skin Recipe."
+    "description": "System infrastructure, tech stack, database schema, authentication flow, and API contracts for SkinRecipe."
   },
   "tech_stack": {
     "frontend": {
