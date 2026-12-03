@@ -81,7 +81,7 @@ OWASP ZAP) against the live site before spending on paid traffic.
 ## Verification performed
 
 ```powershell
-.venv\Scripts\python.exe -m pytest -q          # 86 passed
+.venv\Scripts\python.exe -m pytest -q          # 87 passed
 .venv\Scripts\python.exe -m pip_audit -r api\requirements.txt
 cd web; npm.cmd audit --omit=dev               # 0 vulnerabilities
 cd web; npm.cmd run build

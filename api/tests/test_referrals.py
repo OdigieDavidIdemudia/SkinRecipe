@@ -215,6 +215,37 @@ def test_claimed_discount_is_applied_to_checkout(
     assert stored["amount_ngn"] == 1500
 
 
+def test_admin_can_approve_and_void_a_referral() -> None:
+    client = TestClient(app)
+    create_profile(client, "referrer-5", "referrer5@example.com", network=20)
+    code = referral_code_for(client, "referrer-5", "referrer5@example.com")
+    create_profile(
+        client,
+        "referred-20",
+        "referred20@example.com",
+        referral_code=code,
+        network=21,
+    )
+
+    as_user("admin-1", settings.admin_emails.split(",")[0])
+    listed = client.get("/api/v1/admin/referrals")
+    assert listed.status_code == 200, listed.text
+    assert listed.json()["total"] == 1
+
+    approved = client.post(
+        "/api/v1/admin/referrals/referred-20/approve"
+    )
+    assert approved.status_code == 200, approved.text
+    as_user("referrer-5", "referrer5@example.com")
+    assert client.get("/api/v1/referrals/me").json()["qualified"] == 1
+
+    as_user("admin-1", settings.admin_emails.split(",")[0])
+    voided = client.post("/api/v1/admin/referrals/referred-20/void")
+    assert voided.status_code == 200, voided.text
+    as_user("referrer-5", "referrer5@example.com")
+    assert client.get("/api/v1/referrals/me").json()["qualified"] == 0
+
+
 def test_six_referrals_unlock_a_free_recipe(monkeypatch) -> None:
     monkeypatch.setattr(settings, "promo_free_slots", 0)
     client = TestClient(app)
