@@ -259,6 +259,7 @@ export function initializePayment({
   sunExposure,
   finishPreference,
   brandPreferences,
+  humanLine,
   scan,
 }) {
   return postJson('/api/v1/payments/initialize', {
@@ -272,6 +273,7 @@ export function initializePayment({
     sun_exposure: sunExposure || null,
     finish_preference: finishPreference || null,
     brand_preferences: brandPreferences || [],
+    human_line: humanLine || null,
     scan: routineScanPayload(scan),
   })
 }
@@ -360,3 +362,77 @@ export async function saveAccountProfile(payload) {
   }
   return data
 }
+
+export function saveScanEvent({ scanId, scan }) {
+  return postJson('/api/v1/account/scans', {
+    scan_id: scanId,
+    scan,
+  })
+}
+
+export async function getMyRecipes() {
+  const response = await fetch(apiUrl('/api/v1/account/recipes'), {
+    headers: await authHeaders(),
+  })
+  if (!response.ok) throw new Error('We could not load your recipes.')
+  return response.json()
+}
+
+export async function deleteMyRecipe(recipeId) {
+  const response = await fetch(
+    apiUrl(`/api/v1/account/recipes/${encodeURIComponent(recipeId)}`),
+    { method: 'DELETE', headers: await authHeaders() },
+  )
+  if (!response.ok) throw new Error('We could not delete that recipe.')
+  return response.json()
+}
+
+async function adminRequest(path, options = {}) {
+  let response
+  try {
+    response = await fetch(apiUrl(`/api/v1/admin${path}`), {
+      ...options,
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(await authHeaders()),
+        ...(options.headers || {}),
+      },
+    })
+  } catch {
+    throw new Error('We could not reach the admin service.')
+  }
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    const detail = data?.detail
+    throw new Error(
+      typeof detail === 'string'
+        ? detail
+        : detail?.message || 'Admin request failed.',
+    )
+  }
+  return data
+}
+
+export const getAdminMe = () => adminRequest('/me')
+export const getAdminSummary = () => adminRequest('/summary')
+export const getAdminUsers = (search = '', offset = 0) =>
+  adminRequest(
+    `/users?search=${encodeURIComponent(search)}&limit=50&offset=${offset}`,
+  )
+export const getAdminUser = (uid) =>
+  adminRequest(`/users/${encodeURIComponent(uid)}`)
+export const setAdminUserDisabled = (uid, disabled) =>
+  adminRequest(`/users/${encodeURIComponent(uid)}/${disabled ? 'disable' : 'enable'}`, {
+    method: 'POST',
+  })
+export const deleteAdminUser = (uid) =>
+  adminRequest(`/users/${encodeURIComponent(uid)}`, { method: 'DELETE' })
+export const getAdminPayments = () => adminRequest('/payments?limit=100')
+export const getAdminRecipes = () => adminRequest('/recipes?limit=100')
+export const getAdminPromo = () => adminRequest('/promo')
+export const updateAdminPromo = (total) =>
+  adminRequest('/promo', {
+    method: 'PUT',
+    body: JSON.stringify({ total }),
+  })
+export const getAdminAudit = () => adminRequest('/audit?limit=100')

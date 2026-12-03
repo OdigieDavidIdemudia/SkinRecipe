@@ -35,6 +35,7 @@ create table if not exists users (
     terms_accepted_at timestamptz,
     privacy_version text,
     privacy_accepted_at timestamptz,
+    disabled_at timestamptz,
     created_at timestamptz not null default now(),
     last_seen_at timestamptz not null default now()
 );
@@ -45,6 +46,32 @@ alter table users add column if not exists terms_version text;
 alter table users add column if not exists terms_accepted_at timestamptz;
 alter table users add column if not exists privacy_version text;
 alter table users add column if not exists privacy_accepted_at timestamptz;
+alter table users add column if not exists disabled_at timestamptz;
+
+create table if not exists scans (
+    scan_id uuid primary key,
+    firebase_uid text not null,
+    email text,
+    texture_score integer,
+    pore_visibility text,
+    payload jsonb not null,
+    created_at timestamptz not null default now()
+);
+
+create table if not exists app_settings (
+    key text primary key,
+    value jsonb not null
+);
+
+create table if not exists admin_audit (
+    id bigserial primary key,
+    admin_uid text not null,
+    admin_email text,
+    action text not null,
+    target_uid text,
+    detail jsonb,
+    created_at timestamptz not null default now()
+);
 
 create table if not exists promo_claims (
     firebase_uid text primary key,
@@ -61,20 +88,24 @@ create table if not exists recipes (
     amount_ngn integer not null,
     payload jsonb not null,
     created_at timestamptz not null default now(),
-    paid_at timestamptz
+    paid_at timestamptz,
+    deleted_at timestamptz
 );
+
+alter table recipes add column if not exists deleted_at timestamptz;
 
 create index if not exists recipes_firebase_uid_idx
     on recipes (firebase_uid);
 """
 
-_lock = threading.Lock()
+_lock = threading.RLock()
 _schema_ready = False
 _schema_lock = threading.Lock()
 _memory_users: dict[str, dict[str, object]] = {}
 _memory_promo: set[str] = set()
 _memory_recipes: dict[str, dict[str, object]] = {}
 _memory_refs: dict[str, str] = {}
+_memory_scans: dict[str, dict[str, object]] = {}
 
 
 def _db_enabled() -> bool:
@@ -215,7 +246,8 @@ def get_account_profile(firebase_uid: str) -> dict[str, object] | None:
         row = connection.execute(
             """
             select profile, onboarding_completed_at, terms_version,
-                   terms_accepted_at, privacy_version, privacy_accepted_at
+                   terms_accepted_at, privacy_version, privacy_accepted_at,
+                   disabled_at
             from users
             where firebase_uid = %s
             """,
@@ -235,7 +267,53 @@ def get_account_profile(firebase_uid: str) -> dict[str, object] | None:
             "terms_accepted_at": row[3].isoformat() if row[3] else None,
             "privacy_version": row[4],
             "privacy_accepted_at": row[5].isoformat() if row[5] else None,
+            "disabled_at": row[6].isoformat() if row[6] else None,
         }
+
+
+def _promo_limit(connection=None) -> int:
+    fallback = max(0, settings.promo_free_slots)
+    if not _db_enabled():
+        return fallback
+    if connection is None:
+        with _connect() as connection:
+            return _promo_limit(connection)
+    row = connection.execute(
+        "select value from app_settings where key = 'promo_free_slots'"
+    ).fetchone()
+    if row:
+        value = row[0]
+        if isinstance(value, str):
+            value = json.loads(value)
+        try:
+            return max(0, int(value))
+        except (TypeError, ValueError):
+            return fallback
+    connection.execute(
+        """
+        insert into app_settings (key, value)
+        values ('promo_free_slots', %s::jsonb)
+        on conflict (key) do nothing
+        """,
+        (json.dumps(fallback),),
+    )
+    return fallback
+
+
+def set_promo_limit(total: int) -> dict[str, int]:
+    total = max(0, int(total))
+    if _db_enabled():
+        with _connect() as connection:
+            _ensure_schema(connection)
+            connection.execute(
+                """
+                insert into app_settings (key, value)
+                values ('promo_free_slots', %s::jsonb)
+                on conflict (key) do update set value = excluded.value
+                """,
+                (json.dumps(total),),
+            )
+    return promo_status()
 
 
 def claim_promo(firebase_uid: str) -> tuple[bool, int]:
@@ -244,8 +322,8 @@ def claim_promo(firebase_uid: str) -> tuple[bool, int]:
     Returns ``(entitled, remaining)``. An account that already claimed keeps
     the entitlement even after the counter reaches zero.
     """
-    total = max(0, settings.promo_free_slots)
     if not _db_enabled():
+        total = _promo_limit()
         with _lock:
             if firebase_uid in _memory_promo:
                 return True, max(0, total - len(_memory_promo))
@@ -256,6 +334,7 @@ def claim_promo(firebase_uid: str) -> tuple[bool, int]:
 
     with _connect() as connection:
         _ensure_schema(connection)
+        total = _promo_limit(connection)
         # The main SELECT cannot see rows inserted by the data-modifying CTE
         # (both share the statement snapshot), so entitlement must come from
         # the CTE's RETURNING rows plus any row that already existed.
@@ -287,8 +366,8 @@ def claim_promo(firebase_uid: str) -> tuple[bool, int]:
 
 
 def promo_status() -> dict[str, int]:
-    total = max(0, settings.promo_free_slots)
     if not _db_enabled():
+        total = _promo_limit()
         with _lock:
             claimed = len(_memory_promo)
             return {
@@ -299,6 +378,7 @@ def promo_status() -> dict[str, int]:
 
     with _connect() as connection:
         _ensure_schema(connection)
+        total = _promo_limit(connection)
         row = connection.execute(
             "select count(*) from promo_claims"
         ).fetchone()
@@ -325,6 +405,7 @@ def _row_to_recipe(row) -> dict[str, object]:
         "payload": payload,
         "created_at": row[8].isoformat() if row[8] else None,
         "paid_at": row[9].isoformat() if row[9] else None,
+        "deleted_at": row[10].isoformat() if len(row) > 10 and row[10] else None,
     }
 
 
@@ -355,6 +436,7 @@ def create_recipe(
                 "payload": payload,
                 "created_at": created_at.isoformat(),
                 "paid_at": paid,
+                "deleted_at": None,
             }
             if reference:
                 _memory_refs[reference] = recipe_id
@@ -404,7 +486,7 @@ def _select_recipe(where: str, value: str) -> dict[str, object] | None:
         row = connection.execute(
             f"""
             select id, firebase_uid, email, guest_token, reference, status,
-                   amount_ngn, payload, created_at, paid_at
+                   amount_ngn, payload, created_at, paid_at, deleted_at
             from recipes
             where {column} = %s
             """,
@@ -419,6 +501,103 @@ def get_recipe(recipe_id: str) -> dict[str, object] | None:
 
 def get_recipe_by_reference(reference: str) -> dict[str, object] | None:
     return _select_recipe("reference", reference)
+
+
+def save_scan_event(
+    *,
+    scan_id: str,
+    firebase_uid: str,
+    email: str | None,
+    scan: dict[str, object],
+) -> None:
+    texture = scan.get("texture_score")
+    pores = scan.get("pore_visibility")
+    if not _db_enabled():
+        with _lock:
+            _memory_scans[scan_id] = {
+                "scan_id": scan_id,
+                "firebase_uid": firebase_uid,
+                "email": email,
+                "texture_score": texture,
+                "pore_visibility": pores,
+                "payload": scan,
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            }
+        return
+
+    with _connect() as connection:
+        _ensure_schema(connection)
+        connection.execute(
+            """
+            insert into scans
+                (scan_id, firebase_uid, email, texture_score, pore_visibility,
+                 payload)
+            values (%s, %s, %s, %s, %s, %s::jsonb)
+            on conflict (scan_id) do update set
+                payload = excluded.payload
+            """,
+            (
+                scan_id,
+                firebase_uid,
+                email,
+                int(texture) if texture is not None else None,
+                pores,
+                json.dumps(scan),
+            ),
+        )
+
+
+def get_user_recipes(firebase_uid: str) -> list[dict[str, object]]:
+    if not _db_enabled():
+        with _lock:
+            return [
+                dict(recipe)
+                for recipe in sorted(
+                    _memory_recipes.values(),
+                    key=lambda item: item.get("created_at") or "",
+                    reverse=True,
+                )
+                if recipe.get("firebase_uid") == firebase_uid
+                and not recipe.get("deleted_at")
+            ]
+
+    with _connect() as connection:
+        _ensure_schema(connection)
+        rows = connection.execute(
+            """
+            select id, firebase_uid, email, guest_token, reference, status,
+                   amount_ngn, payload, created_at, paid_at, deleted_at
+            from recipes
+            where firebase_uid = %s and deleted_at is null
+            order by created_at desc
+            limit 100
+            """,
+            (firebase_uid,),
+        ).fetchall()
+        return [_row_to_recipe(row) for row in rows]
+
+
+def delete_user_recipe(firebase_uid: str, recipe_id: str) -> bool:
+    if not _db_enabled():
+        with _lock:
+            recipe = _memory_recipes.get(recipe_id)
+            if not recipe or recipe.get("firebase_uid") != firebase_uid:
+                return False
+            recipe["deleted_at"] = datetime.now(timezone.utc).isoformat()
+            return True
+
+    with _connect() as connection:
+        _ensure_schema(connection)
+        row = connection.execute(
+            """
+            update recipes
+            set deleted_at = now()
+            where id = %s and firebase_uid = %s and deleted_at is null
+            returning id
+            """,
+            (recipe_id, firebase_uid),
+        ).fetchone()
+        return bool(row)
 
 
 def mark_paid(reference: str) -> dict[str, object] | None:
@@ -475,3 +654,4 @@ def reset_memory() -> None:
         _memory_promo.clear()
         _memory_recipes.clear()
         _memory_refs.clear()
+        _memory_scans.clear()

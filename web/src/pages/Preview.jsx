@@ -10,6 +10,7 @@ import {
   getPromo,
   initializePayment,
   previewBudget,
+  saveScanEvent,
 } from '../api.js'
 import { formatNaira } from '../lib/format.js'
 import { readOnboarding } from '../lib/onboarding.js'
@@ -112,6 +113,7 @@ export default function Preview() {
   const [promo, setPromo] = useState(null)
   const [humanLine, setHumanLine] = useState('')
   const unlockButtonRef = useRef(null)
+  const savedScanRef = useRef('')
 
   useEffect(() => {
     getPromo().then(setPromo)
@@ -126,6 +128,14 @@ export default function Preview() {
       pickCopy(copyCategoryForScan(result), copyOptions(user)),
     )
   }, [result, user?.uid, user?.name])
+
+  useEffect(() => {
+    if (!result?.scan_id || savedScanRef.current === result.scan_id) {
+      return
+    }
+    savedScanRef.current = result.scan_id
+    saveScanEvent({ scanId: result.scan_id, scan: result }).catch(() => {})
+  }, [result])
 
   useEffect(() => {
     if (!result) return undefined
@@ -299,6 +309,7 @@ export default function Preview() {
           profile?.finishPreference || onboarding.finishPreference || '',
         brandPreferences:
           profile?.brandPreferences || onboarding.brandPreferences || [],
+        humanLine,
         scan: result,
       })
       if (data.status === 'free' || data.status === 'demo') {

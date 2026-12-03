@@ -1,10 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from ..auth import AuthUser, current_user
-from ..schemas.account import ProfileResponse, ProfileSaveRequest
+from ..schemas.account import (
+    ProfileResponse,
+    ProfileSaveRequest,
+    ScanEventRequest,
+)
 from ..services.entitlements import (
+    delete_user_recipe,
     get_account_profile,
+    get_user_recipes,
     save_account_profile,
+    save_scan_event,
     upsert_user,
 )
 
@@ -51,3 +58,32 @@ def save_profile(
         privacy_version=payload.privacy_version,
     )
     return saved
+
+
+@router.get("/recipes")
+def recipes(user: AuthUser = Depends(current_user)) -> dict[str, object]:
+    return {"recipes": get_user_recipes(user.uid)}
+
+
+@router.delete("/recipes/{recipe_id}")
+def delete_recipe(
+    recipe_id: str,
+    user: AuthUser = Depends(current_user),
+) -> dict[str, bool]:
+    if not delete_user_recipe(user.uid, recipe_id):
+        raise HTTPException(status_code=404, detail="Recipe not found.")
+    return {"ok": True}
+
+
+@router.post("/scans")
+def save_scan(
+    payload: ScanEventRequest,
+    user: AuthUser = Depends(current_user),
+) -> dict[str, bool]:
+    save_scan_event(
+        scan_id=payload.scan_id,
+        firebase_uid=user.uid,
+        email=user.email,
+        scan=payload.scan,
+    )
+    return {"ok": True}

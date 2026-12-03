@@ -2,8 +2,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.app.auth import AuthUser, current_user
+from api.app.config import get_settings
 from api.app.main import app
 from api.app.services.entitlements import reset_memory
+
+settings = get_settings()
 
 
 @pytest.fixture(autouse=True)
@@ -80,3 +83,50 @@ def test_under_18_is_rejected() -> None:
         json=profile_payload(age_range="Under 18"),
     )
     assert response.status_code == 400
+
+def test_recipe_history_and_delete() -> None:
+    as_user()
+    client = TestClient(app)
+    from api.app.services.entitlements import create_recipe
+
+    recipe_id = create_recipe(
+        firebase_uid="account-user",
+        email="user@example.com",
+        guest_token=None,
+        reference=None,
+        status="free",
+        amount_ngn=0,
+        payload={"routine": {"products": []}},
+    )
+    listed = client.get("/api/v1/account/recipes")
+    assert listed.status_code == 200
+    assert len(listed.json()["recipes"]) == 1
+    removed = client.delete(f"/api/v1/account/recipes/{recipe_id}")
+    assert removed.status_code == 200
+    assert client.get("/api/v1/account/recipes").json()["recipes"] == []
+
+
+def test_scan_event_is_saved_for_admin_summary() -> None:
+    as_user()
+    client = TestClient(app)
+    response = client.post(
+        "/api/v1/account/scans",
+        json={
+            "scan_id": "11111111-1111-1111-1111-111111111111",
+            "scan": {"texture_score": 72, "pore_visibility": "low"},
+        },
+    )
+    assert response.status_code == 200
+    from api.app.services import admin as admin_service
+
+    assert admin_service.summary()["scans"] == 1
+
+
+def test_admin_endpoints_require_allowlisted_email(monkeypatch) -> None:
+    as_user()
+    client = TestClient(app)
+    assert client.get("/api/v1/admin/summary").status_code == 403
+
+    monkeypatch.setattr(settings, "admin_emails", "user@example.com")
+    assert client.get("/api/v1/admin/me").status_code == 200
+    assert client.get("/api/v1/admin/summary").status_code == 200

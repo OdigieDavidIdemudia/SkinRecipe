@@ -32,9 +32,13 @@ export default function SiteHeader() {
           {firebaseEnabled &&
             (user ? (
               <div className="header-account">
-                <span title={user.email || user.name}>
+                <Link
+                  className="header-account-link"
+                  to="/recipes"
+                  title="My recipes"
+                >
                   {user.name || user.email}
-                </span>
+                </Link>
                 <button
                   type="button"
                   className="header-account-link"

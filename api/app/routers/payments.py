@@ -68,6 +68,32 @@ def _store_recipe(**kwargs) -> str:
         ) from error
 
 
+def _recipe_payload(
+    request: PaymentInitializeRequest,
+    routine: dict[str, object],
+    promo: bool,
+) -> dict[str, object]:
+    return {
+        "routine": routine,
+        "promo": promo,
+        "profile": {
+            "skin_type": request.skin_type,
+            "concerns": request.concerns,
+            "sensitivities": request.sensitivities,
+            "irritation_triggers": request.irritation_triggers,
+            "routine_baseline": request.routine_baseline,
+            "sun_exposure": request.sun_exposure,
+            "finish_preference": request.finish_preference,
+            "brand_preferences": [
+                item.model_dump() for item in request.brand_preferences
+            ],
+            "budget_ngn": request.budget_ngn,
+        },
+        "scan": request.scan.model_dump() if request.scan else None,
+        "human_line": request.human_line,
+    }
+
+
 def _require_email(user: AuthUser) -> str:
     email = (user.email or "").strip()
     if not email:
@@ -107,7 +133,7 @@ def initialize(
             reference=None,
             status="free",
             amount_ngn=0,
-            payload={"routine": routine, "promo": True},
+            payload=_recipe_payload(payload, routine, True),
         )
         return {
             "status": "free",
@@ -126,7 +152,7 @@ def initialize(
             reference=reference,
             status="pending",
             amount_ngn=RECIPE_FEE_NGN,
-            payload={"routine": routine, "promo": False},
+            payload=_recipe_payload(payload, routine, False),
         )
         callback_url = (
             f"{settings.app_public_url.rstrip('/')}/payment/callback"
@@ -168,7 +194,10 @@ def initialize(
             reference=reference,
             status="demo",
             amount_ngn=0,
-            payload={"routine": routine, "promo": False, "demo": True},
+            payload={
+                **_recipe_payload(payload, routine, False),
+                "demo": True,
+            },
         )
         return {
             "status": "demo",
@@ -304,7 +333,11 @@ def lookup(
     user: AuthUser = Depends(current_user),
 ) -> dict[str, object]:
     recipe = get_recipe(recipe_id)
-    if not recipe or recipe["firebase_uid"] != user.uid:
+    if (
+        not recipe
+        or recipe["firebase_uid"] != user.uid
+        or recipe.get("deleted_at")
+    ):
         raise HTTPException(status_code=404, detail="Recipe not found.")
     return {
         "status": recipe["status"],

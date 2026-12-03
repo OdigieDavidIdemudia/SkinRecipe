@@ -1,7 +1,6 @@
 """Firebase ID-token verification.
 
-The scan stays guest-first. Sign-in is required only at the unlock boundary,
-where we need a real email for Paystack and an owner for the recipe. Local
+Scanning, onboarding and recipes belong to a Firebase account. Local
 development and tests bypass Firebase when the environment is local.
 """
 
@@ -81,8 +80,21 @@ def current_user(authorization: str | None = Header(default=None)) -> AuthUser:
             detail="Your session expired. Sign in again.",
         ) from exc
 
+    uid = str(decoded["uid"])
+    from .services.entitlements import get_account_profile
+
+    try:
+        profile = get_account_profile(uid)
+    except Exception:  # noqa: BLE001 - never lock users out on a DB blip
+        profile = None
+    if profile and profile.get("disabled_at"):
+        raise HTTPException(
+            status_code=403,
+            detail="This account is suspended. Contact support.",
+        )
+
     return AuthUser(
-        uid=str(decoded["uid"]),
+        uid=uid,
         email=decoded.get("email"),
         name=decoded.get("name"),
     )

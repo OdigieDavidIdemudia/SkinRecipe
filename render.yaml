@@ -21,6 +21,8 @@ services:
         sync: false
       - key: SKINRECIPE_FIREBASE_CREDENTIALS_JSON
         sync: false
+      - key: SKINRECIPE_ADMIN_EMAILS
+        value: "skinrecipe@gmail.com,david.odigie.ide@gmail.com"
       - key: SKINRECIPE_ALLOW_INSECURE_AUTH
         value: "false"
       - key: SKINRECIPE_APP_PUBLIC_URL

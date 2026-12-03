@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     demo_unlock: bool = False
 
     firebase_project_id: str | None = None
+    admin_emails: str = "skinrecipe@gmail.com"
     allow_insecure_auth: bool = False
     debug_uid: str = "dev-user"
     debug_email: str | None = None
@@ -54,6 +55,14 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def admin_email_list(self) -> list[str]:
+        return [
+            email.strip().lower()
+            for email in self.admin_emails.split(",")
+            if email.strip()
+        ]
 
 
 @lru_cache

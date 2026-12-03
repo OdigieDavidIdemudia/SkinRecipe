@@ -21,6 +21,11 @@ class ProfileSaveRequest(BaseModel):
     accepted: bool
 
 
+class ScanEventRequest(BaseModel):
+    scan_id: str = Field(min_length=1, max_length=80)
+    scan: dict[str, object]
+
+
 class ProfileResponse(BaseModel):
     profile: dict[str, object] | None = None
     onboarding_completed_at: str | None = None
@@ -28,3 +33,4 @@ class ProfileResponse(BaseModel):
     terms_accepted_at: str | None = None
     privacy_version: str | None = None
     privacy_accepted_at: str | None = None
+    disabled_at: str | None = None

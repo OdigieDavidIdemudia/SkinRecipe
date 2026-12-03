@@ -14,6 +14,7 @@ class PaymentInitializeRequest(BaseModel):
     finish_preference: str | None = None
     brand_preferences: list[BrandPreference] = Field(default_factory=list)
     scan: ScanSummary | None = None
+    human_line: str | None = Field(default=None, max_length=500)
     guest_token: str | None = Field(default=None, max_length=128)
 
 
