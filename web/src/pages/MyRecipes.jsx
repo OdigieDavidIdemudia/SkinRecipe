@@ -168,7 +168,7 @@ export default function MyRecipes() {
               <h2 id="referrals-title">Better skin is better shared.</h2>
               <p>
                 Invite a friend. When they join with your link and finish their
-                first scan, you both move toward rewards and badges.
+                first scan, you move toward rewards and badges.
               </p>
             </div>
             {referral.badge && (

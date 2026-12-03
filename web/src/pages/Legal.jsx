@@ -94,9 +94,10 @@ export default function Legal() {
           <h3>Who processes it</h3>
           <p>
             Our scan service processes the photo. Firebase handles sign-in,
-            Paystack handles payments, Neon stores account, profile, recipe and
-            promo records, and Render and Firebase Hosting process technical
-            logs. Product data and images come from Open Beauty Facts.
+            Paystack handles payments, Neon stores account, profile, recipe,
+            promo, referral and reward records, and Render and Firebase Hosting
+            process technical logs. Product data and images come from Open
+            Beauty Facts.
           </p>
 
           <h3>Admin access</h3>
@@ -146,6 +147,10 @@ export default function Legal() {
             <li>
               Acceptance records: document version and timestamp kept as proof
               of consent.
+            </li>
+            <li>
+              Referral and reward records: code, status, milestone and vendor
+              code, kept until account deletion.
             </li>
           </ul>
         </section>
