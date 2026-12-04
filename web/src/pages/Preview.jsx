@@ -329,8 +329,7 @@ export default function Preview() {
     PORE_DESCRIPTIONS[result.pore_visibility] ||
     'No pore reading was returned.'
   const toneText = toneBand
-    ? toneLine ||
-      `${TONE_COPY[toneBand]} — we read this in this light.`
+    ? toneLine || TONE_COPY[toneBand]
     : 'We could not read your tone confidently in this light. Which feels closest?'
 
   const freePromo =

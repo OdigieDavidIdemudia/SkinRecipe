@@ -222,7 +222,7 @@ export default function Recipe() {
             and a plan you can keep.
           </p>
           <p className="recipe-welcome">
-            Hey {firstName} — we read your skin, and honestly, it’s lovely.
+            Hey {firstName}, we read your skin, and honestly, it's lovely.
             Here’s how we’d care for it.
           </p>
           {humanLine && <p className="recipe-human">{humanLine}</p>}

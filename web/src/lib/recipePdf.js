@@ -137,7 +137,7 @@ export async function downloadRecipePdf({
   writer.y += 10
 
   writer.paragraph(
-    `Hey ${name || 'there'} — we read your skin, and honestly, it’s lovely. Here’s how we’d care for it.`,
+    `Hey ${name || 'there'}, we read your skin, and honestly, it’s lovely. Here’s how we’d care for it.`,
     { size: 11, color: BERRY, style: 'italic', after: 3 },
   )
   if (humanLine) {
@@ -172,7 +172,7 @@ export async function downloadRecipePdf({
     writer.heading(title)
     steps.forEach((step) => {
       writer.paragraph(
-        `${step.step}. ${step.label} — ${step.product}`,
+        `${step.step}. ${step.label}: ${step.product}`,
         { size: 10, style: 'bold', color: INK, after: 0.5 },
       )
       writer.paragraph(step.instruction, {
@@ -256,7 +256,7 @@ export async function downloadRecipePdf({
         )
       }
 
-      writer.paragraph(`${product.slot} — ${product.name}`, {
+      writer.paragraph(`${product.slot}: ${product.name}`, {
         size: 9.5,
         style: 'bold',
         after: 0,

@@ -112,11 +112,11 @@ export const ROUTINE_BASELINES = [
 export const SUN_EXPOSURE = [
   {
     value: 'high_outdoor_commute',
-    label: 'A lot — outdoors most days',
+    label: 'A lot, outdoors most days',
   },
   {
     value: 'moderate_in_and_out',
-    label: 'Moderate — in and out',
+    label: 'Moderate, in and out',
   },
   {
     value: 'mostly_indoors',

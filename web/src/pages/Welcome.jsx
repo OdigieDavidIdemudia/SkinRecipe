@@ -310,7 +310,7 @@ export default function Welcome() {
         {step === 0 && (
           <>
             <h1>
-              Hey {firstName || 'there'} — let’s get to know your skin.
+              Hey {firstName || 'there'}, let's get to know your skin.
             </h1>
             <p className="onboarding-lede">
               This helps us make your reading and routine more useful. You can

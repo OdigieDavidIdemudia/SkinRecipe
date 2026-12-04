@@ -58,7 +58,7 @@ function poseFeedback(key, yaw) {
   const target = POSE_TARGETS[key] || POSE_TARGETS.front
 
   if (yaw >= target.min && yaw <= target.max) {
-    return { ready: true, message: 'Hold still — that’s the angle' }
+    return { ready: true, message: "Hold still, that's the angle" }
   }
 
   if (key === 'left') {
@@ -266,7 +266,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
     } catch {
       if (token !== runRef.current) return null
       setPoseStatus('error')
-      setPoseMessage('Keep still — we’ll take it in a moment')
+      setPoseMessage("Keep still, we'll take it in a moment")
       return 'error'
     }
   }
@@ -532,7 +532,7 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   function takeAnyway() {
     skipPoseRef.current = true
     setPoseStuck(false)
-    setPoseMessage('Taking it now — hold still')
+    setPoseMessage('Taking it now, hold still')
   }
 
   return createPortal(

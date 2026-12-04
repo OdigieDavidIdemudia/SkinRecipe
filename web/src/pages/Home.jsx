@@ -158,7 +158,7 @@ export default function Home() {
               <p>
                 Your morning and night routine with real named products,
                 application steps, a results window and prices. The products are
-                paid separately. The first 25 launch recipes are free — one
+                paid separately. The first 25 launch recipes are free, one
                 per new account.
               </p>
             </details>

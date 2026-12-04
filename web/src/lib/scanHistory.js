@@ -42,10 +42,10 @@ export function welcomeBackLine(previousScan) {
   const days = daysSince(previousScan?.at)
   if (days == null) return ''
   if (days < 1) {
-    return 'Back again so soon? Give your skin a little time between reads — we’ll still take a fresh look.'
+    return 'Back again so soon? Give your skin a little time between reads. We’ll still take a fresh look.'
   }
   if (days < 7) {
     return 'Nice to see you back. Let’s see what’s changed since your last scan.'
   }
-  return `Welcome back — it’s been ${days} days. Let’s check your progress.`
+  return `Welcome back. It’s been ${days} days. Let’s check your progress.`
 }
