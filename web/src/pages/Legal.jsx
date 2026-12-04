@@ -5,7 +5,7 @@ export default function Legal() {
         <h1>Privacy, terms and your data</h1>
         <p>How SkinRecipe handles your account, photos, skin profile and payments.</p>
         <p className="form-hint">
-          Effective 3 December 2026 · version 2026-12-03.4.
+          Effective 4 December 2026 · version 2026-12-04.1.
         </p>
       </div>
 
@@ -27,10 +27,14 @@ export default function Legal() {
               Your account details: email address, name and Firebase account ID.
             </li>
             <li>
-              Your skin profile: the name you choose, gender, goals, age range,
-              skin type, budget, sensitivities, irritation history, routine
-              baseline, sun exposure, finish preference and brands you already
-              use.
+              Your skin profile: the name you choose, gender, feedback style,
+              goals, age range, skin type, budget, sensitivities, irritation
+              history, routine baseline, sun exposure, finish preference and
+              brands you already use.
+            </li>
+            <li>
+              Your skin tone band (light, medium or deep), estimated from the
+              scan and correctable by you, plus any tone preference you save.
             </li>
             <li>
               Referral details if you use a referral link: your referral code,

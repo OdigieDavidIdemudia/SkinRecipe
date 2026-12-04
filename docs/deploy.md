@@ -1,4 +1,4 @@
-# Deploy the MVP: Firebase, Render, Neon
+﻿# Deploy the MVP: Firebase, Render, Neon
 
 Current deployment:
 
@@ -49,8 +49,8 @@ safety net rather than a hard requirement.
 | `SKINRECIPE_CORS_ORIGINS` | `https://<your-firebase-domain>` |
 | `SKINRECIPE_PROMO_FREE_SLOTS` | `25` |
 | `SKINRECIPE_DEMO_UNLOCK` | `false` |
-| `SKINRECIPE_TERMS_VERSION` | `2026-12-03.4` |
-| `SKINRECIPE_PRIVACY_VERSION` | `2026-12-03.4` |
+| `SKINRECIPE_TERMS_VERSION` | `2026-12-04.1` |
+| `SKINRECIPE_PRIVACY_VERSION` | `2026-12-04.1` |
 | `SKINRECIPE_REFERRAL_HASH_SALT` | a private random string for IP/UA hashes |
 
 4. Confirm `GET /health` returns `{"status":"ok","environment":"production"}`.
@@ -75,15 +75,15 @@ accounts with a current profile go straight to the scanner. Sign-in is also what
 lets Paystack address a receipt and keeps every recipe owned by the account.
 
 1. Create (or choose) the Firebase project.
-2. **Authentication → Get started**, enable:
+2. **Authentication â†’ Get started**, enable:
    - **Email/Password**
    - **Google** (choose a real support email)
-3. **Authentication → Settings → Authorized domains** add:
+3. **Authentication â†’ Settings â†’ Authorized domains** add:
    - `localhost`
    - `<project-id>.web.app`
    - `<project-id>.firebaseapp.com`
    - your custom domain later
-4. **Project settings → General → Your apps → Web** register the app and copy
+4. **Project settings â†’ General â†’ Your apps â†’ Web** register the app and copy
    the four public values into `web/.env.production` (or `.env.local`):
 
 ```dotenv
@@ -97,7 +97,7 @@ VITE_FIREBASE_GOOGLE_ENABLED=false
 Google sign-in must be enabled in the Firebase console before the Google button
 is shown. After enabling it, set `VITE_FIREBASE_GOOGLE_ENABLED=true` and rebuild.
 
-5. **Project settings → Service accounts → Generate new private key.** Put the
+5. **Project settings â†’ Service accounts â†’ Generate new private key.** Put the
    whole JSON on one line in Render as `SKINRECIPE_FIREBASE_CREDENTIALS_JSON`,
    and set `SKINRECIPE_FIREBASE_PROJECT_ID` to the project id. Never commit the
    service account or paste it into chat.
@@ -152,7 +152,7 @@ static file.
 2. Start with test keys. A test payment uses the Paystack test checkout. The
    callback verifies the reference; the webhook (HMAC SHA-512) covers a closed
    browser and marks the recipe paid.
-3. The recipe fee is ₦2,000. The launch promo is one free recipe per new
+3. The recipe fee is â‚¦2,000. The launch promo is one free recipe per new
    account, capped at 25 accounts in total. Later unlocks from the same account
    go through Paystack normally.
 4. Payment is bound to the Firebase UID, not the browser session. Signing in on
@@ -168,13 +168,13 @@ static file.
    completed scan. Milestones stack at 2, 4, 6, 8 and 10 qualified referrals.
 3. Rewards are claimed on `/recipes#referrals` and auto-applied at the next
    unlock: free recipes first, then the highest discount. The free recipe
-   covers the ₦2,000 unlock fee; product costs stay separate.
+   covers the â‚¦2,000 unlock fee; product costs stay separate.
 4. Milestones 6, 8 and 10 generate one-use vendor codes (5%, 10%, 15%). The
    vendor order flow still needs to enforce redemption.
 5. Sign-up IP and user-agent are hashed with `SKINRECIPE_REFERRAL_HASH_SALT`.
    The same device is flagged for review, not auto-voided. More than five
    qualified referrals from one IP hash in 24 hours are held for admin review.
-6. Admin can approve or void a referral from **Admin → Referrals**. Voiding
+6. Admin can approve or void a referral from **Admin â†’ Referrals**. Voiding
    recalculates the referrer's unclaimed rewards.
 
 ## 7. Space and data rules
@@ -189,6 +189,6 @@ static file.
 - Product names, barcodes, INCI and images are real Open Beauty Facts records,
   but NGN prices and vendors are indicative seeds. Connect the vendor price and
   stock feed before shipping.
-- The scan is not calibrated to 99%; keep the “still learning” notice.
+- The scan is not calibrated to 99%; keep the â€œstill learningâ€ notice.
 - Paystack verification is synchronous on the callback and the webhook covers
   closed tabs; keep both configured.
