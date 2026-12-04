@@ -14,20 +14,17 @@ from ..schemas.payments import (
     PaymentInitializeResponse,
     PaymentVerifyRequest,
     PaymentVerifyResponse,
-    PromoStatus,
     RecipeLookupResponse,
 )
 from ..services import paystack, referrals
 from ..services.engine.budget import RECIPE_FEE_NGN, select_routine
 from ..services.entitlements import (
     StorageLimitReached,
-    claim_promo,
     create_recipe,
     get_recipe,
     get_recipe_by_reference,
     mark_demo_paid,
     mark_paid,
-    promo_status,
     upsert_user,
 )
 
@@ -73,13 +70,14 @@ def _store_recipe(**kwargs) -> str:
 def _recipe_payload(
     request: PaymentInitializeRequest,
     routine: dict[str, object],
-    promo: bool,
     referral_reward: dict[str, object] | None = None,
+    friend_discount_ngn: int = 0,
 ) -> dict[str, object]:
     return {
         "routine": routine,
-        "promo": promo,
+        "promo": False,
         "referral_reward": referral_reward,
+        "friend_discount_ngn": friend_discount_ngn,
         "profile": {
             "skin_type": request.skin_type,
             "skin_tone": request.skin_tone,
@@ -110,16 +108,6 @@ def _require_email(user: AuthUser) -> str:
     return email
 
 
-@router.get("/promo", response_model=PromoStatus)
-def promo() -> dict[str, object]:
-    return promo_status()
-
-
-@router.get("/promo/me", response_model=PromoStatus)
-def my_promo(user: AuthUser = Depends(current_user)) -> dict[str, object]:
-    return promo_status(user.uid)
-
-
 @router.get("/me", response_model=AccountOut)
 def me(user: AuthUser = Depends(current_user)) -> dict[str, object]:
     upsert_user(user.uid, user.email, user.name)
@@ -139,26 +127,10 @@ def initialize(
     upsert_user(user.uid, email, user.name)
     routine = _routine_for(payload)
 
-    entitled, remaining = claim_promo(user.uid)
-    if entitled:
-        recipe_id = _store_recipe(
-            firebase_uid=user.uid,
-            email=email,
-            guest_token=payload.guest_token,
-            reference=None,
-            status="free",
-            amount_ngn=0,
-            payload=_recipe_payload(payload, routine, True),
-        )
-        return {
-            "status": "free",
-            "recipe_id": recipe_id,
-            "recipe": routine,
-            "message": "Your launch recipe is free.",
-            "promo_remaining": remaining,
-        }
-
-    reward = referrals.reserve_referral_reward(user.uid)
+    reward = referrals.reserve_referral_reward(
+        user.uid,
+        allow_free=user.email_verified,
+    )
 
     if reward and reward["reward_type"] == "free_recipe":
         try:
@@ -169,7 +141,7 @@ def initialize(
                 reference=None,
                 status="free",
                 amount_ngn=0,
-                payload=_recipe_payload(payload, routine, False, reward),
+                payload=_recipe_payload(payload, routine, reward),
             )
         except Exception:
             referrals.release_reward(str(reward["id"]))
@@ -181,14 +153,21 @@ def initialize(
             "recipe_id": recipe_id,
             "recipe": routine,
             "message": f"Your {reward['title']} free recipe unlocked.",
-            "promo_remaining": remaining,
         }
 
-    discount = (
+    reward_discount = (
         int(reward["amount_ngn"])
         if reward and reward["reward_type"] == "discount"
         else 0
     )
+    friend = referrals.get_friend_discount(user.uid)
+    friend_discount = int(friend["amount_ngn"]) if friend else 0
+    use_friend = friend_discount > reward_discount
+    if use_friend and reward:
+        referrals.release_reward(str(reward["id"]))
+        reward = None
+    discount = friend_discount if use_friend else reward_discount
+    friend_applied = bool(use_friend and friend_discount)
     fee = max(0, RECIPE_FEE_NGN - discount)
 
     if settings.paystack_secret_key:
@@ -201,7 +180,12 @@ def initialize(
                 reference=reference,
                 status="pending",
                 amount_ngn=fee,
-                payload=_recipe_payload(payload, routine, False, reward),
+                payload=_recipe_payload(
+                    payload,
+                    routine,
+                    reward,
+                    friend_discount if friend_applied else 0,
+                ),
             )
         except Exception:
             if reward:
@@ -209,6 +193,8 @@ def initialize(
             raise
         if reward:
             referrals.attach_reward_to_recipe(str(reward["id"]), recipe_id)
+        if friend_applied:
+            referrals.attach_friend_discount(user.uid, recipe_id)
         callback_url = (
             f"{settings.app_public_url.rstrip('/')}/payment/callback"
         )
@@ -227,9 +213,16 @@ def initialize(
         except paystack.PaystackError as error:
             if reward:
                 referrals.release_reward(str(reward["id"]))
+            if friend_applied:
+                referrals.release_friend_discount(recipe_id)
             raise HTTPException(status_code=502, detail=str(error)) from error
 
-        if discount:
+        if friend_applied:
+            message = (
+                "Your 10% friend referral discount was applied. "
+                f"Complete the ₦{fee:,} payment to open your routine."
+            )
+        elif discount:
             message = (
                 f"Your ₦{discount:,} referral discount was applied. "
                 f"Complete the ₦{fee:,} payment to open your routine."
@@ -245,7 +238,6 @@ def initialize(
             "authorization_url": data.get("authorization_url"),
             "access_code": data.get("access_code"),
             "message": message,
-            "promo_remaining": remaining,
         }
 
     if settings.demo_unlock:
@@ -260,7 +252,7 @@ def initialize(
             status="demo",
             amount_ngn=0,
             payload={
-                **_recipe_payload(payload, routine, False),
+                **_recipe_payload(payload, routine),
                 "demo": True,
             },
         )
@@ -270,7 +262,6 @@ def initialize(
             "reference": reference,
             "recipe": routine,
             "message": "Demo unlock. Payments are not configured.",
-            "promo_remaining": remaining,
         }
 
     if reward:
@@ -346,6 +337,7 @@ def verify(
 
     updated = mark_paid(payload.reference)
     referrals.confirm_reward_for_recipe(str(recipe["id"]))
+    referrals.confirm_friend_discount(str(recipe["id"]))
     return {
         "status": "paid",
         "recipe_id": updated["id"] if updated else recipe["id"],
@@ -426,6 +418,7 @@ async def webhook(request: Request) -> dict[str, object]:
 
     mark_paid(reference)
     referrals.confirm_reward_for_recipe(str(recipe["id"]))
+    referrals.confirm_friend_discount(str(recipe["id"]))
     return {"ok": True}
 
 

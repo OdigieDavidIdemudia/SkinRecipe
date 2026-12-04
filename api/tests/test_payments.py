@@ -38,59 +38,41 @@ def as_user(uid: str, email: str) -> None:
     )
 
 
-def test_launch_promo_returns_a_free_recipe() -> None:
+def test_new_account_pays_the_full_recipe_fee(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "paystack_secret_key", "sk_test_example")
+    monkeypatch.setattr(
+        paystack,
+        "initialize",
+        lambda **kwargs: {
+            "authorization_url": "https://checkout.paystack.com/test",
+            "access_code": "access_test",
+        },
+    )
     client = TestClient(app)
     response = client.post(
         "/api/v1/payments/initialize",
-        json=payload("guest-promo-0001"),
+        json=payload("guest-paid-0001"),
     )
     assert response.status_code == 200
-    data = response.json()
-    assert data["status"] == "free"
-    assert data["recipe_id"]
-    assert data["recipe"]["plan"]["am"]
-    assert data["recipe"]["totals"]["due_today_ngn"] == 24_005
+    assert response.json()["status"] == "pending"
+    stored = get_recipe_by_reference(response.json()["reference"])
+    assert stored["amount_ngn"] == 2000
 
 
-def test_promo_is_one_per_account_and_reports_remaining() -> None:
-    client = TestClient(app)
-    client.post(
-        "/api/v1/payments/initialize",
-        json=payload("guest-promo-0002"),
+def test_recipe_lookup_is_owned_by_the_signed_in_user(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "paystack_secret_key", "sk_test_example")
+    monkeypatch.setattr(
+        paystack,
+        "initialize",
+        lambda **kwargs: {
+            "authorization_url": "https://checkout.paystack.com/test",
+            "access_code": "access_test",
+        },
     )
-    again = client.post(
-        "/api/v1/payments/initialize",
-        json=payload("guest-promo-0002"),
-    )
-    assert again.status_code == 503
-    assert again.json()["detail"].startswith("Payments are not configured")
-    status = client.get("/api/v1/payments/promo").json()
-    assert status["total"] == 25
-    assert status["claimed"] == 1
-    assert status["remaining"] == 24
-
-
-def test_promo_eligibility_is_per_account() -> None:
-    client = TestClient(app)
-    before = client.get("/api/v1/payments/promo/me")
-    assert before.status_code == 200
-    assert before.json()["eligible"] is True
-
-    client.post(
-        "/api/v1/payments/initialize",
-        json=payload("guest-promo-0003"),
-    )
-
-    after = client.get("/api/v1/payments/promo/me").json()
-    assert after["eligible"] is False
-    assert after["remaining"] == 24
-
-
-def test_recipe_lookup_is_owned_by_the_signed_in_user() -> None:
     client = TestClient(app)
     created = client.post(
         "/api/v1/payments/initialize",
-        json=payload("guest-promo-0003"),
+        json=payload("guest-paid-0002"),
     ).json()
     recipe_id = created["recipe_id"]
 

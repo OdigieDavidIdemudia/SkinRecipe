@@ -7,7 +7,6 @@ import Meter from '../components/Meter.jsx'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 import {
   getGuestToken,
-  getMyPromo,
   getReferralSummary,
   initializePayment,
   previewBudget,
@@ -131,7 +130,6 @@ export default function Preview() {
   const [paying, setPaying] = useState(false)
   const [payError, setPayError] = useState('')
   const [pendingUnlock, setPendingUnlock] = useState(false)
-  const [promo, setPromo] = useState(null)
   const [referral, setReferral] = useState(null)
   const [humanLine, setHumanLine] = useState('')
   const [toneChoice, setToneChoice] = useState(
@@ -154,9 +152,6 @@ export default function Preview() {
   useEffect(() => {
     if (!user) return
     let active = true
-    getMyPromo().then((data) => {
-      if (active) setPromo(data)
-    })
     getReferralSummary()
       .then((data) => {
         if (active) setReferral(data)
@@ -332,8 +327,6 @@ export default function Preview() {
     ? toneLine || TONE_COPY[toneBand]
     : 'We could not read your tone confidently in this light. Which feels closest?'
 
-  const freePromo =
-    promo?.eligible ?? (promo != null && Number(promo.remaining) > 0)
   const claimedRewards = (referral?.rewards || [])
     .filter(
       (reward) =>
@@ -345,26 +338,26 @@ export default function Preview() {
           (second.reward_type === 'free_recipe' ? 0 : 1) ||
         Number(second.amount_ngn) - Number(first.amount_ngn),
     )
-  const bestReward = freePromo ? null : claimedRewards[0] || null
+  const bestReward = claimedRewards[0] || null
   const rewardFree = bestReward?.reward_type === 'free_recipe'
   const rewardDiscount =
     bestReward?.reward_type === 'discount'
       ? Number(bestReward.amount_ngn)
       : 0
-  const unlockPrice = Math.max(0, 2000 - rewardDiscount)
+  const friendDiscount = Number(referral?.friend_discount_ngn || 0)
+  const friendApplied = !rewardFree && friendDiscount > rewardDiscount
+  const effectiveDiscount = Math.max(rewardDiscount, friendDiscount)
+  const unlockPrice = Math.max(0, 2000 - effectiveDiscount)
   const unclaimedRewards = (referral?.rewards || []).filter(
     (reward) => reward.status === 'READY_TO_CLAIM',
   )
-  const unlockLabel =
-    promo == null
-      ? 'Open my routine'
-      : freePromo
-        ? 'Claim a free launch recipe'
-        : rewardFree
-          ? 'Use my free referral recipe'
-          : rewardDiscount
-            ? `Pay ${formatNaira(unlockPrice)} and open my routine`
-            : `Pay ${formatNaira(2000)} and open my routine`
+  const unlockLabel = rewardFree
+    ? 'Use my free referral recipe'
+    : friendApplied
+      ? `Pay ${formatNaira(unlockPrice)} and open my routine`
+      : rewardDiscount
+        ? `Pay ${formatNaira(unlockPrice)} and open my routine`
+        : `Pay ${formatNaira(2000)} and open my routine`
 
   function chooseTone(value) {
     setToneChoice(value)
@@ -640,10 +633,13 @@ export default function Preview() {
       >
         <div className="unlock-box">
           <p>
-            {freePromo ? (
-              <>Your first launch recipe is free.</>
-            ) : rewardFree ? (
+            {rewardFree ? (
               <>Your referral free recipe covers the unlock.</>
+            ) : friendApplied ? (
+              <>
+                Your <strong>10% friend referral discount</strong> is applied.
+                Pay <strong>{formatNaira(unlockPrice)}</strong> to unlock.
+              </>
             ) : rewardDiscount ? (
               <>
                 Your <strong>{formatNaira(rewardDiscount)}</strong> referral
@@ -657,11 +653,7 @@ export default function Preview() {
             )}{' '}
             The products are separate and already fit your budget.
           </p>
-          {freePromo ? (
-            <p className="unlock-promo">
-              <strong>{promo.remaining}</strong> free launch recipes left.
-            </p>
-          ) : unclaimedRewards.length ? (
+          {unclaimedRewards.length ? (
             <p className="form-hint">
               You have {unclaimedRewards.length} referral reward
               {unclaimedRewards.length > 1 ? 's' : ''} to claim on{' '}

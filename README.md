@@ -14,7 +14,7 @@ Nigerian partners, inside the user's budget.
 - **API:** https://skinrecipe-api.onrender.com (Render Docker, live 2 Dec 2026).
   Scan, sign-in and the free recipe work end to end on the live domain.
 - **Database:** Neon PostgreSQL (`neondb`, `us-east-1`) is connected through
-  `SKINRECIPE_DATABASE_URL`. Recipes and the 25-recipe promo survive restarts.
+  `SKINRECIPE_DATABASE_URL`. Recipes and referral rewards survive restarts.
   The API refuses new recipe inserts once the database reaches 5 GB
   (`SKINRECIPE_DATABASE_SIZE_LIMIT_BYTES`).
 - **Payments:** the first 25 accounts get a free recipe. A Paystack **live**
@@ -27,7 +27,7 @@ Nigerian partners, inside the user's budget.
   deleted individually; PDFs are generated on demand.
 - **Admin:** `/admin` is protected by a verified-email allowlist
   (`SKINRECIPE_ADMIN_EMAILS`). It shows users, scans, recipes, payments,
-  revenue, promo usage, a user detail view, disable/delete actions and an audit
+  revenue, referral rewards, a user detail view, disable/delete actions and an audit
   log.
 - **Service account:** local file in `.secrets/` (gitignored); the same JSON is
   in Render as `SKINRECIPE_FIREBASE_CREDENTIALS_JSON`.
@@ -39,7 +39,7 @@ guided three-view → personalised reading → paid recipe flow, the real-produc
 budget engine and Paystack checkout are built. A warm pre-scan onboarding asks
 for name, goals, age range, skin type, budget and sensitivities. Firebase Auth
 (Email/Password and Google) is wired, the live API runs on Render, and Neon
-stores recipes and promo claims. The live vendor price/stock feed, admin
+stores recipes, referral rewards and payment records. The live vendor price/stock feed, admin
 dashboard and external-purchase guide are not built.
 
 Built:
@@ -64,9 +64,9 @@ Built:
   recipe intro.
 - Accounts: guest-first scan, then Firebase Auth (email/password or Google) at
   the unlock boundary. The API verifies the Firebase ID token, stores the user,
-  and ties the recipe, payment and promo to the Firebase UID.
+  and ties the recipe, payment and referral records to the Firebase UID.
 - Checkout: Paystack initialization + verification, a real 25-recipe launch
-  promo (one per account), and Neon persistence with an in-memory dev fallback.
+  referral rewards, and Neon persistence with an in-memory dev fallback.
 - Internal Scan Lab at `web/lab.html`: live yaw, capture-time recheck, three-angle
   comparison, fused routine, per-zone diagnostics, history, notes and JSON export
   for calibration.
@@ -421,7 +421,7 @@ are not verified.
    NAFDAC status and delivery.
 4. Create the Firebase project, enable Email/Password + Google, and add the web
    config and service account to Render.
-5. Run one live Paystack test charge and confirm the Neon recipe/promo records.
+5. Run one live Paystack test charge and confirm the Neon recipe and referral records.
 6. Build the admin dashboard and the external-purchase guide.
 7. Re-run the design audit and the six-axis craft review. Launch is still blocked
    by the real catalog, calibration, the live-device pass and the unconfirmed

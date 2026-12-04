@@ -1,24 +1,9 @@
-import { useEffect, useState } from 'react'
 import SampleCard from '../components/SampleCard.jsx'
-import { getPromo } from '../api.js'
 import { ArrowRightIcon } from '../components/Icons.jsx'
 import { useScanModal } from '../state/ScanModalContext.jsx'
 
 export default function Home() {
   const { openScanner } = useScanModal()
-  const [promo, setPromo] = useState(null)
-
-  useEffect(() => {
-    let active = true
-    getPromo()
-      .then((data) => {
-        if (active) setPromo(data)
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-    }
-  }, [])
 
   return (
     <>
@@ -42,11 +27,6 @@ export default function Home() {
                 See how it works
               </a>
             </div>
-            {promo?.remaining > 0 && (
-              <p className="hero-promo">
-                <strong>{promo.remaining}</strong> free launch recipes left
-              </p>
-            )}
             <p className="hero-note">
               Sign in to scan. Your photos are deleted after the scan.
             </p>
@@ -158,16 +138,15 @@ export default function Home() {
               <p>
                 Your morning and night routine with real named products,
                 application steps, a results window and prices. The products are
-                paid separately. The first 25 launch recipes are free, one
-                per new account.
+                paid separately. Referral rewards can unlock a recipe free.
               </p>
             </details>
             <details>
               <summary>Do I need an account?</summary>
               <p>
                 You need an account to scan, so your profile and recipe history
-                stay with you. Your skin reading is free; the routine is free
-                for one launch recipe per new account, then ₦2,000 to unlock.
+                stay with you. Your skin reading is free; the routine is
+                ₦2,000, unless a referral reward unlocks it.
               </p>
             </details>
             <details>

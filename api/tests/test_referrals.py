@@ -26,9 +26,9 @@ def clean_store():
     app.dependency_overrides.pop(current_user, None)
 
 
-def as_user(uid: str, email: str) -> None:
+def as_user(uid: str, email: str, *, verified: bool = True) -> None:
     app.dependency_overrides[current_user] = lambda: AuthUser(
-        uid=uid, email=email, name="Test user", email_verified=True
+        uid=uid, email=email, name="Test user", email_verified=verified
     )
 
 
@@ -244,6 +244,92 @@ def test_admin_can_approve_and_void_a_referral() -> None:
     assert voided.status_code == 200, voided.text
     as_user("referrer-5", "referrer5@example.com")
     assert client.get("/api/v1/referrals/me").json()["qualified"] == 0
+
+
+def test_referred_friend_gets_ten_percent_off_first_paid_unlock(
+    monkeypatch,
+) -> None:
+    monkeypatch.setattr(settings, "paystack_secret_key", "sk_test_friend")
+    monkeypatch.setattr(
+        paystack,
+        "initialize",
+        lambda **_: {
+            "authorization_url": "https://checkout.paystack.test/friend",
+            "access_code": "friend",
+        },
+    )
+    monkeypatch.setattr(
+        paystack,
+        "verify",
+        lambda ref: {
+            "status": "success",
+            "amount": 180_000,
+            "currency": "NGN",
+            "reference": ref,
+        },
+    )
+
+    client = TestClient(app)
+    create_profile(client, "referrer-6", "referrer6@example.com", network=30)
+    code = referral_code_for(client, "referrer-6", "referrer6@example.com")
+    create_profile(
+        client,
+        "referred-30",
+        "referred30@example.com",
+        referral_code=code,
+        network=31,
+    )
+    complete_scan(client, "referred-30", "referred30@example.com")
+
+    as_user("referred-30", "referred30@example.com")
+    summary = client.get("/api/v1/referrals/me").json()
+    assert summary["friend_discount_ngn"] == 200
+
+    response = client.post(
+        "/api/v1/payments/initialize",
+        json={
+            "budget_ngn": 30000,
+            "skin_type": "combination",
+            "concerns": ["hyperpigmentation"],
+        },
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["status"] == "pending"
+    assert "10% friend referral" in data["message"]
+    assert get_recipe_by_reference(data["reference"])["amount_ngn"] == 1800
+
+    verified = client.post(
+        "/api/v1/payments/verify",
+        json={"reference": data["reference"]},
+    )
+    assert verified.status_code == 200
+    assert referrals.get_friend_discount("referred-30") is None
+
+
+def test_free_reward_requires_verified_email_or_google(monkeypatch) -> None:
+    client = TestClient(app)
+    create_profile(client, "referrer-7", "referrer7@example.com", network=40)
+    code = referral_code_for(client, "referrer-7", "referrer7@example.com")
+
+    for index in range(41, 47):
+        uid = f"referred-{index}"
+        email = f"referred{index}@example.com"
+        create_profile(client, uid, email, referral_code=code, network=index)
+        complete_scan(client, uid, email)
+
+    as_user("referrer-7", "referrer7@example.com", verified=False)
+    denied = client.post(
+        "/api/v1/referrals/claim", json={"milestone": 6}
+    )
+    assert denied.status_code == 403
+    assert "Verify your email" in denied.json()["detail"]
+
+    as_user("referrer-7", "referrer7@example.com", verified=True)
+    allowed = client.post(
+        "/api/v1/referrals/claim", json={"milestone": 6}
+    )
+    assert allowed.status_code == 200, allowed.text
 
 
 def test_six_referrals_unlock_a_free_recipe(monkeypatch) -> None:

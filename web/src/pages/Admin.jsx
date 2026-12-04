@@ -5,14 +5,12 @@ import {
   deleteAdminUser,
   getAdminAudit,
   getAdminPayments,
-  getAdminPromo,
   getAdminRecipes,
   getAdminReferrals,
   getAdminSummary,
   getAdminUser,
   getAdminUsers,
   setAdminUserDisabled,
-  updateAdminPromo,
   voidAdminReferral,
 } from '../api.js'
 import { formatNaira } from '../lib/format.js'
@@ -81,11 +79,9 @@ export default function Admin() {
   const [recipes, setRecipes] = useState([])
   const [audit, setAudit] = useState([])
   const [referrals, setReferrals] = useState([])
-  const [promo, setPromo] = useState(null)
   const [search, setSearch] = useState('')
   const [selectedUid, setSelectedUid] = useState('')
   const [detail, setDetail] = useState(null)
-  const [promoTotal, setPromoTotal] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
@@ -98,7 +94,6 @@ export default function Admin() {
         paymentData,
         userData,
         recipeData,
-        promoData,
         auditData,
         referralData,
       ] = await Promise.all([
@@ -106,7 +101,6 @@ export default function Admin() {
         getAdminPayments(),
         getAdminUsers(search),
         getAdminRecipes(),
-        getAdminPromo(),
         getAdminAudit(),
         getAdminReferrals(),
       ])
@@ -114,8 +108,6 @@ export default function Admin() {
       setPayments(paymentData.payments || [])
       setUsers(userData.users || [])
       setRecipes(recipeData.recipes || [])
-      setPromo(promoData)
-      setPromoTotal(String(promoData.total))
       setAudit(auditData.audit || [])
       setReferrals(referralData.referrals || [])
     } catch (err) {
@@ -199,18 +191,6 @@ export default function Admin() {
     }
   }
 
-  async function savePromo(event) {
-    event.preventDefault()
-    setError('')
-    try {
-      const data = await updateAdminPromo(Number(promoTotal))
-      setPromo(data)
-      setSummary((current) => (current ? { ...current, promo: data } : current))
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-
   return (
     <div className="container admin-page">
       <div className="admin-head">
@@ -238,7 +218,6 @@ export default function Admin() {
           'payments',
           'recipes',
           'referrals',
-          'promo',
           'audit',
         ].map(
           (item) => (
@@ -284,11 +263,6 @@ export default function Admin() {
               label="Revenue"
               value={summary.revenue_ngn ? formatNaira(summary.revenue_ngn) : '?0'}
               hint="Paid recipe fees"
-            />
-            <Stat
-              label="Promo left"
-              value={summary.promo.remaining}
-              hint={`${summary.promo.claimed} claimed of ${summary.promo.total}`}
             />
             <Stat
               label="Suspended"
@@ -556,34 +530,6 @@ export default function Admin() {
               </table>
             </div>
           )}
-        </section>
-      )}
-
-      {!loading && tab === 'promo' && promo && (
-        <section className="admin-panel">
-          <div className="admin-panel-head">
-            <h2>Launch promo</h2>
-            <span>{promo.claimed} claimed · {promo.remaining} left</span>
-          </div>
-          <form className="admin-search" onSubmit={savePromo}>
-            <label className="field">
-              <span>Total free slots</span>
-              <input
-                type="number"
-                min="0"
-                max="1000"
-                value={promoTotal}
-                onChange={(event) => setPromoTotal(event.target.value)}
-              />
-            </label>
-            <button type="submit" className="button button--primary button--small">
-              Save limit
-            </button>
-          </form>
-          <p className="form-hint">
-            This changes the live counter immediately. It does not remove recipes
-            people already claimed.
-          </p>
         </section>
       )}
 

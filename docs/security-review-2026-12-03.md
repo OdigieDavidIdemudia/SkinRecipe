@@ -12,7 +12,7 @@ OWASP ZAP) against the live site before spending on paid traffic.
 | A01 Broken access control | Hardened | Firebase token on every sensitive route; per-owner recipe checks; verified-email admin allowlist; scan rows cannot be overwritten across accounts |
 | A02 Cryptographic failures | Pass | HTTPS/HSTS in production; secrets only in Render; no card data stored; webhook HMAC-SHA-512 compared in constant time |
 | A03 Injection | Pass | Parameterised SQL; React escaping; no `innerHTML`/`eval`; uploads type/size checked |
-| A04 Insecure design | Hardened | Server-owned price; one free recipe per account; advisory lock on the last promo slot; legal-version check; rate limits |
+| A04 Insecure design | Hardened | Server-owned price; referral reward reservation; verified-email free-reward gate; best-single-discount rule; legal-version check; rate limits |
 | A05 Security misconfiguration | Hardened | API docs off in production; explicit CORS origins; security headers and CSP; non-root container |
 | A06 Vulnerable components | Pass | `npm audit --omit=dev` and `pip-audit` report no known vulnerabilities |
 | A07 Identification/auth failures | Hardened | Firebase ID-token verification, revoked/disabled account checks, admin email allowlist, no insecure auth in production |
@@ -37,10 +37,11 @@ OWASP ZAP) against the live site before spending on paid traffic.
    replayed webhook is a no-op.
 6. Unlock, verify and lookup all require a Firebase ID token. A recipe reference
    or ID belonging to another account returns 403/404.
-7. The launch promo is claimed once per account, inside an advisory-locked
-   transaction, so two accounts cannot both take the final slot. The UI now asks
-   `/payments/promo/me` for this account's eligibility instead of inferring it
-   from the global remaining count.
+7. The launch promo is retired. Referral rewards are reserved atomically during
+   checkout, free rewards require a verified email or Google, and the invited
+   friend's 10% discount is reserved against one pending recipe so it cannot be
+   applied twice. If a milestone discount is larger, only the best single
+   discount is used.
 
 ## Access and data controls
 

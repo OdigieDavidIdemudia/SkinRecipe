@@ -70,9 +70,14 @@ create table if not exists referrals (
     flagged_reason text,
     scan_id uuid,
     qualified_at timestamptz,
+    friend_discount_used_at timestamptz,
+    friend_discount_recipe_id uuid,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
+
+alter table referrals add column if not exists friend_discount_used_at timestamptz;
+alter table referrals add column if not exists friend_discount_recipe_id uuid;
 
 create index if not exists referrals_referrer_idx
     on referrals (referrer_uid, status);

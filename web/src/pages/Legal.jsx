@@ -1,11 +1,11 @@
-export default function Legal() {
+﻿export default function Legal() {
   return (
     <div className="container">
       <div className="page-header">
         <h1>Privacy, terms and your data</h1>
         <p>How SkinRecipe handles your account, photos, skin profile and payments.</p>
         <p className="form-hint">
-          Effective 4 December 2026 · version 2026-12-04.1.
+          Effective 4 December 2026 Â· version 2026-12-04.2.
         </p>
       </div>
 
@@ -236,7 +236,8 @@ export default function Legal() {
 
           <h3>Pricing and payments</h3>
           <p>
-            The routine unlock is ₦2,000. The first 25 launch recipes are free.
+            The routine unlock is â‚¦2,000. Referral rewards can reduce or cover
+            the fee, and invited friends get 10% off their first paid unlock.
             The recipe fee is separate from the product cost. Payments are
             processed by Paystack; we do not store your card details.
           </p>
@@ -280,7 +281,7 @@ export default function Legal() {
 
           <h3>Acceptable use</h3>
           <p>
-            Do not upload someone else’s face without permission, attempt to
+            Do not upload someone elseâ€™s face without permission, attempt to
             break the scan or payment systems, or use the service to harass,
             mislead or harm another person. We may suspend an account that
             abuses the service.

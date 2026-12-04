@@ -211,7 +211,7 @@ export default function Recipe() {
       <div className="recipe-hero">
         <div>
           <p className="recipe-kicker">
-            {free ? 'Free launch recipe' : 'Your unlocked routine'}
+            {free ? 'Free recipe' : 'Your unlocked routine'}
           </p>
           <h1>Your SkinRecipe</h1>
           <p className="recipe-lede">

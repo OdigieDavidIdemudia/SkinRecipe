@@ -26,10 +26,27 @@ def claim(
     user: AuthUser = Depends(current_user),
 ) -> dict[str, object]:
     upsert_user(user.uid, user.email, user.name)
-    reward = referrals.claim_reward(user.uid, payload.milestone)
-    if not reward:
+    summary = referrals.get_summary(user.uid)
+    reward = next(
+        (
+            item
+            for item in summary["rewards"]
+            if int(item["milestone"]) == payload.milestone
+        ),
+        None,
+    )
+    if not reward or reward["status"] != "READY_TO_CLAIM":
         raise HTTPException(
             status_code=404,
             detail="That reward is not ready to claim.",
         )
+    if reward["reward_type"] == "free_recipe" and not user.email_verified:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Verify your email or sign in with Google to claim a free "
+                "referral recipe."
+            ),
+        )
+    reward = referrals.claim_reward(user.uid, payload.milestone)
     return {"reward": reward, "summary": referrals.get_summary(user.uid)}

@@ -1,4 +1,4 @@
-from functools import lru_cache
+﻿from functools import lru_cache
 from pathlib import Path
 
 from pydantic import field_validator
@@ -35,8 +35,8 @@ class Settings(BaseSettings):
     promo_free_slots: int = 25
     demo_unlock: bool = False
 
-    terms_version: str = "2026-12-04.1"
-    privacy_version: str = "2026-12-04.1"
+    terms_version: str = "2026-12-04.2"
+    privacy_version: str = "2026-12-04.2"
     referral_hash_salt: str = "skinrecipe-referral-v1"
 
     firebase_project_id: str | None = None

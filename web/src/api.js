@@ -326,28 +326,6 @@ export async function getAccount() {
   return response.json()
 }
 
-export async function getPromo() {
-  try {
-    const response = await fetch(apiUrl('/api/v1/payments/promo'))
-    if (!response.ok) return null
-    return response.json()
-  } catch {
-    return null
-  }
-}
-
-export async function getMyPromo() {
-  try {
-    const response = await fetch(apiUrl('/api/v1/payments/promo/me'), {
-      headers: await authHeaders(),
-    })
-    if (!response.ok) return getPromo()
-    return response.json()
-  } catch {
-    return null
-  }
-}
-
 export async function getAccountProfile() {
   try {
     const response = await fetch(apiUrl('/api/v1/account/profile'), {
@@ -494,12 +472,6 @@ export const deleteAdminUser = (uid) =>
   adminRequest(`/users/${encodeURIComponent(uid)}`, { method: 'DELETE' })
 export const getAdminPayments = () => adminRequest('/payments?limit=100')
 export const getAdminRecipes = () => adminRequest('/recipes?limit=100')
-export const getAdminPromo = () => adminRequest('/promo')
-export const updateAdminPromo = (total) =>
-  adminRequest('/promo', {
-    method: 'PUT',
-    body: JSON.stringify({ total }),
-  })
 export const getAdminAudit = () => adminRequest('/audit?limit=100')
 export const getAdminReferrals = () =>
   adminRequest('/referrals?limit=200')

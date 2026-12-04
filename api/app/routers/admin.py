@@ -1,11 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
-
 from ..auth import AuthUser, current_user
 from ..config import get_settings
 from ..services import admin as admin_service
 from ..services import referrals as referral_service
-from ..services.entitlements import promo_status, set_promo_limit
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 settings = get_settings()
@@ -20,10 +17,6 @@ def require_admin(user: AuthUser = Depends(current_user)) -> AuthUser:
     ):
         raise HTTPException(status_code=403, detail="Admin access required.")
     return user
-
-
-class PromoUpdate(BaseModel):
-    total: int = Field(ge=0, le=1000)
 
 
 @router.get("/me")
@@ -144,26 +137,6 @@ def recipes(
     user: AuthUser = Depends(require_admin),
 ) -> dict[str, object]:
     return admin_service.recipes(min(limit, 500), max(offset, 0))
-
-
-@router.get("/promo")
-def promo(user: AuthUser = Depends(require_admin)) -> dict[str, int]:
-    return promo_status()
-
-
-@router.put("/promo")
-def update_promo(
-    payload: PromoUpdate,
-    user: AuthUser = Depends(require_admin),
-) -> dict[str, int]:
-    result = set_promo_limit(payload.total)
-    admin_service.log_admin_action(
-        admin_uid=user.uid,
-        admin_email=user.email,
-        action="update_promo",
-        detail={"total": payload.total},
-    )
-    return result
 
 
 @router.get("/audit")

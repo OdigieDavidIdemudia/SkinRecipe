@@ -24,6 +24,7 @@ settings = get_settings()
 
 MAX_QUALIFIED_REFERRALS = 10
 RESERVATION_MINUTES = 30
+FRIEND_DISCOUNT_NGN = 200
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 MILESTONES = (
@@ -253,6 +254,9 @@ def apply_referral_code(
                 "flagged_reason": reason,
                 "scan_id": None,
                 "qualified_at": None,
+                "friend_discount_used_at": None,
+                "friend_discount_recipe_id": None,
+                "friend_discount_reserved_at": None,
                 "created_at": _now().isoformat(),
             }
             mine["signup_ip_hash"] = mine.get("signup_ip_hash") or ip_hash
@@ -543,6 +547,7 @@ def get_summary(firebase_uid: str) -> dict[str, object]:
     code = ensure_referral_code(firebase_uid)
     sync_milestones(firebase_uid)
     reward_data = _reward_summary(firebase_uid)
+    friend_discount = get_friend_discount(firebase_uid)
 
     if not store._db_enabled():
         with _lock:
@@ -620,6 +625,9 @@ def get_summary(firebase_uid: str) -> dict[str, object]:
         "badge": reward_data["badge"],
         "rewards": reward_data["rewards"],
         "milestones": milestones,
+        "friend_discount_ngn": (
+            int(friend_discount["amount_ngn"]) if friend_discount else 0
+        ),
     }
 
 
@@ -691,7 +699,11 @@ def _release_stale_memory(rewards: list[dict[str, object]], uid: str) -> None:
             reward["recipe_id"] = None
 
 
-def reserve_referral_reward(firebase_uid: str) -> dict[str, object] | None:
+def reserve_referral_reward(
+    firebase_uid: str,
+    *,
+    allow_free: bool = True,
+) -> dict[str, object] | None:
     """Reserve the best claimed reward for this unlock, or return None."""
     if not store._db_enabled():
         with _lock:
@@ -706,6 +718,10 @@ def reserve_referral_reward(firebase_uid: str) -> dict[str, object] | None:
                 for reward in rewards
                 if reward["status"] == "CLAIMED"
                 and int(reward.get("uses_remaining") or 0) > 0
+                and (
+                    allow_free
+                    or reward.get("reward_type") != "free_recipe"
+                )
             ]
             if not available:
                 return None
@@ -746,6 +762,7 @@ def reserve_referral_reward(firebase_uid: str) -> dict[str, object] | None:
                 from referral_rewards
                 where firebase_uid = %s and status = 'CLAIMED'
                   and uses_remaining > 0
+                  and (reward_type != 'free_recipe' or %s)
                 order by
                     case when reward_type = 'free_recipe' then 0 else 1 end,
                     amount_ngn desc,
@@ -753,7 +770,7 @@ def reserve_referral_reward(firebase_uid: str) -> dict[str, object] | None:
                 limit 1
                 for update
                 """,
-                (firebase_uid,),
+                (firebase_uid, allow_free),
             ).fetchone()
             if not row:
                 return None
@@ -867,6 +884,133 @@ def confirm_reward_for_recipe(recipe_id: str) -> None:
                     """,
                     (row[0],),
                 )
+
+
+def get_friend_discount(firebase_uid: str) -> dict[str, object] | None:
+    """Return the invited friend's one-time 10% discount, if unused."""
+    if not store._db_enabled():
+        with _lock:
+            row = _memory_referrals.get(firebase_uid)
+            if (
+                not row
+                or row.get("status") != "QUALIFIED"
+                or row.get("friend_discount_used_at")
+            ):
+                return None
+            reserved_at = row.get("friend_discount_reserved_at")
+            if row.get("friend_discount_recipe_id"):
+                if (
+                    reserved_at
+                    and datetime.fromisoformat(str(reserved_at))
+                    < _now() - timedelta(minutes=RESERVATION_MINUTES)
+                ):
+                    row["friend_discount_recipe_id"] = None
+                    row["friend_discount_reserved_at"] = None
+                else:
+                    return None
+            return {
+                "amount_ngn": FRIEND_DISCOUNT_NGN,
+                "label": "10% friend referral",
+            }
+
+    with store._connect() as connection:
+        store._ensure_schema(connection)
+        connection.execute(
+            """
+            update referrals
+            set friend_discount_recipe_id = null, updated_at = now()
+            where referred_uid = %s and friend_discount_used_at is null
+              and friend_discount_recipe_id is not null
+              and updated_at < now() - interval '30 minutes'
+            """,
+            (firebase_uid,),
+        )
+        row = connection.execute(
+            """
+            select referred_uid from referrals
+            where referred_uid = %s and status = 'QUALIFIED'
+              and friend_discount_used_at is null
+              and friend_discount_recipe_id is null
+            """,
+            (firebase_uid,),
+        ).fetchone()
+        if not row:
+            return None
+        return {
+            "amount_ngn": FRIEND_DISCOUNT_NGN,
+            "label": "10% friend referral",
+        }
+
+
+def attach_friend_discount(firebase_uid: str, recipe_id: str) -> None:
+    if not store._db_enabled():
+        with _lock:
+            row = _memory_referrals.get(firebase_uid)
+            if row and not row.get("friend_discount_used_at"):
+                row["friend_discount_recipe_id"] = str(recipe_id)
+                row["friend_discount_reserved_at"] = _now().isoformat()
+        return
+    with store._connect() as connection:
+        store._ensure_schema(connection)
+        connection.execute(
+            """
+            update referrals
+            set friend_discount_recipe_id = %s, updated_at = now()
+            where referred_uid = %s and friend_discount_used_at is null
+            """,
+            (recipe_id, firebase_uid),
+        )
+
+
+def release_friend_discount(recipe_id: str) -> None:
+    if not store._db_enabled():
+        with _lock:
+            for row in _memory_referrals.values():
+                if (
+                    row.get("friend_discount_recipe_id") == str(recipe_id)
+                    and not row.get("friend_discount_used_at")
+                ):
+                    row["friend_discount_recipe_id"] = None
+                    row["friend_discount_reserved_at"] = None
+        return
+    with store._connect() as connection:
+        store._ensure_schema(connection)
+        connection.execute(
+            """
+            update referrals
+            set friend_discount_recipe_id = null, updated_at = now()
+            where friend_discount_recipe_id = %s
+              and friend_discount_used_at is null
+            """,
+            (recipe_id,),
+        )
+
+
+def confirm_friend_discount(recipe_id: str) -> None:
+    if not store._db_enabled():
+        with _lock:
+            for row in _memory_referrals.values():
+                if (
+                    row.get("friend_discount_recipe_id") == str(recipe_id)
+                    and not row.get("friend_discount_used_at")
+                ):
+                    row["friend_discount_used_at"] = _now().isoformat()
+                    row["friend_discount_recipe_id"] = None
+                    row["friend_discount_reserved_at"] = None
+        return
+    with store._connect() as connection:
+        store._ensure_schema(connection)
+        connection.execute(
+            """
+            update referrals
+            set friend_discount_used_at = now(),
+                friend_discount_recipe_id = null,
+                updated_at = now()
+            where friend_discount_recipe_id = %s
+              and friend_discount_used_at is null
+            """,
+            (recipe_id,),
+        )
 
 
 def get_badge(firebase_uid: str) -> dict[str, object] | None:

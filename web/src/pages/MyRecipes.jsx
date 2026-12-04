@@ -168,8 +168,9 @@ export default function MyRecipes() {
               <p className="eyebrow">Referrals</p>
               <h2 id="referrals-title">Better skin is better shared.</h2>
               <p>
-                Invite a friend. When they join with your link and finish their
-                first scan, you move toward rewards and badges.
+                Invite a friend. They get 10% off their first paid unlock, and
+                you move toward rewards and badges when they finish their first
+                scan.
               </p>
             </div>
             {referral.badge && (
@@ -234,6 +235,11 @@ export default function MyRecipes() {
               <p className="form-hint">
                 {referral.next_milestone - referral.counted} more to the next
                 reward.
+              </p>
+            )}
+            {referral.friend_discount_ngn > 0 && (
+              <p className="form-hint">
+                You have 10% off your first paid recipe unlock.
               </p>
             )}
           </div>
@@ -346,7 +352,7 @@ export default function MyRecipes() {
                   <strong>
                     {recipe.status === 'paid'
                       ? formatNaira(recipe.amount_ngn)
-                      : 'Free launch recipe'}
+                      : 'Free recipe'}
                   </strong>
                 </div>
 

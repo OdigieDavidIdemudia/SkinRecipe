@@ -47,10 +47,9 @@ safety net rather than a hard requirement.
 | `SKINRECIPE_ALLOW_INSECURE_AUTH` | `false` |
 | `SKINRECIPE_APP_PUBLIC_URL` | `https://<your-firebase-domain>` |
 | `SKINRECIPE_CORS_ORIGINS` | `https://<your-firebase-domain>` |
-| `SKINRECIPE_PROMO_FREE_SLOTS` | `25` |
 | `SKINRECIPE_DEMO_UNLOCK` | `false` |
-| `SKINRECIPE_TERMS_VERSION` | `2026-12-04.1` |
-| `SKINRECIPE_PRIVACY_VERSION` | `2026-12-04.1` |
+| `SKINRECIPE_TERMS_VERSION` | `2026-12-04.2` |
+| `SKINRECIPE_PRIVACY_VERSION` | `2026-12-04.2` |
 | `SKINRECIPE_REFERRAL_HASH_SALT` | a private random string for IP/UA hashes |
 
 4. Confirm `GET /health` returns `{"status":"ok","environment":"production"}`.
@@ -152,9 +151,9 @@ static file.
 2. Start with test keys. A test payment uses the Paystack test checkout. The
    callback verifies the reference; the webhook (HMAC SHA-512) covers a closed
    browser and marks the recipe paid.
-3. The recipe fee is â‚¦2,000. The launch promo is one free recipe per new
-   account, capped at 25 accounts in total. Later unlocks from the same account
-   go through Paystack normally.
+3. The recipe fee is ₦2,000. The launch promo is retired. Referral rewards can
+   reduce or cover the fee, and an invited friend gets 10% off their first paid
+   unlock. New accounts without a reward pay the full fee.
 4. Payment is bound to the Firebase UID, not the browser session. Signing in on
    another device with the same account recovers the recipe. The guest token is
    kept only as the scan origin.
@@ -167,8 +166,10 @@ static file.
 2. A referral qualifies after the invited account saves its profile and saves a
    completed scan. Milestones stack at 2, 4, 6, 8 and 10 qualified referrals.
 3. Rewards are claimed on `/recipes#referrals` and auto-applied at the next
-   unlock: free recipes first, then the highest discount. The free recipe
-   covers the â‚¦2,000 unlock fee; product costs stay separate.
+   unlock: free recipes first, then the highest discount. Free rewards require
+   a verified email or Google. The invited friend gets 10% off their first paid
+   unlock, and only the best single discount applies. Product costs stay
+   separate.
 4. Milestones 6, 8 and 10 generate one-use vendor codes (5%, 10%, 15%). The
    vendor order flow still needs to enforce redemption.
 5. Sign-up IP and user-agent are hashed with `SKINRECIPE_REFERRAL_HASH_SALT`.
