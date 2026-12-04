@@ -12,6 +12,8 @@ export default function SiteHeader() {
   const { user, signOut, firebaseEnabled } = useAuth()
   const { openSignIn } = useAuthDialog()
   const nextTheme = theme === 'light' ? 'dark' : 'light'
+  const accountLabel = user?.name || user?.email || 'Account'
+  const accountInitial = accountLabel.trim().slice(0, 1).toUpperCase() || '?'
 
   return (
     <header className="site-header">
@@ -37,6 +39,14 @@ export default function SiteHeader() {
                     title="My recipes"
                   >
                     {user.name || user.email}
+                  </Link>
+                  <Link
+                    className="nav-auth-avatar"
+                    to="/recipes"
+                    title="My recipes"
+                    aria-label="My recipes"
+                  >
+                    {accountInitial}
                   </Link>
                   <button
                     type="button"

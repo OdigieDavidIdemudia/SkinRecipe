@@ -220,6 +220,21 @@ p {
   white-space: nowrap;
 }
 
+.nav-auth-avatar {
+  display: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rose-line);
+  border-radius: 999px;
+  background: var(--rose-soft);
+  color: var(--rose-text);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .nav-auth-action {
   padding: 0 6px;
   border: 0;
@@ -2294,9 +2309,11 @@ h3 {
   }
 
   .nav-auth-name {
-    display: inline-block;
-    max-width: 84px;
-    font-size: 13px;
+    display: none;
+  }
+
+  .nav-auth-avatar {
+    display: grid;
   }
 
   .nav-auth-action {
