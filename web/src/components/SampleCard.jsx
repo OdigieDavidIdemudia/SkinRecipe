@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useScanModal } from '../state/ScanModalContext.jsx'
 import Meter from './Meter.jsx'
-import {
-  ArrowRightIcon,
-  MoonIcon,
-  ReplayIcon,
-  SunIcon,
-} from './Icons.jsx'
+import { MoonIcon, SunIcon } from './Icons.jsx'
 
 const PERIODS = {
   day: {
@@ -60,17 +54,16 @@ const FINDINGS = [
 ]
 
 export default function SampleCard() {
-  const { openScanner } = useScanModal()
-  const [run, setRun] = useState(0)
   const [filled, setFilled] = useState(false)
   const [period, setPeriod] = useState('day')
+  const [displayed, setDisplayed] = useState('day')
+  const [fading, setFading] = useState(false)
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    setFilled(false)
     const timer = window.setTimeout(() => setFilled(true), 140)
     return () => window.clearTimeout(timer)
-  }, [run])
+  }, [])
 
   useEffect(() => {
     if (paused) return undefined
@@ -82,21 +75,25 @@ export default function SampleCard() {
     }
     const timer = window.setInterval(() => {
       setPeriod((current) => (current === 'day' ? 'night' : 'day'))
-    }, 6000)
+    }, 7000)
     return () => window.clearInterval(timer)
   }, [paused])
 
-  const current = PERIODS[period]
+  useEffect(() => {
+    if (period === displayed) return undefined
+    setFading(true)
+    const timer = window.setTimeout(() => {
+      setDisplayed(period)
+      setFading(false)
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [period, displayed])
+
+  const current = PERIODS[displayed]
 
   function choosePeriod(next) {
     setPeriod(next)
     setPaused(true)
-  }
-
-  function replay() {
-    setPeriod('day')
-    setPaused(false)
-    setRun((value) => value + 1)
   }
 
   return (
@@ -112,9 +109,13 @@ export default function SampleCard() {
         <span className="status status--sample">Example</span>
       </div>
 
-      <div className={`sample-weather is-${period}`}>
+      <div
+        className={`sample-weather sample-period-content is-${displayed}${
+          fading ? ' is-fading' : ''
+        }`}
+      >
         <div className="sample-weather-icon" aria-hidden="true">
-          {period === 'day' ? <SunIcon /> : <MoonIcon />}
+          {displayed === 'day' ? <SunIcon /> : <MoonIcon />}
         </div>
         <div className="sample-weather-copy">
           <span>{current.label}</span>
@@ -129,7 +130,13 @@ export default function SampleCard() {
           <span className="score-unit">/ 100 smoothness</span>
         </div>
         <Meter value={filled ? 64 : 0} label="Sample texture score" />
-        <p className="sample-report">{current.report}</p>
+        <p
+          className={`sample-report sample-period-content${
+            fading ? ' is-fading' : ''
+          }`}
+        >
+          {current.report}
+        </p>
         <ul className="sample-findings">
           {FINDINGS.map((finding) => (
             <li key={finding.label}>
@@ -142,6 +149,12 @@ export default function SampleCard() {
 
       <div className="sample-period-head">
         <div className="sample-period-switch" role="group" aria-label="Routine">
+          <span
+            className={`sample-period-thumb${
+              period === 'night' ? ' is-night' : ''
+            }`}
+            aria-hidden="true"
+          />
           {['day', 'night'].map((value) => (
             <button
               key={value}
@@ -156,10 +169,14 @@ export default function SampleCard() {
             </button>
           ))}
         </div>
-        <span className="sample-auto">{paused ? 'Paused' : 'Auto'}</span>
       </div>
 
-      <ul className="sample-actions" key={period}>
+      <ul
+        className={`sample-actions sample-period-content${
+          fading ? ' is-fading' : ''
+        }`}
+        key={displayed}
+      >
         {current.actions.map((action, index) => (
           <li key={action.title}>
             <span className="sample-action-number">{index + 1}</span>
@@ -171,28 +188,9 @@ export default function SampleCard() {
         ))}
       </ul>
 
-      <button
-        type="button"
-        className="button button--primary sample-cta"
-        onClick={(event) => openScanner(event.currentTarget)}
-      >
-        Scan my skin <ArrowRightIcon />
-      </button>
-
-      <div className="sample-footer">
-        <p className="sample-foot">
-          Example only. Your scan sets the real routine.
-        </p>
-        <button
-          type="button"
-          className="icon-button"
-          onClick={replay}
-          aria-label="Replay the sample reading"
-          title="Replay the sample reading"
-        >
-          <ReplayIcon />
-        </button>
-      </div>
+      <p className="sample-foot sample-foot--note">
+        Example only. Your scan sets the real routine.
+      </p>
     </div>
   )
 }
