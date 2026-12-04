@@ -10,7 +10,7 @@ export default function Logo() {
         width="34"
         height="34"
       />
-      <span>SkinRecipe</span>
+      <span className="brand-name">SkinRecipe</span>
     </Link>
   )
 }

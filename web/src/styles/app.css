@@ -2289,8 +2289,14 @@ h3 {
 }
 
 @media (max-width: 520px) {
-  .nav-auth-name {
+  .brand-name {
     display: none;
+  }
+
+  .nav-auth-name {
+    display: inline-block;
+    max-width: 84px;
+    font-size: 13px;
   }
 
   .nav-auth-action {
@@ -4899,5 +4905,32 @@ h3 {
   .sample-period-thumb,
   .sample-period-content {
     transition: none;
+  }
+}
+
+.scan-label-short {
+  display: none;
+}
+
+@media (max-width: 380px) {
+  .nav-auth-name {
+    max-width: 58px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-actions .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .scan-label-full {
+    display: none;
+  }
+
+  .scan-label-short {
+    display: inline;
   }
 }

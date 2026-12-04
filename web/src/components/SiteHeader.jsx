@@ -72,8 +72,10 @@ export default function SiteHeader() {
             type="button"
             className="button button--primary button--small"
             onClick={(event) => openScanner(event.currentTarget)}
+            aria-label="Scan my skin"
           >
-            Scan my skin
+            <span className="scan-label-full">Scan my skin</span>
+            <span className="scan-label-short">Scan</span>
           </button>
         </div>
       </div>
