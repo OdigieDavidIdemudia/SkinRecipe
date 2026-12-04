@@ -15,6 +15,7 @@ from .landmarks import (
 )
 from .lighting import check_lighting, retake_message
 from .scoring import build_summary, compute_metrics
+from .tone import estimate_skin_tone
 from .zones import build_region_masks
 
 
@@ -101,6 +102,7 @@ def analyze_image(
         )
 
     metrics = compute_metrics(crop, masks)
+    tone = estimate_skin_tone(crop, masks, lighting)
 
     affected_zones = list(metrics["pigment_affected_zones"])  # type: ignore[arg-type]
     pigment_side_reliable = True
@@ -129,6 +131,7 @@ def analyze_image(
             pigment_side_reliable=pigment_side_reliable,
             pigment_assessed=pigment_assessed,
         ),
+        tone=tone,
         plain_language_summary=summary,
         lighting=lighting,
         face_ratio=face_ratio,

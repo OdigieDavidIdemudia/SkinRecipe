@@ -22,6 +22,13 @@ class HyperpigmentationFlags(BaseModel):
     pigment_assessed: bool = True
 
 
+class SkinTone(BaseModel):
+    band: Literal["light", "medium", "deep"]
+    label: str
+    ita_degrees: float
+    confidence: Literal["high", "medium", "low"]
+
+
 class LightingQuality(BaseModel):
     brightness_score: float = Field(ge=0, le=1)
     glare_ratio: float = Field(ge=0, le=1)
@@ -58,6 +65,7 @@ class ScanPreview(BaseModel):
     pore_visibility: PoreVisibility
     oiliness_zones: OilinessZones
     hyperpigmentation_flags: HyperpigmentationFlags
+    tone: SkinTone | None = None
     plain_language_summary: str
     lighting: LightingQuality
     face_ratio: float = Field(ge=0, le=1)

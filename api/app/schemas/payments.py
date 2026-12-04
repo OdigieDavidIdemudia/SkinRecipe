@@ -6,6 +6,7 @@ from .recipe import BrandPreference, ScanSummary
 class PaymentInitializeRequest(BaseModel):
     budget_ngn: int = Field(ge=0, le=1_000_000)
     skin_type: str | None = None
+    skin_tone: str | None = None
     gender: str | None = None
     concerns: list[str] = Field(default_factory=list)
     sensitivities: list[str] = Field(default_factory=list)

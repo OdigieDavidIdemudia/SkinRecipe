@@ -12,9 +12,10 @@ import {
   initializePayment,
   previewBudget,
   saveScanEvent,
+  saveSkinTone,
 } from '../api.js'
 import { formatNaira } from '../lib/format.js'
-import { readOnboarding } from '../lib/onboarding.js'
+import { readOnboarding, saveOnboarding } from '../lib/onboarding.js'
 import { sensitivityLabels } from '../lib/options.js'
 import { saveRecipe } from '../lib/recipeStore.js'
 import {
@@ -59,6 +60,18 @@ const BREAKOUT_WORDS = {
   moderate: 'Frequent',
   severe: 'Severe',
 }
+
+const TONE_COPY = {
+  light: 'bright, even, and beautifully cared for',
+  medium: 'warm, even, and beautifully cared for',
+  deep: 'rich, even, and beautifully cared for',
+}
+
+const TONE_CHOICES = [
+  { value: 'light', label: 'Light' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'deep', label: 'Deep' },
+]
 
 const BREAKOUT_TEXT = {
   none: 'You did not report breakouts.',
@@ -114,6 +127,14 @@ export default function Preview() {
   const [promo, setPromo] = useState(null)
   const [referral, setReferral] = useState(null)
   const [humanLine, setHumanLine] = useState('')
+  const [toneChoice, setToneChoice] = useState(
+    () => onboarding.skinTone || '',
+  )
+  const [toneEditOpen, setToneEditOpen] = useState(false)
+  const toneBand =
+    toneChoice === 'none'
+      ? ''
+      : toneChoice || result?.tone?.band || ''
   const unlockButtonRef = useRef(null)
   const savedScanRef = useRef('')
 
@@ -162,6 +183,7 @@ export default function Preview() {
         const data = await previewBudget(
           {
             skinType: profile?.skinType,
+            skinTone: toneBand,
             concerns: profile?.concerns || [],
             sensitivities:
               profile?.sensitivities || onboarding.sensitivities || [],
@@ -217,6 +239,7 @@ export default function Preview() {
     profile?.sunExposure,
     profile?.concerns,
     result,
+    toneBand,
   ])
 
   useEffect(() => {
@@ -266,6 +289,15 @@ export default function Preview() {
   const poreDescription =
     PORE_DESCRIPTIONS[result.pore_visibility] ||
     'No pore reading was returned.'
+  const toneText = toneBand
+    ? `${
+        toneChoice && toneChoice !== 'none'
+          ? 'Your skin is'
+          : result.tone?.confidence === 'low'
+            ? 'We think your skin reads as'
+            : 'Your skin reads as'
+      } ${toneBand} in this light — ${TONE_COPY[toneBand]}.`
+    : 'We could not read your tone confidently in this light. Which feels closest?'
 
   const freePromo =
     promo?.eligible ?? (promo != null && Number(promo.remaining) > 0)
@@ -301,6 +333,13 @@ export default function Preview() {
             ? `Pay ${formatNaira(unlockPrice)} and open my routine`
             : `Pay ${formatNaira(2000)} and open my routine`
 
+  function chooseTone(value) {
+    setToneChoice(value)
+    setToneEditOpen(false)
+    saveOnboarding({ ...readOnboarding(), skinTone: value })
+    saveSkinTone(value === 'none' ? '' : value).catch(() => {})
+  }
+
   function requestUnlock() {
     if (firebaseEnabled && !user) {
       openSignIn(() => setPendingUnlock(true), {
@@ -335,6 +374,7 @@ export default function Preview() {
         guestToken: token,
         budget,
         skinType: profile?.skinType,
+        skinTone: toneBand,
         gender: profile?.gender || onboarding.gender || '',
         concerns: profile?.concerns || [],
         sensitivities:
@@ -387,6 +427,52 @@ export default function Preview() {
       <div className="reading-note">
         <h2>The short version</h2>
         <p>{humanLine || result.plain_language_summary}</p>
+        <div className="tone-feedback">
+          <p className="tone-kicker">Your tone</p>
+          <p className="tone-line">
+            {toneChoice === 'none'
+              ? 'No tone label saved. You can choose one whenever you like.'
+              : toneText}
+          </p>
+          {!toneEditOpen && toneBand && (
+            <button
+              type="button"
+              className="inline-link"
+              onClick={() => setToneEditOpen(true)}
+            >
+              Not quite right?
+            </button>
+          )}
+          {(toneEditOpen || !toneBand) && (
+            <div
+              className="tone-choices"
+              role="group"
+              aria-label="Skin tone"
+            >
+              {TONE_CHOICES.map((choice) => (
+                <button
+                  key={choice.value}
+                  type="button"
+                  className={`chip${
+                    toneChoice === choice.value ? ' is-selected' : ''
+                  }`}
+                  aria-pressed={toneChoice === choice.value}
+                  onClick={() => chooseTone(choice.value)}
+                >
+                  {choice.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`chip${toneChoice === 'none' ? ' is-selected' : ''}`}
+                aria-pressed={toneChoice === 'none'}
+                onClick={() => chooseTone('none')}
+              >
+                Prefer not to say
+              </button>
+            </div>
+          )}
+        </div>
         {faceMeasure != null && faceMeasure < faceTarget && (
           <p className="form-hint">
             Next time, move a little closer for a clearer reading.

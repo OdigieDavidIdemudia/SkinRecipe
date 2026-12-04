@@ -192,6 +192,7 @@ export default function Welcome() {
     return {
       name: name.trim(),
       gender,
+      skinTone: saved.skinTone || '',
       goals,
       ageRange,
       skinType,

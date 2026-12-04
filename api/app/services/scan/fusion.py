@@ -221,6 +221,19 @@ def fuse_views(views: list[dict[str, object]]) -> dict[str, object]:
 
     pigment, side_light, pigment_notes = _fused_pigment(by_pose)
 
+    tone = None
+    if front and isinstance(front.get("tone"), dict):
+        tone = front["tone"]
+    else:
+        tone = next(
+            (
+                scan["tone"]
+                for scan in sources
+                if isinstance(scan.get("tone"), dict)
+            ),
+            None,
+        )
+
     basis: list[str] = []
     if front:
         basis.append("T-zone, pores and texture from the front view")
@@ -257,6 +270,7 @@ def fuse_views(views: list[dict[str, object]]) -> dict[str, object]:
             "hyperpigmentation_flags": pigment,
             "lighting": {"side_light": side_light},
             "face_span": round(face_span or 0.0, 4),
+            "tone": tone,
         },
         "basis": list(dict.fromkeys(basis)),
         "used_views": available,

@@ -8,6 +8,7 @@ from ..schemas.account import (
     ProfileResponse,
     ProfileSaveRequest,
     ScanEventRequest,
+    SkinToneRequest,
 )
 from ..services.entitlements import (
     delete_user_recipe,
@@ -15,6 +16,7 @@ from ..services.entitlements import (
     get_user_recipes,
     save_account_profile,
     save_scan_event,
+    save_skin_tone,
     upsert_user,
 )
 
@@ -99,6 +101,19 @@ def save_profile(
             ua_hash=ua_hash,
         )
     return saved
+
+
+@router.put("/tone")
+def update_tone(
+    payload: SkinToneRequest,
+    user: AuthUser = Depends(current_user),
+) -> dict[str, object]:
+    value = (payload.skin_tone or "").strip().lower() or None
+    if value not in {None, "light", "medium", "deep"}:
+        raise HTTPException(status_code=400, detail="Choose light, medium or deep.")
+    upsert_user(user.uid, user.email, user.name)
+    save_skin_tone(user.uid, value)
+    return {"ok": True, "skin_tone": value}
 
 
 @router.get("/recipes")

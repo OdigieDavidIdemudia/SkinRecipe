@@ -291,6 +291,34 @@ def save_account_profile(
     return get_account_profile(firebase_uid) or {}
 
 
+def save_skin_tone(firebase_uid: str, skin_tone: str | None) -> None:
+    if not _db_enabled():
+        with _lock:
+            user = _memory_users.get(firebase_uid)
+            if not user:
+                return
+            profile = dict(user.get("profile") or {})
+            profile["skin_tone"] = skin_tone or ""
+            user["profile"] = profile
+        return
+
+    with _connect() as connection:
+        _ensure_schema(connection)
+        connection.execute(
+            """
+            update users
+            set profile = jsonb_set(
+                coalesce(profile, '{}'::jsonb),
+                '{skin_tone}',
+                to_jsonb(%s::text),
+                true
+            ), last_seen_at = now()
+            where firebase_uid = %s
+            """,
+            (skin_tone or "", firebase_uid),
+        )
+
+
 def get_account_profile(firebase_uid: str) -> dict[str, object] | None:
     if not _db_enabled():
         with _lock:

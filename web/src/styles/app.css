@@ -4376,3 +4376,47 @@ h3 {
     animation: none;
   }
 }
+
+.signin-google {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+/* Tone feedback */
+
+.tone-feedback {
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--rose-line);
+  border-radius: 12px;
+  background: var(--rose-soft);
+}
+
+.tone-kicker {
+  margin: 0 0 4px;
+  color: var(--rose-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tone-line {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.tone-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tone-choices .chip {
+  min-height: 36px;
+  padding: 0 12px;
+}

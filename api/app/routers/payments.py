@@ -38,6 +38,7 @@ settings = get_settings()
 def _routine_for(payload: PaymentInitializeRequest) -> dict[str, object]:
     routine = select_routine(
         skin_type=payload.skin_type,
+        skin_tone=payload.skin_tone,
         concerns=payload.concerns,
         sensitivities=payload.sensitivities,
         irritation_triggers=payload.irritation_triggers,
@@ -81,6 +82,7 @@ def _recipe_payload(
         "referral_reward": referral_reward,
         "profile": {
             "skin_type": request.skin_type,
+            "skin_tone": request.skin_tone,
             "gender": request.gender,
             "concerns": request.concerns,
             "sensitivities": request.sensitivities,

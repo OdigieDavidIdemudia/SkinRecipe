@@ -8,6 +8,7 @@ from .recipe import BrandPreference
 class ProfileSaveRequest(BaseModel):
     name: str | None = Field(default=None, max_length=120)
     gender: str | None = Field(default=None, max_length=40)
+    skin_tone: str | None = Field(default=None, max_length=20)
     goals: list[str] = Field(default_factory=list)
     age_range: str | None = None
     skin_type: str | None = None
@@ -23,6 +24,10 @@ class ProfileSaveRequest(BaseModel):
     terms_version: str = Field(min_length=1, max_length=40)
     privacy_version: str = Field(min_length=1, max_length=40)
     accepted: bool
+
+
+class SkinToneRequest(BaseModel):
+    skin_tone: str | None = Field(default=None, max_length=20)
 
 
 class ScanEventRequest(BaseModel):

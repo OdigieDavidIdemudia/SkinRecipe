@@ -41,6 +41,7 @@ export function getGuestToken() {
 export async function previewBudget(
   {
     skinType,
+    skinTone,
     concerns,
     sensitivities,
     irritationTriggers,
@@ -62,6 +63,7 @@ export async function previewBudget(
         hyperpigmentation_flags: scan.hyperpigmentation_flags ?? null,
         lighting: scan.lighting ?? null,
         face_span: scan.face_span ?? null,
+        tone: scan.tone ?? null,
       }
     : null
 
@@ -75,6 +77,7 @@ export async function previewBudget(
       },
       body: JSON.stringify({
         skin_type: skinType || null,
+        skin_tone: skinTone || null,
         concerns: concerns || [],
         sensitivities: sensitivities || [],
         irritation_triggers: irritationTriggers || [],
@@ -221,6 +224,7 @@ function routineScanPayload(scan) {
     hyperpigmentation_flags: scan.hyperpigmentation_flags ?? null,
     lighting: scan.lighting ?? null,
     face_span: scan.face_span ?? null,
+    tone: scan.tone ?? null,
   }
 }
 
@@ -260,6 +264,7 @@ export function initializePayment({
   guestToken,
   budget,
   skinType,
+  skinTone,
   gender,
   concerns,
   sensitivities,
@@ -275,6 +280,7 @@ export function initializePayment({
     guest_token: guestToken,
     budget_ngn: budget,
     skin_type: skinType || null,
+    skin_tone: skinTone || null,
     gender: gender || null,
     concerns: concerns || [],
     sensitivities: sensitivities || [],
@@ -406,6 +412,19 @@ export async function deleteMyRecipe(recipeId) {
     { method: 'DELETE', headers: await authHeaders() },
   )
   if (!response.ok) throw new Error('We could not delete that recipe.')
+  return response.json()
+}
+
+export async function saveSkinTone(skinTone) {
+  const response = await fetch(apiUrl('/api/v1/account/tone'), {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(await authHeaders()),
+    },
+    body: JSON.stringify({ skin_tone: skinTone || null }),
+  })
+  if (!response.ok) throw new Error('We could not save your tone.')
   return response.json()
 }
 

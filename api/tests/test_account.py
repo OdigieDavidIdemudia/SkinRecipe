@@ -85,6 +85,26 @@ def test_profile_is_saved_and_returned() -> None:
     assert fetched.json()["profile"]["skin_type"] == "combination"
 
 
+def test_skin_tone_can_be_corrected_after_a_scan() -> None:
+    as_user()
+    client = TestClient(app)
+    assert (
+        client.put(
+            "/api/v1/account/profile", json=profile_payload()
+        ).status_code
+        == 200
+    )
+
+    saved = client.put(
+        "/api/v1/account/tone", json={"skin_tone": "deep"}
+    )
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["skin_tone"] == "deep"
+
+    profile = client.get("/api/v1/account/profile").json()
+    assert profile["profile"]["skin_tone"] == "deep"
+
+
 def test_under_18_is_rejected() -> None:
     as_user()
     client = TestClient(app)

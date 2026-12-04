@@ -26,6 +26,13 @@ class ScanLighting(BaseModel):
     side_light: bool = False
 
 
+class ScanTone(BaseModel):
+    band: str | None = None
+    label: str | None = None
+    ita_degrees: float | None = None
+    confidence: str | None = None
+
+
 class ScanSummary(BaseModel):
     texture_score: int | None = None
     pore_visibility: str | None = None
@@ -33,6 +40,7 @@ class ScanSummary(BaseModel):
     hyperpigmentation_flags: ScanPigment | None = None
     lighting: ScanLighting | None = None
     face_span: float | None = None
+    tone: ScanTone | None = None
 
 
 class ScanView(BaseModel):
@@ -57,6 +65,7 @@ class BrandPreference(BaseModel):
 
 class BudgetRequest(BaseModel):
     skin_type: str | None = None
+    skin_tone: str | None = None
     concerns: list[str] = Field(default_factory=list)
     sensitivities: list[str] = Field(default_factory=list)
     irritation_triggers: list[str] = Field(default_factory=list)

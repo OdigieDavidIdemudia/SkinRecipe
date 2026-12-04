@@ -835,6 +835,7 @@ def _build_plan(
 def select_routine(
     *,
     skin_type: str | None = None,
+    skin_tone: str | None = None,
     concerns: list[str] | None = None,
     sensitivities: list[str] | None = None,
     irritation_triggers: list[str] | None = None,
@@ -920,6 +921,28 @@ def select_routine(
         )
     if "heavy_creams_oils_clog" in triggers:
         notes.append("We chose lighter textures to avoid clogging.")
+
+    tone = (skin_tone or "").strip().lower()
+    if tone == "deep":
+        notes.append(
+            "Deeper skin can show post-blemish marks for longer. Daily SPF "
+            "and a slow start with the targeted step help protect your progress."
+        )
+    elif tone == "medium":
+        notes.append(
+            "Medium skin can show post-blemish marks. Daily SPF and a gradual "
+            "start with the targeted step help protect your progress."
+        )
+    elif tone == "light":
+        notes.append(
+            "Lighter skin can show redness from strong actives more visibly. "
+            "We kept the ramp gentle and SPF daily."
+        )
+    if tone in {"medium", "deep"}:
+        notes.append(
+            "Choose a sunscreen that dries clear on your tone, and reapply "
+            "when you are outdoors."
+        )
 
     required, missing_label = _select_required(
         catalog,

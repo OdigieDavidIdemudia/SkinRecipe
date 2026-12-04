@@ -14,6 +14,7 @@ def preview_budget(
 ) -> dict[str, object]:
     return select_routine(
         skin_type=payload.skin_type,
+        skin_tone=payload.skin_tone,
         concerns=payload.concerns,
         sensitivities=payload.sensitivities,
         irritation_triggers=payload.irritation_triggers,

@@ -84,7 +84,7 @@ export default function SignInDialog({
             <>
               <button
                 type="button"
-                className="button button--primary"
+                className="button button--primary signin-google"
                 onClick={google}
                 disabled={googleBusy || busy}
               >
