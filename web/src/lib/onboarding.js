@@ -54,6 +54,7 @@ export function localFromAccount(profile) {
   return {
     name: profile.name || '',
     gender: profile.gender || '',
+    vibe: profile.vibe || '',
     skinTone: profile.skin_tone || '',
     goals: profile.goals || [],
     ageRange: profile.age_range || '',
@@ -76,6 +77,7 @@ export function accountPayloadFromLocal(
   return {
     name: data.name || null,
     gender: data.gender || null,
+    vibe: data.vibe || null,
     skin_tone: data.skinTone || null,
     goals: data.goals || [],
     age_range: data.ageRange || null,

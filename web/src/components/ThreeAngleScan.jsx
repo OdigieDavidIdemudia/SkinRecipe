@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { analyzePose, analyzeScan, fuseScans } from '../api.js'
+import { pickCopy, copyOptions } from '../lib/copyBank.js'
+import { readOnboarding } from '../lib/onboarding.js'
+import { useAuth } from '../state/AuthContext.jsx'
 import { CameraIcon } from './Icons.jsx'
 
 const POSES = [
@@ -146,6 +149,8 @@ function mergeViews(collected, fused) {
 }
 
 export default function ThreeAngleScan({ active, onComplete, onCancel }) {
+  const { user } = useAuth()
+  const [liveCopy, setLiveCopy] = useState('')
   const [status, setStatus] = useState('idle')
   const [poseIndex, setPoseIndex] = useState(0)
   const [countdown, setCountdown] = useState(3)
@@ -165,6 +170,19 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
   // kept; the captured photo is discarded after scoring.
   const collectedRef = useRef([])
   const skipPoseRef = useRef(false)
+
+  useEffect(() => {
+    if (!active) {
+      setLiveCopy('')
+      return
+    }
+    setLiveCopy(
+      pickCopy(
+        'live_scan_in_progress',
+        copyOptions(user, readOnboarding().vibe),
+      ),
+    )
+  }, [active, user?.uid])
 
   function stopStream() {
     if (streamRef.current) {
@@ -562,6 +580,9 @@ export default function ThreeAngleScan({ active, onComplete, onCancel }) {
             <span className="scan-capture-spinner" aria-hidden="true" />
             Opening the camera
           </span>
+        )}
+        {liveCopy && status !== 'requesting' && (
+          <p className="scan-live-copy">{liveCopy}</p>
         )}
         {status === 'fusing' && (
           <span className="scan-capture-pill">

@@ -27,6 +27,7 @@ def as_user(uid: str = "account-user", email: str = "user@example.com") -> None:
 def profile_payload(**overrides) -> dict[str, object]:
     payload = {
         "name": "Ada",
+        "vibe": "girl",
         "goals": ["clearer_skin"],
         "age_range": "25–34",
         "skin_type": "combination",
@@ -76,6 +77,7 @@ def test_profile_is_saved_and_returned() -> None:
     assert saved.status_code == 200
     data = saved.json()
     assert data["profile"]["name"] == "Ada"
+    assert data["profile"]["vibe"] == "girl"
     assert data["profile"]["brand_preferences"][0]["brand"] == "Simple"
     assert data["terms_version"] == settings.terms_version
     assert data["terms_accepted_at"]

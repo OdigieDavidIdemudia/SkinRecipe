@@ -11,6 +11,7 @@ import {
   FINISH_PREFERENCES,
   GENDERS,
   GOALS,
+  VIBES,
   IRRITATION_TRIGGERS,
   ROUTINE_BASELINES,
   SENSITIVITIES,
@@ -61,6 +62,7 @@ export default function Welcome() {
     !editing && onboardingNeedsTerms() ? STEPS.length - 1 : 0,
   )
   const [gender, setGender] = useState(saved.gender || '')
+  const [vibe, setVibe] = useState(saved.vibe || '')
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [termsError, setTermsError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -119,6 +121,7 @@ export default function Welcome() {
     const latest = readOnboarding()
     setName((value) => value || latest.name || '')
     setGender((value) => value || latest.gender || '')
+    setVibe((value) => value || latest.vibe || '')
     setGoals((value) => (value.length ? value : latest.goals || []))
     setAgeRange((value) => value || latest.ageRange || '')
     setSkinType((value) => value || latest.skinType || '')
@@ -192,6 +195,7 @@ export default function Welcome() {
     return {
       name: name.trim(),
       gender,
+      vibe,
       skinTone: saved.skinTone || '',
       goals,
       ageRange,
@@ -347,6 +351,26 @@ export default function Welcome() {
                     className={`chip${gender === item.value ? ' is-selected' : ''}`}
                     aria-pressed={gender === item.value}
                     onClick={() => setGender(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="onboarding-group">
+              <legend>How should we talk to you?</legend>
+              <p className="form-hint">
+                Optional. This only changes the friendly tone of your feedback.
+              </p>
+              <div className="chip-grid">
+                {VIBES.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className={`chip${vibe === item.value ? ' is-selected' : ''}`}
+                    aria-pressed={vibe === item.value}
+                    onClick={() => setVibe(item.value)}
                   >
                     {item.label}
                   </button>

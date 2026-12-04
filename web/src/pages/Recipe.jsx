@@ -75,9 +75,12 @@ export default function Recipe() {
       return
     }
     setHumanLine(
-      pickCopy(copyCategoryForRecipe(recipe), copyOptions(user)),
+      pickCopy(
+        copyCategoryForRecipe(recipe),
+        copyOptions(user, onboarding.vibe),
+      ),
     )
-  }, [recipe, bundle?.humanLine, user?.uid, user?.name])
+  }, [recipe, bundle?.humanLine, user?.uid, user?.name, onboarding.vibe])
 
   useEffect(() => {
     if (!bundle) return

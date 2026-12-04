@@ -1,0 +1,60 @@
+{
+  "day": {
+    "label": "Day",
+    "steps": [
+      {
+        "step": "Cleanse",
+        "product": "Refreshing Facial Wash",
+        "brand": "Simple",
+        "price": 7500,
+        "frequency": "Every morning",
+        "image": "https://images.openbeautyfacts.org/images/products/890/910/606/1781/front_en.3.400.jpg"
+      },
+      {
+        "step": "Moisturise",
+        "product": "Hydrating Light Moisturiser",
+        "brand": "Simple",
+        "price": 7500,
+        "frequency": "Every morning",
+        "image": "https://images.openbeautyfacts.org/images/products/000/005/005/2790/front_en.8.400.jpg"
+      },
+      {
+        "step": "Protect",
+        "product": "Protect & Moisture SPF 50+",
+        "brand": "Nivea Sun",
+        "price": 9500,
+        "frequency": "Every morning",
+        "image": "https://images.openbeautyfacts.org/images/products/400/600/005/6784/front_sv.5.400.jpg"
+      }
+    ]
+  },
+  "night": {
+    "label": "Night",
+    "steps": [
+      {
+        "step": "Cleanse",
+        "product": "Refreshing Facial Wash",
+        "brand": "Simple",
+        "price": 7500,
+        "frequency": "Every night",
+        "image": "https://images.openbeautyfacts.org/images/products/890/910/606/1781/front_en.3.400.jpg"
+      },
+      {
+        "step": "Treat",
+        "product": "Azelaic Acid Suspension 10%",
+        "brand": "The Ordinary",
+        "price": 14500,
+        "frequency": "Night",
+        "image": "https://images.openbeautyfacts.org/images/products/076/991/519/0588/front_en.13.400.jpg"
+      },
+      {
+        "step": "Moisturise",
+        "product": "Hydrating Light Moisturiser",
+        "brand": "Simple",
+        "price": 7500,
+        "frequency": "Every night",
+        "image": "https://images.openbeautyfacts.org/images/products/000/005/005/2790/front_en.8.400.jpg"
+      }
+    ]
+  }
+}

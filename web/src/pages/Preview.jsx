@@ -16,12 +16,19 @@ import {
 } from '../api.js'
 import { formatNaira } from '../lib/format.js'
 import { readOnboarding, saveOnboarding } from '../lib/onboarding.js'
+import {
+  readLastScan,
+  saveLastScan,
+  welcomeBackLine,
+} from '../lib/scanHistory.js'
+import { pickToneCopy } from '../lib/toneCopy.js'
 import { sensitivityLabels } from '../lib/options.js'
 import { saveRecipe } from '../lib/recipeStore.js'
 import {
   copyCategoryForScan,
   copyOptions,
   pickCopy,
+  progressMatchForScan,
 } from '../lib/copyBank.js'
 import { useScan } from '../state/ScanContext.jsx'
 import { useAuth } from '../state/AuthContext.jsx'
@@ -131,6 +138,12 @@ export default function Preview() {
     () => onboarding.skinTone || '',
   )
   const [toneEditOpen, setToneEditOpen] = useState(false)
+  const [toneLine, setToneLine] = useState('')
+  const [previousScan] = useState(() => readLastScan())
+  const welcomeBack =
+    previousScan?.scan_id === result?.scan_id
+      ? ''
+      : welcomeBackLine(previousScan)
   const toneBand =
     toneChoice === 'none'
       ? ''
@@ -159,10 +172,36 @@ export default function Preview() {
       setHumanLine('')
       return
     }
+    const category = copyCategoryForScan(result, previousScan)
+    const progressMatch =
+      category === 'progress_improved_delta'
+        ? progressMatchForScan(result, previousScan)
+        : ''
     setHumanLine(
-      pickCopy(copyCategoryForScan(result), copyOptions(user)),
+      pickCopy(
+        category,
+        copyOptions(user, onboarding.vibe),
+        {
+          match: progressMatch
+            ? (text) => text.includes(progressMatch)
+            : undefined,
+        },
+      ),
     )
-  }, [result, user?.uid, user?.name])
+  }, [result, user?.uid, user?.name, onboarding.vibe, previousScan])
+
+  useEffect(() => {
+    if (!toneBand) {
+      setToneLine('')
+      return
+    }
+    setToneLine(pickToneCopy(toneBand, user?.uid))
+  }, [toneBand, user?.uid])
+
+  useEffect(() => {
+    if (!result?.scan_id) return
+    saveLastScan(result)
+  }, [result?.scan_id])
 
   useEffect(() => {
     if (!result?.scan_id || savedScanRef.current === result.scan_id) {
@@ -290,13 +329,8 @@ export default function Preview() {
     PORE_DESCRIPTIONS[result.pore_visibility] ||
     'No pore reading was returned.'
   const toneText = toneBand
-    ? `${
-        toneChoice && toneChoice !== 'none'
-          ? 'Your skin is'
-          : result.tone?.confidence === 'low'
-            ? 'We think your skin reads as'
-            : 'Your skin reads as'
-      } ${toneBand} in this light — ${TONE_COPY[toneBand]}.`
+    ? toneLine ||
+      `${TONE_COPY[toneBand]} — we read this in this light.`
     : 'We could not read your tone confidently in this light. Which feels closest?'
 
   const freePromo =
@@ -426,6 +460,7 @@ export default function Preview() {
 
       <div className="reading-note">
         <h2>The short version</h2>
+        {welcomeBack && <p className="welcome-back">{welcomeBack}</p>}
         <p>{humanLine || result.plain_language_summary}</p>
         <div className="tone-feedback">
           <p className="tone-kicker">Your tone</p>

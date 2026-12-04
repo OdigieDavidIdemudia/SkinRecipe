@@ -67,6 +67,12 @@ export const GENDERS = [
   { value: 'prefer_not_to_say', label: 'Prefer not to say' },
 ]
 
+export const VIBES = [
+  { value: 'girl', label: 'Girl' },
+  { value: 'bro', label: 'Bro' },
+  { value: 'neutral', label: 'Neutral' },
+]
+
 export const AGE_RANGES = ['18–24', '25–34', '35–44', '45+']
 
 export const IRRITATION_TRIGGERS = [

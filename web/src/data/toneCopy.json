@@ -1,0 +1,26 @@
+{
+  "light": [
+    "Your skin reads as light in this light — bright, even, and beautifully cared for.",
+    "A light, lovely tone in this light. It looks calm and well cared for.",
+    "Your skin reads light today — clear, soft, and beautifully kept.",
+    "Light and even in this light. A lovely, healthy-looking finish.",
+    "Your tone reads light here — bright and beautifully cared for.",
+    "A soft, light tone in this light. Your skin looks calm and comfortable."
+  ],
+  "medium": [
+    "Your skin reads as medium in this light — warm, even, and beautifully cared for.",
+    "A warm medium tone in this light. It looks balanced and well cared for.",
+    "Your skin reads medium today — golden, even, and beautifully kept.",
+    "Medium and warm in this light. A lovely, healthy-looking glow.",
+    "Your tone reads medium here — rich and beautifully cared for.",
+    "A smooth medium tone in this light. Your skin looks settled and comfortable."
+  ],
+  "deep": [
+    "Your skin reads as deep in this light — rich, even, and beautifully cared for.",
+    "A deep, beautiful tone in this light. It looks rich and well cared for.",
+    "Your skin reads deep today — smooth, even, and beautifully kept.",
+    "Deep and luminous in this light. A gorgeous, healthy-looking finish.",
+    "Your tone reads deep here — rich and beautifully cared for.",
+    "A rich, deep tone in this light. Your skin looks calm and comfortable."
+  ]
+}
