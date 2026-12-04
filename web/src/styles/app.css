@@ -4951,3 +4951,28 @@ h3 {
     display: inline;
   }
 }
+
+.hero-promo--referral {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  max-width: 54ch;
+  border-radius: 12px;
+  line-height: 1.4;
+}
+
+.hero-promo-tag {
+  color: var(--rose-text);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-promo--referral a {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+}

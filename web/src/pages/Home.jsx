@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import SampleCard from '../components/SampleCard.jsx'
 import { ArrowRightIcon } from '../components/Icons.jsx'
 import { useScanModal } from '../state/ScanModalContext.jsx'
@@ -27,6 +28,12 @@ export default function Home() {
                 See how it works
               </a>
             </div>
+            <p className="hero-promo hero-promo--referral">
+              <span className="hero-promo-tag">Update</span>
+              The free recipe promo has ended.{' '}
+              <strong>Referral rewards are live.</strong>{' '}
+              <Link to="/recipes#referrals">Invite friends</Link>
+            </p>
             <p className="hero-note">
               Sign in to scan. Your photos are deleted after the scan.
             </p>
