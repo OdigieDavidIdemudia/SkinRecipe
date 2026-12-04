@@ -1,141 +1,187 @@
 import { useEffect, useState } from 'react'
-import heroRoutine from '../data/heroRoutine.json'
-import { formatNaira } from '../lib/format.js'
+import { useScanModal } from '../state/ScanModalContext.jsx'
 import Meter from './Meter.jsx'
-import { ReplayIcon } from './Icons.jsx'
+import {
+  ArrowRightIcon,
+  MoonIcon,
+  ReplayIcon,
+  SunIcon,
+} from './Icons.jsx'
 
-const METRICS = [
+const PERIODS = {
+  day: {
+    label: 'Morning forecast',
+    headline: 'Oily T-zone, calm cheeks.',
+    note: 'Mild dark spots · shine 42 / 100',
+    report:
+      'Your T-zone is carrying the shine today. The cheeks are calmer, and the dark spots are mild.',
+    actions: [
+      {
+        title: 'Cleanse gently',
+        why: 'Start without stripping your barrier.',
+      },
+      {
+        title: 'Hydrate lightly',
+        why: 'Light layers suit an oily T-zone.',
+      },
+      {
+        title: 'Protect with SPF 50+',
+        why: 'This is the step that protects your progress.',
+      },
+    ],
+  },
+  night: {
+    label: 'Night forecast',
+    headline: 'Calm, with a little shine.',
+    note: 'Keep the routine gentle tonight.',
+    report:
+      'The shine has settled a little. Keep tonight gentle and let the barrier recover while you sleep.',
+    actions: [
+      {
+        title: 'Cleanse the day off',
+        why: 'Clear sunscreen and oil without scrubbing.',
+      },
+      {
+        title: 'Treat with azelaic acid',
+        why: 'Targets dark spots and breakouts gently.',
+      },
+      {
+        title: 'Seal in moisture',
+        why: 'Locks in hydration while you sleep.',
+      },
+    ],
+  },
+}
+
+const FINDINGS = [
   { label: 'Pores', value: 'Moderate' },
   { label: 'T-zone shine', value: '42 / 100' },
   { label: 'Dark spots', value: 'Mild · left cheek' },
 ]
 
-const TABS = [
-  { id: 'day', label: 'Day' },
-  { id: 'night', label: 'Night' },
-]
-
 export default function SampleCard() {
+  const { openScanner } = useScanModal()
   const [run, setRun] = useState(0)
   const [filled, setFilled] = useState(false)
-  const [active, setActive] = useState(-1)
-  const [mode, setMode] = useState('day')
+  const [period, setPeriod] = useState('day')
+  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     setFilled(false)
-    setActive(-1)
-    const timers = []
-
-    timers.push(window.setTimeout(() => setFilled(true), 140))
-    METRICS.forEach((_, index) => {
-      timers.push(
-        window.setTimeout(() => setActive(index), 320 + index * 340),
-      )
-    })
-    timers.push(
-      window.setTimeout(() => setActive(-1), 320 + METRICS.length * 340),
-    )
-
-    return () => timers.forEach((timer) => window.clearTimeout(timer))
+    const timer = window.setTimeout(() => setFilled(true), 140)
+    return () => window.clearTimeout(timer)
   }, [run])
 
-  const routine = heroRoutine[mode]
-  const total = routine.steps.reduce((sum, step) => sum + step.price, 0)
+  useEffect(() => {
+    if (paused) return undefined
+    if (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined
+    }
+    const timer = window.setInterval(() => {
+      setPeriod((current) => (current === 'day' ? 'night' : 'day'))
+    }, 6000)
+    return () => window.clearInterval(timer)
+  }, [paused])
+
+  const current = PERIODS[period]
+
+  function choosePeriod(next) {
+    setPeriod(next)
+    setPaused(true)
+  }
 
   function replay() {
-    setMode('day')
-    setRun((current) => current + 1)
+    setPeriod('day')
+    setPaused(false)
+    setRun((value) => value + 1)
   }
 
   return (
-    <div className="sample-card">
+    <div
+      className="sample-card sample-card--weather"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
       <div className="sample-top">
         <span className="sample-kicker">Example reading</span>
         <span className="status status--sample">Example</span>
       </div>
 
-      <p className="sample-label">Smoothness</p>
-      <div className="sample-score">
-        <span className="score-number">64</span>
-        <span className="score-unit">/ 100</span>
-      </div>
-      <Meter value={filled ? 64 : 0} label="Sample texture score" />
-
-      <div className="sample-meter-note">
-        An example of the reading and routine you’ll get.
-      </div>
-
-      <dl className="sample-metrics">
-        {METRICS.map((metric, index) => (
-          <div
-            key={metric.label}
-            className={`sample-metric${
-              active === index ? ' sample-metric--active' : ''
-            }`}
-          >
-            <dt>{metric.label}</dt>
-            <dd>{metric.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div
-        className="sample-tabs"
-        role="tablist"
-        aria-label="Example routine"
-      >
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={mode === tab.id}
-            className={`sample-tab${mode === tab.id ? ' is-active' : ''}`}
-            onClick={() => setMode(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      <div
-        className="sample-routine-panel"
-        role="tabpanel"
-        aria-label={`${routine.label} routine`}
-      >
-        <ul className="sample-steps">
-          {routine.steps.map((step) => (
-            <li className="sample-step" key={`${mode}-${step.step}`}>
-              <img
-                className="sample-step-image"
-                src={step.image}
-                alt=""
-                loading="eager"
-                referrerPolicy="no-referrer"
-              />
-              <div className="sample-step-body">
-                <span className="sample-step-label">{step.step}</span>
-                <strong>{step.product}</strong>
-                <span className="sample-step-meta">
-                  {step.brand} · {step.frequency}
-                </span>
-              </div>
-              <span className="sample-step-price">
-                {formatNaira(step.price)}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="sample-routine-total">
-          <span>{routine.label} basket</span>
-          <strong>{formatNaira(total)}</strong>
+      <div className={`sample-weather is-${period}`}>
+        <div className="sample-weather-icon" aria-hidden="true">
+          {period === 'day' ? <SunIcon /> : <MoonIcon />}
+        </div>
+        <div className="sample-weather-copy">
+          <span>{current.label}</span>
+          <strong>{current.headline}</strong>
+          <small>{current.note}</small>
         </div>
       </div>
 
+      <div className="sample-readout">
+        <div className="sample-score">
+          <span className="score-number">64</span>
+          <span className="score-unit">/ 100 smoothness</span>
+        </div>
+        <Meter value={filled ? 64 : 0} label="Sample texture score" />
+        <p className="sample-report">{current.report}</p>
+        <ul className="sample-findings">
+          {FINDINGS.map((finding) => (
+            <li key={finding.label}>
+              <span>{finding.label}</span>
+              <strong>{finding.value}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="sample-period-head">
+        <div className="sample-period-switch" role="group" aria-label="Routine">
+          {['day', 'night'].map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={`sample-period-button${
+                period === value ? ' is-active' : ''
+              }`}
+              aria-pressed={period === value}
+              onClick={() => choosePeriod(value)}
+            >
+              {value === 'day' ? 'Day' : 'Night'}
+            </button>
+          ))}
+        </div>
+        <span className="sample-auto">{paused ? 'Paused' : 'Auto'}</span>
+      </div>
+
+      <ul className="sample-actions" key={period}>
+        {current.actions.map((action, index) => (
+          <li key={action.title}>
+            <span className="sample-action-number">{index + 1}</span>
+            <div>
+              <strong>{action.title}</strong>
+              <p>{action.why}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <button
+        type="button"
+        className="button button--primary sample-cta"
+        onClick={(event) => openScanner(event.currentTarget)}
+      >
+        Scan my skin <ArrowRightIcon />
+      </button>
+
       <div className="sample-footer">
         <p className="sample-foot">
-          Example products and indicative prices. Your routine is matched to
-          your scan and budget.
+          Example only. Your scan sets the real routine.
         </p>
         <button
           type="button"
