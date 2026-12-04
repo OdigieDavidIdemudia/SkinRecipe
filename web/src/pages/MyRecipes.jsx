@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Dialog from '../components/Dialog.jsx'
+import { CheckIcon } from '../components/Icons.jsx'
 import {
   claimReferralReward,
   deleteMyRecipe,
@@ -415,6 +416,13 @@ export default function MyRecipes() {
               </article>
             )
           })}
+        </div>
+      )}
+
+      {copied && (
+        <div className="toast" role="status" aria-live="polite">
+          <CheckIcon aria-hidden="true" />
+          Link copied
         </div>
       )}
 
