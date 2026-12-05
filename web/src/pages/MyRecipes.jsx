@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Dialog from '../components/Dialog.jsx'
-import { CheckIcon } from '../components/Icons.jsx'
+import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 import {
   claimReferralReward,
   deleteMyRecipe,
@@ -41,6 +41,15 @@ function rewardState(reward) {
   return reward.status
 }
 
+function routineTitle(routine) {
+  const type = routine?.reconciled_skin_type
+  if (!type) return 'Your SkinRecipe'
+  return `${type.charAt(0).toUpperCase()}${type.slice(1)} skin routine`
+}
+
+const INVITE_MESSAGE =
+  'I used SkinRecipe to get a free skin reading and a routine that fits my budget, with products sold in Nigeria. Use my link for 10% off your unlock:'
+
 export default function MyRecipes() {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -78,6 +87,12 @@ export default function MyRecipes() {
     }
   }, [])
 
+  // Arriving from "Invite friends" links: scroll once the panel exists.
+  useEffect(() => {
+    if (!referral || window.location.hash !== '#referrals') return
+    document.getElementById('referrals')?.scrollIntoView({ block: 'start' })
+  }, [referral])
+
   async function claim(milestone) {
     setClaiming(milestone)
     setReferralError('')
@@ -98,13 +113,21 @@ export default function MyRecipes() {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      setReferralError('Copy the link from the box above.')
+      setReferralError(
+        'Copy did not work. Press and hold the link to copy it.',
+      )
     }
   }
 
   function whatsappHref() {
-    const text = `I used SkinRecipe to build a routine that fits my skin and budget. Use my link: ${referral?.share_url || ''}`
+    const text = `${INVITE_MESSAGE} ${referral?.share_url || ''}`
     return `https://wa.me/?text=${encodeURIComponent(text)}`
+  }
+
+  function telegramHref() {
+    return `https://t.me/share/url?url=${encodeURIComponent(
+      referral?.share_url || '',
+    )}&text=${encodeURIComponent(INVITE_MESSAGE)}`
   }
 
   async function confirmDelete() {
@@ -140,22 +163,66 @@ export default function MyRecipes() {
     return (
       <div className="container preview-wrap">
         <div className="page-header">
-          <h1>Your recipes</h1>
-          <p>Loading your saved recipes…</p>
+          <h1>Your account</h1>
+          <p>Loading your recipes and rewards…</p>
         </div>
       </div>
     )
   }
 
+  const firstName = user?.name?.split(' ')[0]
+  const readyRewards = (referral?.milestones || []).filter(
+    (item) => item.reward?.status === 'READY_TO_CLAIM',
+  )
+  const nextMilestone = referral?.milestones?.find(
+    (item) => item.milestone === referral.next_milestone,
+  )
+  const toNext = nextMilestone
+    ? nextMilestone.milestone - referral.counted
+    : 0
+  const progressPct = referral
+    ? Math.min(100, (referral.counted / referral.max) * 100)
+    : 0
+
   return (
     <div className="container preview-wrap my-recipes">
-      <div className="page-header">
-        <h1>Your recipes</h1>
-        <p>
-          Every recipe you have unlocked, with the reading and products you got
-          at the time.
-        </p>
+      <div className="account-head">
+        <div>
+          <h1>{firstName ? `Hi ${firstName}` : 'Your account'}</h1>
+          <p>Your recipes, your invite link and your rewards, in one place.</p>
+        </div>
+        <button
+          type="button"
+          className="button button--primary"
+          onClick={() => navigate('/scan')}
+        >
+          Scan my skin <ArrowRightIcon />
+        </button>
       </div>
+
+      <dl className="account-stats">
+        <div>
+          <dt>Recipes</dt>
+          <dd>{recipes.length}</dd>
+        </div>
+        <div>
+          <dt>Friends who scanned</dt>
+          <dd>
+            {referral ? `${referral.counted} / ${referral.max}` : '—'}
+          </dd>
+        </div>
+        <div>
+          <dt>Badge</dt>
+          <dd>{referral?.badge?.title || 'None yet'}</dd>
+        </div>
+      </dl>
+
+      {referralError && (
+        <div className="error-panel" role="alert">
+          <strong>Referral rewards</strong>
+          <span>{referralError}</span>
+        </div>
+      )}
 
       {referral && (
         <section
@@ -164,77 +231,116 @@ export default function MyRecipes() {
           aria-labelledby="referrals-title"
         >
           <div className="referral-head">
-            <div>
-              <p className="eyebrow">Referrals</p>
-              <h2 id="referrals-title">Better skin is better shared.</h2>
-              <p>
-                Invite a friend. They get 10% off their first paid unlock, and
-                you move toward rewards and badges when they finish their first
-                scan.
-              </p>
-            </div>
-            {referral.badge && (
-              <span className="referral-badge">
-                <strong>{referral.badge.title}</strong>
-                <span>Your current badge</span>
-              </span>
-            )}
+            <h2 id="referrals-title">Invite friends, earn free recipes</h2>
+            <p>
+              Friends get 10% off their first unlock. You earn a reward when
+              they finish their first scan.
+            </p>
           </div>
+
+          {readyRewards.map((item) => (
+            <div className="referral-ready" key={item.milestone} role="status">
+              <div>
+                <strong>Reward ready: {item.title}</strong>
+                <span>{rewardLabel(item)}</span>
+              </div>
+              <button
+                type="button"
+                className="button button--primary button--small"
+                onClick={() => claim(item.milestone)}
+                disabled={claiming === item.milestone}
+              >
+                {claiming === item.milestone ? 'Claiming…' : 'Claim reward'}
+              </button>
+            </div>
+          ))}
 
           <div className="referral-share">
-            <div className="referral-code">
-              <span>Your code</span>
-              <strong>{referral.code}</strong>
+            <div className="referral-link-box">
+              <span className="referral-link-label">Your invite link</span>
+              <code className="referral-link-url">{referral.share_url}</code>
+              <span className="referral-link-code">
+                Code <strong>{referral.code}</strong>
+              </span>
             </div>
-            <button
-              type="button"
-              className="button button--secondary button--small"
-              onClick={copyInvite}
-            >
-              {copied ? 'Copied' : 'Copy link'}
-            </button>
-            <a
-              className="button button--primary button--small"
-              href={whatsappHref()}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Share on WhatsApp
-            </a>
+            <div className="referral-share-buttons">
+              <a
+                className="button button--primary"
+                href={whatsappHref()}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Share on WhatsApp
+              </a>
+              <a
+                className="button button--secondary"
+                href={telegramHref()}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Telegram
+              </a>
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={copyInvite}
+              >
+                {copied ? 'Copied' : 'Copy link'}
+              </button>
+            </div>
           </div>
 
+          <ol className="referral-how" aria-label="How referrals work">
+            <li>
+              <span>1</span>Send your link
+            </li>
+            <li>
+              <span>2</span>Friend signs up from it
+            </li>
+            <li>
+              <span>3</span>They finish a scan, you earn
+            </li>
+          </ol>
+
           <div className="referral-progress">
-            <div>
+            <p className="referral-progress-line">
               <strong>
-                {referral.counted} / {referral.max}
+                {referral.counted} of {referral.max}
               </strong>{' '}
-              qualified referrals
-              {referral.pending > 0 && (
-                <span> · {referral.pending} waiting for a scan or review</span>
+              friends have scanned
+              {nextMilestone && (
+                <>
+                  {' '}
+                  · <strong>{toNext}</strong> more for{' '}
+                  {rewardLabel(nextMilestone)}
+                </>
               )}
-              {referral.flagged > 0 && (
-                <span> · {referral.flagged} flagged for review</span>
-              )}
+            </p>
+            <div className="referral-track" aria-hidden="true">
+              <div className="referral-bar">
+                <span style={{ width: `${progressPct}%` }} />
+              </div>
+              {referral.milestones.map((item) => (
+                <span
+                  key={item.milestone}
+                  className={`referral-tick${item.reached ? ' is-reached' : ''}`}
+                  style={{ left: `${(item.milestone / referral.max) * 100}%` }}
+                >
+                  {item.milestone}
+                </span>
+              ))}
             </div>
-            <div className="referral-bar" aria-hidden="true">
-              <span
-                style={{
-                  width: `${Math.min(
-                    100,
-                    (referral.counted / referral.max) * 100,
-                  )}%`,
-                }}
-              />
-            </div>
-            {referral.counted >= referral.max && (
+            {(referral.pending > 0 || referral.flagged > 0) && (
               <p className="form-hint">
-                {referral.max} / {referral.max} max referrals reached.
+                {referral.pending > 0 &&
+                  `${referral.pending} signed up and still need to finish a scan.`}
+                {referral.flagged > 0 &&
+                  ` ${referral.flagged} under review.`}
               </p>
             )}
-            {referral.next_milestone && (
+            {referral.counted >= referral.max && (
               <p className="form-hint">
-                {referral.next_milestone - referral.counted} more to the next
-                reward.
+                You have reached the {referral.max}-friend maximum. Thank you.
               </p>
             )}
             {referral.friend_discount_ngn > 0 && (
@@ -244,61 +350,53 @@ export default function MyRecipes() {
             )}
           </div>
 
-          <ul className="referral-milestones">
-            {referral.milestones.map((item) => (
-              <li
-                key={item.milestone}
-                className={`referral-milestone${
-                  item.reached ? ' is-reached' : ''
-                }`}
-              >
-                <span className="referral-milestone-number">
-                  {item.milestone}
-                </span>
-                <div className="referral-milestone-body">
-                  <strong>{item.title}</strong>
-                  <span>
-                    {item.milestone} qualified referrals ·{' '}
-                    {rewardLabel(item)}
+          <details className="referral-rewards">
+            <summary>All rewards</summary>
+            <ul className="referral-milestones">
+              {referral.milestones.map((item) => (
+                <li
+                  key={item.milestone}
+                  className={`referral-milestone${
+                    item.reached ? ' is-reached' : ''
+                  }`}
+                >
+                  <span className="referral-milestone-number">
+                    {item.milestone}
                   </span>
-                  {item.reward?.vendor_code && (
-                    <code className="referral-vendor-code">
-                      {item.reward.vendor_code}
-                    </code>
-                  )}
-                </div>
-                <div className="referral-milestone-action">
-                  {item.reward?.status === 'READY_TO_CLAIM' ? (
-                    <button
-                      type="button"
-                      className="button button--primary button--small"
-                      onClick={() => claim(item.milestone)}
-                      disabled={claiming === item.milestone}
-                    >
-                      {claiming === item.milestone ? 'Claiming.' : 'Claim'}
-                    </button>
-                  ) : (
-                    <span className="referral-state">
-                      {rewardState(item.reward)}
-                    </span>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <p className="form-hint">
-            Rewards apply automatically at your next recipe unlock. Partner
-            codes are for the vendor checkout and are single-use.
-          </p>
+                  <div className="referral-milestone-body">
+                    <strong>{item.title}</strong>
+                    <span>{rewardLabel(item)}</span>
+                    {item.reward?.vendor_code && (
+                      <code className="referral-vendor-code">
+                        {item.reward.vendor_code}
+                      </code>
+                    )}
+                  </div>
+                  <div className="referral-milestone-action">
+                    {item.reward?.status === 'READY_TO_CLAIM' ? (
+                      <button
+                        type="button"
+                        className="button button--primary button--small"
+                        onClick={() => claim(item.milestone)}
+                        disabled={claiming === item.milestone}
+                      >
+                        {claiming === item.milestone ? 'Claiming…' : 'Claim'}
+                      </button>
+                    ) : (
+                      <span className="referral-state">
+                        {rewardState(item.reward)}
+                      </span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="form-hint">
+              Rewards apply automatically at your next recipe unlock. Partner
+              codes are for the vendor checkout and are single-use.
+            </p>
+          </details>
         </section>
-      )}
-
-      {referralError && (
-        <div className="error-panel" role="alert">
-          <strong>Referral rewards</strong>
-          <span>{referralError}</span>
-        </div>
       )}
 
       {error && (
@@ -308,122 +406,140 @@ export default function MyRecipes() {
         </div>
       )}
 
-      {recipes.length === 0 ? (
-        <div className="empty-recipes">
-          <p>No recipes yet. Your first scan will start your history.</p>
-          <button
-            type="button"
-            className="button button--primary"
-            onClick={() => navigate('/scan')}
-          >
-            Scan my skin
-          </button>
-        </div>
-      ) : (
-        <div className="recipe-history">
-          {recipes.map((recipe) => {
-            const routine = recipe.payload?.routine
-            const profile = recipe.payload?.profile || {}
-            const scan = recipe.payload?.scan || {}
-            const names = productNames(routine)
-            const tailored = consultationLabels(profile)
-            const created = recipe.created_at
-              ? new Intl.DateTimeFormat('en-NG', {
-                  dateStyle: 'medium',
-                }).format(new Date(recipe.created_at))
-              : null
-            return (
-              <article className="history-card" key={recipe.id}>
-                <div className="history-card-head">
-                  <div>
-                    <span
-                      className={`status ${
-                        recipe.status === 'paid'
-                          ? 'status--ready'
-                          : 'status--scan'
-                      }`}
-                    >
-                      {recipe.status === 'paid' ? 'Paid' : 'Free'}
-                    </span>
-                    {created && (
-                      <span className="history-date">{created}</span>
-                    )}
+      <section className="account-recipes" aria-labelledby="recipes-title">
+        <h2 id="recipes-title">
+          Your recipes{' '}
+          {recipes.length > 0 && (
+            <span className="account-count">{recipes.length}</span>
+          )}
+        </h2>
+
+        {recipes.length === 0 ? (
+          <div className="empty-recipes">
+            <p>
+              No recipes yet. Your scan is free, and your first recipe will be
+              saved here.
+            </p>
+            <button
+              type="button"
+              className="button button--primary"
+              onClick={() => navigate('/scan')}
+            >
+              Scan my skin
+            </button>
+          </div>
+        ) : (
+          <div className="recipe-history">
+            {recipes.map((recipe) => {
+              const routine = recipe.payload?.routine
+              const profile = recipe.payload?.profile || {}
+              const scan = recipe.payload?.scan || {}
+              const names = productNames(routine)
+              const tailored = consultationLabels(profile)
+              const created = recipe.created_at
+                ? new Intl.DateTimeFormat('en-NG', {
+                    dateStyle: 'medium',
+                  }).format(new Date(recipe.created_at))
+                : null
+              return (
+                <article className="history-card" key={recipe.id}>
+                  <div className="history-card-head">
+                    <div>
+                      <span
+                        className={`status ${
+                          recipe.status === 'paid'
+                            ? 'status--ready'
+                            : 'status--scan'
+                        }`}
+                      >
+                        {recipe.status === 'paid' ? 'Paid' : 'Free'}
+                      </span>
+                      {created && (
+                        <span className="history-date">{created}</span>
+                      )}
+                    </div>
+                    {routine?.budget_ngn ? (
+                      <span className="history-budget">
+                        Budget {formatNaira(routine.budget_ngn)}
+                      </span>
+                    ) : null}
                   </div>
-                  <strong>
-                    {recipe.status === 'paid'
-                      ? formatNaira(recipe.amount_ngn)
-                      : 'Free recipe'}
-                  </strong>
-                </div>
 
-                <h2>
-                  {routine?.reconciled_skin_type
-                    ? `${routine.reconciled_skin_type} skin routine`
-                    : 'Your SkinRecipe'}
-                </h2>
+                  <h3>{routineTitle(routine)}</h3>
 
-                {scan.texture_score != null && (
-                  <p className="history-reading">
-                    Smoothness {scan.texture_score}/100 · Pores{' '}
-                    {scan.pore_visibility || '—'} ·{' '}
-                    {scan.hyperpigmentation_flags?.pigment_assessed === false
-                      ? 'Dark spots not assessed'
-                      : 'Dark spots checked'}
-                  </p>
-                )}
+                  {scan.texture_score != null && (
+                    <ul className="history-reading">
+                      <li>
+                        Smoothness <strong>{scan.texture_score}/100</strong>
+                      </li>
+                      <li>
+                        Pores <strong>{scan.pore_visibility || '—'}</strong>
+                      </li>
+                      <li>
+                        Dark spots{' '}
+                        <strong>
+                          {scan.hyperpigmentation_flags?.pigment_assessed ===
+                          false
+                            ? 'not assessed'
+                            : 'checked'}
+                        </strong>
+                      </li>
+                    </ul>
+                  )}
 
-                {tailored.length > 0 && (
-                  <p className="history-tailored">
-                    <strong>Tailored to:</strong> {tailored.join(' · ')}
-                  </p>
-                )}
+                  {tailored.length > 0 && (
+                    <p className="history-tailored">
+                      <strong>Tailored to:</strong> {tailored.join(' · ')}
+                    </p>
+                  )}
 
-                {names.length > 0 && (
-                  <ul className="history-products">
-                    {names.map((name) => (
-                      <li key={name}>{name}</li>
-                    ))}
-                  </ul>
-                )}
+                  {names.length > 0 && (
+                    <ul className="history-products">
+                      {names.map((name) => (
+                        <li key={name}>{name}</li>
+                      ))}
+                    </ul>
+                  )}
 
-                {routine?.totals && (
-                  <p className="history-total">
-                    Products {formatNaira(routine.totals.discounted_ngn)} ·
-                    Recipe fee{' '}
-                    {recipe.status === 'free'
-                      ? 'Free'
-                      : formatNaira(routine.totals.recipe_fee_ngn)}
-                  </p>
-                )}
+                  {routine?.totals && (
+                    <p className="history-total">
+                      Products {formatNaira(routine.totals.discounted_ngn)} ·
+                      Recipe fee{' '}
+                      {recipe.status === 'free'
+                        ? 'free'
+                        : formatNaira(recipe.amount_ngn || routine.totals.recipe_fee_ngn)}
+                    </p>
+                  )}
 
-                <div className="history-actions">
-                  <Link
-                    className="button button--primary button--small"
-                    to={`/recipe?id=${recipe.id}`}
-                  >
-                    Open recipe
-                  </Link>
-                  <button
-                    type="button"
-                    className="button button--secondary button--small"
-                    onClick={() => download(recipe)}
-                    disabled={!routine}
-                  >
-                    Download PDF
-                  </button>
-                  <button
-                    type="button"
-                    className="inline-link history-delete"
-                    onClick={() => setDeleteTarget(recipe)}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </article>
-            )
-          })}
-        </div>
-      )}
+                  <div className="history-actions">
+                    <Link
+                      className="button button--primary button--small"
+                      to={`/recipe?id=${recipe.id}`}
+                    >
+                      Open recipe
+                    </Link>
+                    <button
+                      type="button"
+                      className="button button--secondary button--small"
+                      onClick={() => download(recipe)}
+                      disabled={!routine}
+                    >
+                      Download PDF
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-link history-delete"
+                      onClick={() => setDeleteTarget(recipe)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </section>
 
       {copied && (
         <div className="toast" role="status" aria-live="polite">

@@ -28,16 +28,9 @@ import {
 import { clearReferralCode, readReferralCode } from '../lib/referral.js'
 import { useAuth } from '../state/AuthContext.jsx'
 
-const STEPS = [
-  'You',
-  'Skin',
-  'Brands',
-  'Reacts to',
-  'Routine',
-  'Sun',
-  'Finish',
-  'Agree',
-]
+const STEPS = ['You', 'Skin & budget', 'Brands', 'Reacts to', 'Habits', 'Agree']
+
+const BUDGET_PRESETS = [10000, 20000, 30000, 50000]
 
 function toggleValue(current, key, exclusive) {
   if (exclusive && key === exclusive) {
@@ -293,18 +286,27 @@ export default function Welcome() {
       </div>
 
       <div className="onboarding-card">
-        <div className="onboarding-progress" aria-hidden="true">
-          {STEPS.map((label, index) => (
-            <span
-              key={label}
-              className={`onboarding-progress-step${
-                index === step ? ' is-current' : ''
-              }${index < step ? ' is-done' : ''}`}
-            >
-              <span>{index < step ? '✓' : index + 1}</span>
-              {label}
-            </span>
-          ))}
+        <div className="onboarding-progress">
+          <p className="onboarding-progress-label">
+            Step {step + 1} of {STEPS.length}
+            <span aria-hidden="true"> · </span>
+            <strong>{STEPS[step]}</strong>
+          </p>
+          <div
+            className="onboarding-progress-bar"
+            role="progressbar"
+            aria-label="Profile progress"
+            aria-valuemin={1}
+            aria-valuemax={STEPS.length}
+            aria-valuenow={step + 1}
+          >
+            {STEPS.map((label, index) => (
+              <span
+                key={label}
+                className={`${index <= step ? 'is-done' : ''}`}
+              />
+            ))}
+          </div>
         </div>
 
         {step === 0 && (
@@ -459,6 +461,24 @@ export default function Welcome() {
                 />
               </div>
             </label>
+            <div className="chip-grid budget-presets" aria-label="Quick budgets">
+              {BUDGET_PRESETS.map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  className={`chip${
+                    Number(budget) === amount ? ' is-selected' : ''
+                  }`}
+                  aria-pressed={Number(budget) === amount}
+                  onClick={() => setBudget(String(amount))}
+                >
+                  ₦{amount.toLocaleString('en-NG')}
+                </button>
+              ))}
+            </div>
+            <p className="form-hint">
+              This is for products only. The ₦2,000 routine fee is separate.
+            </p>
           </>
         )}
 
@@ -663,71 +683,66 @@ export default function Welcome() {
 
         {step === 4 && (
           <>
-            <h1>What does your routine look like now?</h1>
+            <h1>Your daily habits.</h1>
             <p className="onboarding-lede">
-              We’ll start from where you actually are.
+              Three quick taps so we start from where you actually are.
             </p>
-            <div className="chip-grid">
-              {ROUTINE_BASELINES.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  className={`chip${routineBaseline === item.value ? ' is-selected' : ''}`}
-                  aria-pressed={routineBaseline === item.value}
-                  onClick={() => setRoutineBaseline(item.value)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+
+            <fieldset className="onboarding-group">
+              <legend>What does your routine look like now?</legend>
+              <div className="chip-grid">
+                {ROUTINE_BASELINES.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className={`chip${routineBaseline === item.value ? ' is-selected' : ''}`}
+                    aria-pressed={routineBaseline === item.value}
+                    onClick={() => setRoutineBaseline(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="onboarding-group">
+              <legend>How much sun do you get?</legend>
+              <p className="form-hint">This helps us choose the sunscreen.</p>
+              <div className="chip-grid">
+                {SUN_EXPOSURE.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className={`chip${sunExposure === item.value ? ' is-selected' : ''}`}
+                    aria-pressed={sunExposure === item.value}
+                    onClick={() => setSunExposure(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="onboarding-group">
+              <legend>How do you like products to feel?</legend>
+              <div className="chip-grid">
+                {FINISH_PREFERENCES.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className={`chip${finishPreference === item.value ? ' is-selected' : ''}`}
+                    aria-pressed={finishPreference === item.value}
+                    onClick={() => setFinishPreference(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
           </>
         )}
 
         {step === 5 && (
-          <>
-            <h1>How much sun do you get?</h1>
-            <p className="onboarding-lede">
-              This helps us choose the right sunscreen finish.
-            </p>
-            <div className="chip-grid">
-              {SUN_EXPOSURE.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  className={`chip${sunExposure === item.value ? ' is-selected' : ''}`}
-                  aria-pressed={sunExposure === item.value}
-                  onClick={() => setSunExposure(item.value)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {step === 6 && (
-          <>
-            <h1>How do you like products to feel?</h1>
-            <p className="onboarding-lede">
-              We’ll match the textures to what you enjoy wearing.
-            </p>
-            <div className="chip-grid">
-              {FINISH_PREFERENCES.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  className={`chip${finishPreference === item.value ? ' is-selected' : ''}`}
-                  aria-pressed={finishPreference === item.value}
-                  onClick={() => setFinishPreference(item.value)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {step === 7 && (
           <>
             <h1>Before you scan.</h1>
             <p className="onboarding-lede">

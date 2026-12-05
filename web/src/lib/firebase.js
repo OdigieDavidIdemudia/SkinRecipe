@@ -126,6 +126,11 @@ export async function updateDisplayName(name) {
   }
 }
 
+export async function sendPasswordReset(email) {
+  const { sendPasswordResetEmail } = await import('firebase/auth')
+  await sendPasswordResetEmail(await getAuthInstance(), email)
+}
+
 export async function signOutFirebase() {
   if (!firebaseEnabled) return
   const { signOut } = await import('firebase/auth')
@@ -179,6 +184,15 @@ export function friendlyAuthError(error) {
   }
   if (code.includes('weak-password')) {
     return 'Use at least six characters for the password.'
+  }
+  if (code.includes('invalid-email')) {
+    return 'That email address does not look right.'
+  }
+  if (code.includes('too-many-requests')) {
+    return 'Too many tries. Wait a few minutes, then try again.'
+  }
+  if (code.includes('popup-closed-by-user') || code.includes('cancelled-popup-request')) {
+    return 'The Google window was closed before sign-in finished.'
   }
   return error?.message || 'Sign-in failed. Try again.'
 }

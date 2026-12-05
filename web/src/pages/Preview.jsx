@@ -4,6 +4,7 @@ import BudgetRail from '../components/BudgetRail.jsx'
 import Dialog from '../components/Dialog.jsx'
 import GuidanceLinks from '../components/GuidanceLinks.jsx'
 import Meter from '../components/Meter.jsx'
+import SharePanel from '../components/SharePanel.jsx'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 import {
   getGuestToken,
@@ -506,7 +507,7 @@ export default function Preview() {
           </p>
         )}
         <div className="meta-row">
-          <span className="status status--ready">Free reading</span>
+          <span className="status status--ready">Scan free</span>
           <span className="meta-with-icon">
             <CheckIcon /> Photos deleted
           </span>
@@ -591,6 +592,12 @@ export default function Preview() {
           )}
         </div>
       </div>
+
+      <SharePanel
+        title="Show a friend your reading"
+        lede="The scan is free for them too. Post it on your status or send it to someone who keeps asking what to use."
+        message={`SkinRecipe read my skin from 3 photos. Smoothness ${result.texture_score}/100, pores ${poreWord.toLowerCase()}. ${shineWord(tZone, uZone)}. The scan is free. Try yours:`}
+      />
 
       <GuidanceLinks />
 

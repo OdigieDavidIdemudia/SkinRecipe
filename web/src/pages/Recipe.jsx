@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { getReferralSummary, lookupRecipe } from '../api.js'
 import GuidanceLinks from '../components/GuidanceLinks.jsx'
+import SharePanel from '../components/SharePanel.jsx'
 import { clearRecipe, readRecipe, saveRecipe } from '../lib/recipeStore.js'
 import {
   copyCategoryForRecipe,
@@ -222,8 +223,7 @@ export default function Recipe() {
             and a plan you can keep.
           </p>
           <p className="recipe-welcome">
-            Hey {firstName}, we read your skin, and honestly, it's lovely.
-            Here’s how we’d care for it.
+            Hey {firstName}, here’s how we’d care for your skin, step by step.
           </p>
           {humanLine && <p className="recipe-human">{humanLine}</p>}
           {tailoredTo.length > 0 && (
@@ -422,6 +422,16 @@ export default function Recipe() {
           Scan again
         </button>
       </div>
+
+      <SharePanel
+        title="Know someone who needs a routine?"
+        lede="Send them your link. Their scan is free, and you move toward a free recipe when they scan."
+        message={`SkinRecipe built me a morning and night routine for my ${
+          SKIN_LABELS[recipe.reconciled_skin_type]
+            ? `${SKIN_LABELS[recipe.reconciled_skin_type]} skin`
+            : 'skin'
+        } inside a ${formatNaira(recipe.budget_ngn)} budget, with products I can buy here. Get your free skin reading:`}
+      />
 
       <GuidanceLinks />
 
