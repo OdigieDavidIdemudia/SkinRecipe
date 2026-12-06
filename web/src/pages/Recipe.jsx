@@ -377,12 +377,13 @@ export default function Recipe() {
                   <strong>{formatNaira(product.payable_price_ngn)}</strong>
                   {safeBuyUrl(product.buy_url) && (
                     <a
-                      className="button button--secondary button--small recipe-buy"
+                      className="button button--primary button--small recipe-buy"
                       href={safeBuyUrl(product.buy_url)}
                       target="_blank"
                       rel="noopener noreferrer sponsored"
+                      aria-label={`Buy ${product.name} from ${product.vendor}`}
                     >
-                      Buy
+                      Buy now <ArrowRightIcon />
                     </a>
                   )}
                 </div>
