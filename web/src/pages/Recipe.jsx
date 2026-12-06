@@ -69,7 +69,12 @@ export default function Recipe() {
   if (onboarding.otherSensitivity) {
     sensitivities.push(onboarding.otherSensitivity)
   }
-  const [bundle, setBundle] = useState(() => readRecipe())
+  const [bundle, setBundle] = useState(() => {
+    const cached = readRecipe()
+    const requestedId = params.get('id')
+    if (cached && requestedId && cached.recipeId !== requestedId) return null
+    return cached
+  })
   const [humanLine, setHumanLine] = useState('')
   const [loading, setLoading] = useState(false)
   const [downloading, setDownloading] = useState(false)
@@ -119,8 +124,12 @@ export default function Recipe() {
   }, [user])
 
   useEffect(() => {
-    if (recipe || !recipeId || authLoading) return
+    // A recipe opened from My Recipes must come from the API, not a stale
+    // session copy from an older unlock.
+    if (!recipeId || authLoading) return
     if (firebaseEnabled && !user) return
+    setBundle(null)
+    setError('')
     setLoading(true)
     lookupRecipe(recipeId)
       .then((data) => {
@@ -135,7 +144,7 @@ export default function Recipe() {
       })
       .catch((lookupError) => setError(lookupError.message))
       .finally(() => setLoading(false))
-  }, [authLoading, firebaseEnabled, recipe, recipeId, user])
+  }, [authLoading, firebaseEnabled, recipeId, user])
 
   if (loading) {
     return (
