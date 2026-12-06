@@ -149,6 +149,8 @@ class Product:
     last_verified: str = ""
     source: str = ""
     source_url: str = ""
+    buy_url: str = ""
+    vendor_type: str = ""
 
 
 def _normalize(values: list[str]) -> tuple[str, ...]:
@@ -181,6 +183,8 @@ def load_catalog() -> tuple[Product, ...]:
             last_verified=str(item.get("last_verified") or ""),
             source=str(item.get("source") or ""),
             source_url=str(item.get("source_url") or ""),
+            buy_url=str(item.get("buy_url") or ""),
+            vendor_type=str(item.get("vendor_type") or ""),
         )
         for item in raw
     )
@@ -660,6 +664,8 @@ def _product_line(slot: str, product: Product) -> dict[str, object]:
         "barcode": product.barcode,
         "image_url": product.image_url,
         "price_source": product.price_source,
+        "buy_url": product.buy_url,
+        "vendor_type": product.vendor_type,
     }
 
 

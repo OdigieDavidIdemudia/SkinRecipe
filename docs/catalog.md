@@ -35,6 +35,7 @@ the curated list.
 - `suitable_skin_types` and `target_concerns`
 - `retail_price_ngn`, `partner_discount_pct`, `vendor`, `in_stock`
 - `spf` and `usage`
+- `buy_url` and `vendor_type` for checked official-store links
 
 Extra fields (`barcode`, `inci`, `image_url`, `price_source`, `source_url`,
 `last_verified`) are kept for the recipe UI and future product detail. The full

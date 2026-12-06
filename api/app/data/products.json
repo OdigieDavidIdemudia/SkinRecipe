@@ -20,7 +20,7 @@
     ],
     "retail_price_ngn": 14500,
     "partner_discount_pct": 0,
-    "vendor": "Jumia Nigeria",
+    "vendor": "Jumia Official Store",
     "in_stock": true,
     "spf": null,
     "usage": "AM and PM",
@@ -30,7 +30,9 @@
     "price_source": "indicative_ngn_2026-12",
     "last_verified": "2026-12-02",
     "source": "Open Beauty Facts",
-    "source_url": "https://world.openbeautyfacts.org/product/3337875597180"
+    "source_url": "https://world.openbeautyfacts.org/product/3337875597180",
+    "buy_url": "https://jmia.io/FSxAOx5",
+    "vendor_type": "official_store"
   },
   {
     "id": "obf-3337875795456",
@@ -54,7 +56,7 @@
     ],
     "retail_price_ngn": 15500,
     "partner_discount_pct": 0,
-    "vendor": "Jumia Nigeria",
+    "vendor": "Jumia Official Store",
     "in_stock": true,
     "spf": null,
     "usage": "AM and PM",
@@ -64,7 +66,9 @@
     "price_source": "indicative_ngn_2026-12",
     "last_verified": "2026-12-02",
     "source": "Open Beauty Facts",
-    "source_url": "https://world.openbeautyfacts.org/product/3337875795456"
+    "source_url": "https://world.openbeautyfacts.org/product/3337875795456",
+    "buy_url": "https://jmia.io/FSxAOx5",
+    "vendor_type": "official_store"
   },
   {
     "id": "obf-8906005274106",
@@ -118,7 +122,7 @@
     ],
     "retail_price_ngn": 7500,
     "partner_discount_pct": 0,
-    "vendor": "Jumia Nigeria",
+    "vendor": "Jumia Official Store",
     "in_stock": true,
     "spf": null,
     "usage": "AM and PM",
@@ -128,7 +132,9 @@
     "price_source": "indicative_ngn_2026-12",
     "last_verified": "2026-12-02",
     "source": "Open Beauty Facts",
-    "source_url": "https://world.openbeautyfacts.org/product/8909106061781"
+    "source_url": "https://world.openbeautyfacts.org/product/8909106061781",
+    "buy_url": "https://jmia.io/TMda0mf",
+    "vendor_type": "official_store"
   },
   {
     "id": "obf-8809416471112",
@@ -209,7 +215,7 @@
     ],
     "retail_price_ngn": 19500,
     "partner_discount_pct": 0,
-    "vendor": "Jumia Nigeria",
+    "vendor": "Jumia Official Store",
     "in_stock": true,
     "spf": null,
     "usage": "AM and PM",
@@ -219,7 +225,9 @@
     "price_source": "indicative_ngn_2026-12",
     "last_verified": "2026-12-02",
     "source": "Open Beauty Facts",
-    "source_url": "https://world.openbeautyfacts.org/product/3337875598996"
+    "source_url": "https://world.openbeautyfacts.org/product/3337875598996",
+    "buy_url": "https://jmia.io/oQqBot2",
+    "vendor_type": "official_store"
   },
   {
     "id": "obf-4005808890576",
@@ -240,7 +248,7 @@
     ],
     "retail_price_ngn": 6500,
     "partner_discount_pct": 0,
-    "vendor": "Jumia Nigeria",
+    "vendor": "Jumia Official Store",
     "in_stock": true,
     "spf": null,
     "usage": "AM and PM",
@@ -250,7 +258,9 @@
     "price_source": "indicative_ngn_2026-12",
     "last_verified": "2026-12-02",
     "source": "Open Beauty Facts",
-    "source_url": "https://world.openbeautyfacts.org/product/4005808890576"
+    "source_url": "https://world.openbeautyfacts.org/product/4005808890576",
+    "buy_url": "https://jmia.io/oXdZ5fO",
+    "vendor_type": "official_store"
   },
   {
     "id": "obf-7891010882983",
@@ -337,7 +347,7 @@
     ],
     "retail_price_ngn": 7500,
     "partner_discount_pct": 0,
-    "vendor": "Jumia Nigeria",
+    "vendor": "Jumia Official Store",
     "in_stock": true,
     "spf": null,
     "usage": "AM and PM",
@@ -347,7 +357,9 @@
     "price_source": "indicative_ngn_2026-12",
     "last_verified": "2026-12-02",
     "source": "Open Beauty Facts",
-    "source_url": "https://world.openbeautyfacts.org/product/50052790"
+    "source_url": "https://world.openbeautyfacts.org/product/50052790",
+    "buy_url": "https://jmia.io/vRG5Jhg",
+    "vendor_type": "official_store"
   },
   {
     "id": "obf-8906005274342",
@@ -404,7 +416,7 @@
     ],
     "retail_price_ngn": 9500,
     "partner_discount_pct": 0,
-    "vendor": "Jumia Nigeria",
+    "vendor": "Jumia Official Store",
     "in_stock": true,
     "spf": 50,
     "usage": "AM",
@@ -414,7 +426,9 @@
     "price_source": "indicative_ngn_2026-12",
     "last_verified": "2026-12-02",
     "source": "Open Beauty Facts",
-    "source_url": "https://world.openbeautyfacts.org/product/4006000056784"
+    "source_url": "https://world.openbeautyfacts.org/product/4006000056784",
+    "buy_url": "https://jmia.io/KmH7oIl",
+    "vendor_type": "official_store"
   },
   {
     "id": "obf-3337875917407",
@@ -730,7 +744,7 @@
     ],
     "retail_price_ngn": 12000,
     "partner_discount_pct": 0,
-    "vendor": "Jumia Nigeria",
+    "vendor": "Jumia Official Store",
     "in_stock": true,
     "spf": null,
     "usage": "AM",
@@ -740,7 +754,9 @@
     "price_source": "indicative_ngn_2026-12",
     "last_verified": "2026-12-02",
     "source": "Open Beauty Facts",
-    "source_url": "https://world.openbeautyfacts.org/product/3600542536837"
+    "source_url": "https://world.openbeautyfacts.org/product/3600542536837",
+    "buy_url": "https://jmia.io/vfonq0l",
+    "vendor_type": "official_store"
   },
   {
     "id": "obf-3337875829007",
@@ -765,7 +781,7 @@
     ],
     "retail_price_ngn": 22000,
     "partner_discount_pct": 0,
-    "vendor": "Jumia Nigeria",
+    "vendor": "Jumia Official Store",
     "in_stock": true,
     "spf": null,
     "usage": "PM, two nights a week",
@@ -775,7 +791,9 @@
     "price_source": "indicative_ngn_2026-12",
     "last_verified": "2026-12-02",
     "source": "Open Beauty Facts",
-    "source_url": "https://world.openbeautyfacts.org/product/3337875829007"
+    "source_url": "https://world.openbeautyfacts.org/product/3337875829007",
+    "buy_url": "https://jmia.io/WNfXkOr",
+    "vendor_type": "official_store"
   },
   {
     "id": "obf-3337875660617",

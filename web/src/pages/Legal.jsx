@@ -268,7 +268,10 @@
             vendor handles the sale, delivery, returns and product refunds.
             Product prices are estimates and can change. Always check the pack,
             the final price and the delivery charge with the vendor, and
-            patch-test a new product before using it on your face.
+            patch-test a new product before using it on your face. Some product
+            links are affiliate links. If you buy through them, SkinRecipe may
+            earn a commission at no extra cost to you. It does not change the
+            price you pay or which products we recommend.
           </p>
 
           <h3>Product information</h3>

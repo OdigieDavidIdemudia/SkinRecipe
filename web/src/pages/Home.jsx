@@ -278,7 +278,9 @@ export default function Home() {
               <summary>Can I buy the products elsewhere?</summary>
               <p>
                 Yes. The recipe names the products and the price. You can shop
-                them anywhere; the recipe is yours to keep.
+                them anywhere; the recipe is yours to keep. Where we show a Buy
+                link, it goes to the brand’s official store, so you avoid fake
+                products.
               </p>
             </details>
             <details>

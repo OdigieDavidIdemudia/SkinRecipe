@@ -101,6 +101,8 @@ class RoutineProduct(BaseModel):
     barcode: str = ""
     image_url: str = ""
     price_source: str = ""
+    buy_url: str = ""
+    vendor_type: str = ""
 
 
 class RoutineTotals(BaseModel):

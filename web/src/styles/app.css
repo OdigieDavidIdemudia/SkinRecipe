@@ -3129,6 +3129,10 @@ h3 {
 }
 
 .recipe-product-price {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: 2px;
   text-align: right;
   white-space: nowrap;
 }
@@ -3724,6 +3728,36 @@ h3 {
 
 .recipe-product-own {
   color: var(--recipe-berry);
+}
+
+/* Recipe page in dark mode: swap the blush paper for dark surfaces */
+[data-theme='dark'] .recipe-page {
+  --recipe-blush: #3a2230;
+  --recipe-rose: #f0a9bd;
+  --recipe-berry: #f5bfd0;
+  --recipe-cream: #211a14;
+  --recipe-line: #4a3040;
+  background: linear-gradient(180deg, #1c1511 0%, #22161b 100%);
+}
+
+[data-theme='dark'] .recipe-hero {
+  background:
+    radial-gradient(circle at 90% 0%, #3a2230 0%, transparent 42%),
+    linear-gradient(135deg, #1f1813 0%, #2a1c22 100%);
+}
+
+[data-theme='dark'] .recipe-consultation {
+  background: #2a1c22;
+}
+
+[data-theme='dark'] .recipe-actions .button--primary {
+  border-color: var(--rose);
+  background: var(--rose);
+  color: #1a1208;
+}
+
+[data-theme='dark'] .recipe-actions .button--primary:hover {
+  background: var(--rose-hover);
 }
 
 /* My recipes */
@@ -5810,4 +5844,47 @@ ul.history-reading strong {
   display: inline;
   min-height: 0;
   padding: 0;
+}
+
+/* Buy links and authenticity note on the recipe */
+.vendor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ready-soft);
+  color: var(--ready);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vendor-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.recipe-buy {
+  min-height: 44px;
+  margin-top: 6px;
+}
+
+.authentic-note {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--ready);
+  border-radius: 12px;
+  background: var(--ready-soft);
+}
+
+.authentic-note strong {
+  color: var(--ink);
+}
+
+.authentic-note p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
 }

@@ -26,6 +26,20 @@ const SKIN_LABELS = {
   sensitive: 'sensitive',
 }
 
+// Only allow https buy links from stores we have checked.
+const BUY_HOSTS = ['jmia.io', 'www.jumia.com.ng', 'jumia.com.ng']
+
+function safeBuyUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && BUY_HOSTS.includes(url.hostname)
+      ? url.toString()
+      : ''
+  } catch {
+    return ''
+  }
+}
+
 function StepList({ steps }) {
   return (
     <ol className="recipe-steps">
@@ -337,6 +351,11 @@ export default function Recipe() {
                 <span className="recipe-product-brand">
                   {product.brand} · {product.vendor}
                 </span>
+                {product.vendor_type === 'official_store' && (
+                  <span className="vendor-badge">
+                    <CheckIcon /> Official brand store
+                  </span>
+                )}
               </div>
               {product.price_source?.startsWith('user_owned') ? (
                 <span className="recipe-product-own">Using your own</span>
@@ -347,6 +366,16 @@ export default function Recipe() {
                     <span>{formatNaira(product.retail_price_ngn)}</span>
                   )}
                   <strong>{formatNaira(product.payable_price_ngn)}</strong>
+                  {safeBuyUrl(product.buy_url) && (
+                    <a
+                      className="button button--secondary button--small recipe-buy"
+                      href={safeBuyUrl(product.buy_url)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                    >
+                      Buy
+                    </a>
+                  )}
                 </div>
               )}
             </li>
@@ -385,6 +414,21 @@ export default function Recipe() {
           Prices are estimates and may change. The recipe fee is separate from
           the products.
         </p>
+        {products.some((product) => safeBuyUrl(product.buy_url)) && (
+          <div className="authentic-note">
+            <strong>Avoid fake products</strong>
+            <p>
+              Our Buy links go to the brand’s official store, not random
+              sellers. Wherever you shop, check the NAFDAC number on the pack,
+              and be careful with prices that look too cheap.
+            </p>
+            <p className="form-hint">
+              SkinRecipe may earn a small commission when you buy through these
+              links. It does not change your price or which products we
+              recommend.
+            </p>
+          </div>
+        )}
       </section>
 
       {(recipe.safety_notes?.length > 0 || recipe.notes?.length > 0) && (
