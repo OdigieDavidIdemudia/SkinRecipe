@@ -140,6 +140,15 @@ export async function downloadRecipePdf({
     `Hey ${name || 'there'}, we read your skin, and honestly, it’s lovely. Here’s how we’d care for it.`,
     { size: 11, color: BERRY, style: 'italic', after: 3 },
   )
+  if (recipe.starter) {
+    const full = recipe.full_minimum_ngn
+    writer.paragraph(
+      full
+        ? `Budget starter routine: your budget covers the first steps. Sunscreen is missing. The full routine with SPF starts at ${naira(full)}.`
+        : 'Budget starter routine: your budget covers the first steps. Sunscreen is missing, so add SPF 30+ as soon as you can.',
+      { size: 9, color: BERRY, style: 'bold', after: 2 },
+    )
+  }
   if (humanLine) {
     writer.paragraph(humanLine, { size: 9.5, color: MUTED, style: 'italic' })
   }
@@ -211,6 +220,11 @@ export async function downloadRecipePdf({
     for (const milestone of timeline.milestones || []) {
       writer.bullet(`Day ${milestone.day}: ${milestone.label}`)
     }
+  }
+
+  if (recipe.season === 'harmattan' && recipe.season_notes?.length) {
+    writer.heading('Harmattan tweak')
+    for (const note of recipe.season_notes) writer.bullet(note)
   }
 
   if (products.length) {

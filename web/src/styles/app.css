@@ -1808,6 +1808,15 @@ h3 {
   color: var(--ink);
 }
 
+.budget-starter-gap {
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-sunken);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
 .budget-basis {
   margin-top: 14px;
   padding: 12px 14px;
@@ -2975,6 +2984,57 @@ h3 {
   border-left: 3px solid var(--accent);
   background: var(--surface-sunken);
   color: var(--ink-soft);
+}
+
+.recipe-starter {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.recipe-starter strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent-strong, var(--accent));
+}
+
+.recipe-starter p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.recipe-missing-step {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong, var(--border));
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.recipe-missing-step strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.recipe-missing-step p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.budget-starter-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-strong, var(--accent));
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
 }
 
 .recipe-grid {
@@ -5907,4 +5967,312 @@ ul.history-reading strong {
     width: 100%;
     margin-top: 8px;
   }
+}
+
+/* Admin: per-scan diagnostics */
+.admin-scan {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-scan-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+}
+
+.admin-scan-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Reading: what the scan checks + "what bothers you most" */
+.scan-scope {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.scan-scope-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.scan-scope-head h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+}
+
+.scan-scope-tag {
+  padding: 3px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scan-scope-grid {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .scan-scope-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.scan-scope-label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.scan-scope-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.scan-scope-list li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.scan-scope-list li::before {
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+}
+
+.scan-scope-list--yes li::before {
+  content: '✓';
+  color: var(--ready);
+}
+
+.scan-scope-list--no li::before {
+  content: '–';
+  color: var(--muted);
+}
+
+.scan-bother {
+  margin: 16px 0 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.scan-bother legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+/* Install to home screen */
+.install-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px 14px;
+  align-items: start;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+}
+
+.install-card img {
+  border-radius: 12px;
+}
+
+.install-card-body h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.install-card-body p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.install-steps {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.install-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  grid-column: 2;
+}
+
+.install-card-actions .inline-link {
+  min-height: 44px;
+}
+
+/* Recipe reminders */
+.reminder-card {
+  margin-top: 18px;
+}
+
+.reminder-card > p {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+}
+
+.reminder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.reminder-actions .button {
+  min-height: 48px;
+}
+
+@media (max-width: 520px) {
+  .reminder-actions .button {
+    width: 100%;
+  }
+}
+
+/* Running low */
+.bought-button {
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bought-button:hover {
+  border-style: solid;
+  color: var(--ink);
+}
+
+.bought-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+  color: var(--ready);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bought-line .inline-link {
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.running-low {
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-lg);
+  background: var(--warning-soft);
+}
+
+.running-low h2 {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+}
+
+.running-low ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.running-low li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.running-low li div {
+  display: grid;
+  gap: 2px;
+}
+
+.running-low li span {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* Harmattan season card */
+.season-card {
+  margin: 18px 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+}
+
+.season-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.season-card-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.2rem, 3vw, 1.45rem);
+}
+
+.season-card-head span {
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.season-card p {
+  margin: 8px 0;
+  color: var(--ink-soft);
+}
+
+.season-card ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink);
+  font-size: 14px;
 }

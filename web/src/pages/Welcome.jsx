@@ -30,7 +30,7 @@ import { useAuth } from '../state/AuthContext.jsx'
 
 const STEPS = ['You', 'Skin & budget', 'Brands', 'Reacts to', 'Habits', 'Agree']
 
-const BUDGET_PRESETS = [10000, 20000, 30000, 50000]
+const BUDGET_PRESETS = [5000, 10000, 15000, 25000, 40000]
 
 function toggleValue(current, key, exclusive) {
   if (exclusive && key === exclusive) {
@@ -455,7 +455,7 @@ export default function Welcome() {
                   inputMode="numeric"
                   min="0"
                   step="500"
-                  placeholder="e.g. 30000"
+                  placeholder="e.g. 15000"
                   value={budget}
                   onChange={(event) => setBudget(event.target.value)}
                 />

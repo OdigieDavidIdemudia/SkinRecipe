@@ -88,8 +88,9 @@ export default function Home() {
             <li>
               <strong>Too many steps.</strong>
               <span>
-                A 10-step routine on a 3-step budget. Cleanser, moisturiser and
-                sunscreen come first; a treatment is added only if it fits.
+                A 10-step routine on a 3-step budget. Cleanser and moisturizer
+                come first. Sunscreen is the next add-on when it fits, then a
+                targeted step.
               </span>
             </li>
           </ul>
@@ -279,8 +280,9 @@ export default function Home() {
               <p>
                 Yes. The recipe names the products and the price. You can shop
                 them anywhere; the recipe is yours to keep. Where we show a Buy
-                link, it goes to the brand’s official store, so you avoid fake
-                products.
+                link, it goes to Jumia. Some links are official brand stores and
+                some are checked marketplace sellers, so check the seller and
+                the NAFDAC number on the pack.
               </p>
             </details>
             <details>

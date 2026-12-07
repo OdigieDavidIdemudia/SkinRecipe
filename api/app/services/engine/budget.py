@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
+from itertools import product as iter_product
 import json
 from pathlib import Path
 
@@ -60,6 +62,7 @@ CONCERN_LABELS = {
     "dullness": "dullness",
     "anti_aging": "fine lines",
     "barrier_repair": "barrier support",
+    "hydration": "dehydration",
 }
 SCAN_TEXTURE_ROUGH = 60.0
 SCAN_TEXTURE_DEHYDRATED = 55.0
@@ -67,6 +70,25 @@ SCAN_T_ZONE_DELTA = 0.08
 SCAN_U_ZONE_LOW = 0.20
 
 RECIPE_FEE_NGN = 2_000
+
+# Harmattan: the dry, dusty north-east trade wind, roughly November to
+# February across Nigeria.
+HARMATTAN_MONTHS = frozenset({11, 12, 1, 2})
+HARMATTAN_NOTES = (
+    "Harmattan is here: apply moisturizer on slightly damp skin, morning and "
+    "night.",
+    "On very dry days, add a thin layer of petroleum jelly or a balm over "
+    "moisturizer at night, and on your lips.",
+    "Keep the targeted step to two nights a week until the air is less dry.",
+    "Keep wearing sunscreen. Hazy harmattan days still have strong sun.",
+    "Wash with lukewarm water, not hot, and pat dry.",
+)
+
+
+def current_season(today: date | None = None) -> str | None:
+    """Return "harmattan" in harmattan months (Lagos date), else None."""
+    today = today or datetime.now(timezone(timedelta(hours=1))).date()
+    return "harmattan" if today.month in HARMATTAN_MONTHS else None
 ACTIVE_NIGHTS = {
     2: ("Monday", "Thursday"),
     3: ("Monday", "Wednesday", "Friday"),
@@ -77,6 +99,7 @@ TIMELINE_WINDOWS = {
     "dullness": ("texture and dullness", 21, 42, 84),
     "anti_aging": ("fine lines", 21, 42, 84),
     "barrier_repair": ("barrier comfort", 21, 42, 84),
+    "hydration": ("hydration and surface feel", 7, 14, 28),
 }
 TIMELINE_MILESTONES = (
     (7, "Hydration and how the surface feels"),
@@ -151,6 +174,7 @@ class Product:
     source_url: str = ""
     buy_url: str = ""
     vendor_type: str = ""
+    tier: int = 2
 
 
 def _normalize(values: list[str]) -> tuple[str, ...]:
@@ -185,6 +209,7 @@ def load_catalog() -> tuple[Product, ...]:
             source_url=str(item.get("source_url") or ""),
             buy_url=str(item.get("buy_url") or ""),
             vendor_type=str(item.get("vendor_type") or ""),
+            tier=int(item.get("tier", 2)),
         )
         for item in raw
     )
@@ -329,6 +354,11 @@ def derive_scan_signals(
     barrier_risk = normalized_skin == "sensitive" or "barrier_repair" in concerns
 
     if not scan:
+        goals = concerns
+        if barrier_risk and "barrier_repair" not in goals:
+            goals = goals + ("barrier_repair",)
+        if normalized_skin == "dry" and "hydration" not in goals:
+            goals = goals + ("hydration",)
         return ScanSignals(
             texture_rough=False,
             pores_visible=False,
@@ -344,7 +374,7 @@ def derive_scan_signals(
             reconciled_skin_type=normalized_skin,
             diagnostic_flags=("sensitive_barrier",) if barrier_risk else (),
             max_weekly_active_frequency=2 if barrier_risk else 3,
-            goals=concerns,
+            goals=goals,
             scan_goals=(),
             basis=(),
         )
@@ -411,10 +441,14 @@ def derive_scan_signals(
         scan_goals.append("hyperpigmentation")
     if barrier_priority:
         scan_goals.append("barrier_repair")
+    if dehydrated:
+        scan_goals.append("hydration")
     scan_goals = list(dict.fromkeys(scan_goals))
     goals = scan_goals + [
         concern for concern in concerns if concern not in scan_goals
     ]
+    if normalized_skin == "dry" and "hydration" not in goals:
+        goals.append("hydration")
 
     diagnostic_flags: list[str] = []
     if t_zone_oily and normalized_skin in {None, "normal", "oily"}:
@@ -513,11 +547,14 @@ def _select_required(
     dewy: bool = False,
     high_sun: bool = False,
     owned: dict[str, Product] | None = None,
+    slots: tuple[tuple[str, str], ...] = REQUIRED_SLOTS,
+    budget: int | None = None,
 ) -> tuple[list[Product] | None, str | None]:
-    selected: list[Product] = []
-    for category, label in REQUIRED_SLOTS:
+    fixed: dict[str, Product] = {}
+    groups: list[tuple[str, str, list[Product]]] = []
+    for category, label in slots:
         if owned and category in owned:
-            selected.append(owned[category])
+            fixed[category] = owned[category]
             continue
         candidates = [
             product
@@ -526,25 +563,56 @@ def _select_required(
             and _suitable(product, skin_type)
             and (category != "sunscreen" or (product.spf or 0) >= 30)
             and not _avoids(product, avoid)
-            and all(not _conflict(product, chosen) for chosen in selected)
         ]
         if not candidates:
             return None, label
-        chosen = min(
-            candidates,
-            key=lambda product: (
-                _texture_penalty(
-                    product,
-                    lightweight=lightweight,
-                    dewy=dewy,
-                    high_sun=high_sun,
-                ),
-                _payable(product),
-                product.id,
-            ),
+        groups.append((category, label, candidates))
+
+    def build(combo: tuple[Product, ...]) -> list[Product]:
+        chosen = dict(fixed)
+        for (category, _, _), product in zip(groups, combo):
+            chosen[category] = product
+        return [chosen[category] for category, _ in slots]
+
+    best_fit: tuple[tuple[int, int, int, tuple[str, ...]], list[Product]] | None = None
+    cheapest: tuple[tuple[int, int, tuple[str, ...]], list[Product]] | None = None
+    combos = iter_product(*(group[2] for group in groups)) if groups else [()]
+    for combo in combos:
+        selected = build(combo)
+        if any(
+            _conflict(first, second)
+            for index, first in enumerate(selected)
+            for second in selected[index + 1 :]
+        ):
+            continue
+        total = sum(_payable(product) for product in selected)
+        texture = sum(
+            _texture_penalty(
+                product,
+                lightweight=lightweight,
+                dewy=dewy,
+                high_sun=high_sun,
+            )
+            for product in selected
         )
-        selected.append(chosen)
-    return selected, None
+        tier = sum(product.tier for product in selected)
+        official = sum(
+            1 for product in selected if product.vendor_type == "official_store"
+        )
+        ids = tuple(product.id for product in selected)
+        cheap_key = (texture, total, ids)
+        if cheapest is None or cheap_key < cheapest[0]:
+            cheapest = (cheap_key, selected)
+        if budget is not None and total <= budget:
+            fit_key = (texture, -tier, -official, total, ids)
+            if best_fit is None or fit_key < best_fit[0]:
+                best_fit = (fit_key, selected)
+
+    if budget is not None and best_fit is not None:
+        return best_fit[1], None
+    if cheapest is not None:
+        return cheapest[1], None
+    return None, slots[0][1]
 
 
 def _treatment_candidates(
@@ -589,6 +657,7 @@ def _treatment_candidates(
                 dewy=dewy,
                 high_sun=high_sun,
             ),
+            -item[0].tier,
             -item[2],
             -item[1],
             _payable(item[0]),
@@ -637,6 +706,10 @@ def _treatment_reason(
     if user_matches:
         label = CONCERN_LABELS.get(user_matches[0], user_matches[0])
         return f"Picked because you told us {label} matter to you."
+    if "hydration" in product.target_concerns:
+        if signals.barrier_priority:
+            return "Picked to add water-based hydration and support your barrier."
+        return "Picked to add water-based hydration for dry skin."
     if signals.barrier_priority:
         return "A gentler pick while your barrier settles."
     return None
@@ -733,7 +806,7 @@ def _build_plan(
     by_category = {product.category: product for product in required}
     cleanser = by_category["cleanser"]
     moisturizer = by_category["moisturizer"]
-    sunscreen = by_category["sunscreen"]
+    sunscreen = by_category.get("sunscreen")
 
     am: list[dict[str, object]] = [
         _plan_step(
@@ -791,16 +864,17 @@ def _build_plan(
             "Every morning",
         )
     )
-    am.append(
-        _plan_step(
-            len(am) + 1,
-            "am_sunscreen",
-            "Protect",
-            sunscreen,
-            "Use two fingers' worth. This is the step that protects your progress.",
-            "Every morning",
+    if sunscreen is not None:
+        am.append(
+            _plan_step(
+                len(am) + 1,
+                "am_sunscreen",
+                "Protect",
+                sunscreen,
+                "Use two fingers' worth. This is the step that protects your progress.",
+                "Every morning",
+            )
         )
-    )
 
     if treatment and treatment_pm:
         pm.append(
@@ -950,6 +1024,42 @@ def select_routine(
             "when you are outdoors."
         )
 
+    cheapest_required, _ = _select_required(
+        catalog,
+        effective_skin,
+        avoid,
+        lightweight=lightweight,
+        dewy=dewy,
+        high_sun=high_sun,
+        owned=owned,
+        budget=None,
+    )
+
+    reserve = 0
+    if signals.goals:
+        reserve_candidates = _treatment_candidates(
+            catalog,
+            effective_skin,
+            signals.goals,
+            [],
+            scan_goals=signals.scan_goals,
+            barrier_priority=barrier_priority,
+            avoid=avoid,
+            lightweight=lightweight,
+            dewy=dewy,
+            high_sun=high_sun,
+        )
+        if reserve_candidates:
+            reserve = min(
+                _payable(candidate[0]) for candidate in reserve_candidates
+            )
+
+    required_budget = budget
+    if reserve and cheapest_required is not None:
+        cheapest_full = sum(_payable(product) for product in cheapest_required)
+        if budget >= cheapest_full + reserve:
+            required_budget = budget - reserve
+
     required, missing_label = _select_required(
         catalog,
         effective_skin,
@@ -958,6 +1068,7 @@ def select_routine(
         dewy=dewy,
         high_sun=high_sun,
         owned=owned,
+        budget=required_budget,
     )
     if required is None:
         slots = [
@@ -1022,10 +1133,44 @@ def select_routine(
 
     minimum = sum(_payable(product) for product in required)
     retail_minimum = sum(product.retail_price_ngn for product in required)
+    full_minimum = minimum
     feasible = budget >= minimum
     shortfall = max(0, minimum - budget)
+    starter = False
+    missing_slots: list[str] = []
 
-    owned_treatment = owned.get("treatment")
+    if not feasible:
+        starter_required = None
+        if cheapest_required is not None:
+            starter_required = [
+                product
+                for product in cheapest_required
+                if product.category in {"cleanser", "moisturizer"}
+            ]
+        if starter_required and len(starter_required) == 2:
+            starter_minimum = sum(_payable(product) for product in starter_required)
+            if budget >= starter_minimum:
+                required = starter_required
+                minimum = starter_minimum
+                retail_minimum = sum(
+                    product.retail_price_ngn for product in starter_required
+                )
+                feasible = True
+                shortfall = 0
+                starter = True
+                missing_slots = ["sunscreen"]
+                notes.append(
+                    "This is a budget starter routine, not a full routine. "
+                    "Sunscreen is the next step when your budget allows."
+                )
+                if effective_skin == "sensitive":
+                    notes.append(
+                        "Sensitive skin: patch-test the cleanser on your jaw "
+                        "and keep contact brief. Switch to a fragrance-free "
+                        "cleanser when your budget allows."
+                    )
+
+    owned_treatment = None if starter else owned.get("treatment")
     treatment: Product | None = None
     treatment_candidates: list[tuple[Product, int, int]] = []
 
@@ -1042,6 +1187,9 @@ def select_routine(
                 "You already use a treatment; we didn't spend your budget "
                 "replacing it."
             )
+    elif starter:
+        treatment_candidates = []
+        treatment_threshold = None
     else:
         treatment_candidates = _treatment_candidates(
             catalog,
@@ -1095,8 +1243,26 @@ def select_routine(
         routine_max_weekly = min(routine_max_weekly, 2)
     if treatment and set(treatment.active_ingredients) & (EXFOLIANTS | RETINOIDS):
         routine_max_weekly = min(routine_max_weekly, 2)
+    season = current_season()
+    if season == "harmattan":
+        # Dry, dusty harmattan air strips the barrier: keep actives to two
+        # nights a week at most.
+        routine_max_weekly = min(routine_max_weekly, 2)
+    season_notes = []
+    if season == "harmattan":
+        season_notes = [
+            note
+            for note in HARMATTAN_NOTES
+            if treatment is not None or "targeted step" not in note
+        ]
 
-    if not feasible:
+    if starter:
+        full_gap = max(0, full_minimum - budget)
+        message = (
+            "Budget starter: cleanser and moisturizer fit. Add "
+            f"₦{full_gap:,} to reach the full routine with SPF."
+        )
+    elif not feasible:
         message = f"Add ₦{shortfall:,} to cover the basics."
     elif not signals.goals:
         if scan and signals.pigment_partial:
@@ -1125,16 +1291,21 @@ def select_routine(
     plan = _build_plan(required, treatment, routine_max_weekly)
     timeline = _build_timeline(signals.goals, barrier_priority)
 
+    required_by_category = {product.category: product for product in required}
     slots: list[dict[str, object]] = []
     for category, label in REQUIRED_SLOTS:
-        product = next(item for item in required if item.category == category)
+        product = required_by_category.get(category)
         slots.append(
             {
                 "key": category,
                 "label": label,
                 "required": True,
-                "covered": feasible,
-                "cost_ngn": _payable(product) if include_products else None,
+                "covered": product is not None and feasible,
+                "cost_ngn": (
+                    _payable(product)
+                    if include_products and product is not None
+                    else None
+                ),
             }
         )
     slots.append(
@@ -1157,6 +1328,9 @@ def select_routine(
         "minimum_viable_ngn": minimum,
         "retail_minimum_ngn": retail_minimum,
         "feasible": feasible,
+        "starter": starter,
+        "missing_slots": missing_slots,
+        "full_minimum_ngn": full_minimum,
         "shortfall_ngn": shortfall,
         "treatment_threshold_ngn": treatment_threshold,
         "treatment_included": treatment is not None,
@@ -1180,6 +1354,8 @@ def select_routine(
         "reconciled_skin_type": effective_skin,
         "diagnostic_flags": list(signals.diagnostic_flags),
         "max_weekly_active_frequency": routine_max_weekly,
+        "season": season,
+        "season_notes": season_notes,
         "barrier_priority": barrier_priority,
         "spf_enforced": bool(
             treatment
@@ -1193,6 +1369,10 @@ def select_routine(
         "safety_notes": [
             note
             for note in (
+                "Budget starter: sunscreen is missing. Add SPF 30+ as soon "
+                "as you can."
+                if starter
+                else None,
                 "SPF 30+ is part of this routine."
                 if treatment
                 and set(treatment.active_ingredients) & ACTIVE_WITH_SPF
@@ -1215,7 +1395,9 @@ def select_routine(
                 f"{_zones_text(signals.unassessed_zones)}."
                 if signals.pigment_partial
                 else None,
-                "No targeted step needed." if treatment is None else None,
+                "No targeted step needed."
+                if treatment is None and not starter
+                else None,
             )
             if note
         ],
@@ -1225,8 +1407,9 @@ def select_routine(
     if include_products and feasible:
         lines: list[dict[str, object]] = []
         for category, label in REQUIRED_SLOTS:
-            product = next(item for item in required if item.category == category)
-            lines.append(_product_line(label, product))
+            product = required_by_category.get(category)
+            if product is not None:
+                lines.append(_product_line(label, product))
         if treatment is not None:
             lines.append(_product_line("Targeted step", treatment))
 

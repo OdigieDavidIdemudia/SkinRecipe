@@ -9,6 +9,9 @@ import './styles/app.css'
 import App from './App.jsx'
 import { AuthProvider } from './state/AuthContext.jsx'
 import { AuthDialogProvider } from './state/AuthDialogContext.jsx'
+import { registerInstall } from './lib/install.js'
+
+registerInstall()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -6,6 +6,7 @@ export default function Dialog({
   title,
   description,
   children,
+  actions,
   closeLabel = 'Close',
   returnFocusRef,
 }) {
@@ -30,6 +31,7 @@ export default function Dialog({
           </DialogPrimitive.Description>
           {children}
           <div className="dialog-actions">
+            {actions}
             <DialogPrimitive.Close asChild>
               <button type="button" className="button button--secondary">
                 {closeLabel}

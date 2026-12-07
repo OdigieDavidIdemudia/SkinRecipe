@@ -1,0 +1,21 @@
+{
+  "name": "SkinRecipe",
+  "short_name": "SkinRecipe",
+  "description": "Scan your face, set a budget, and get a skincare routine you can buy in Nigeria.",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F1E7",
+  "theme_color": "#F7F1E7",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -228,6 +228,52 @@ def users(search: str = "", limit: int = 50, offset: int = 0) -> dict[str, objec
         }
 
 
+def _top_zone(values: object) -> tuple[str | None, float]:
+    if not isinstance(values, dict) or not values:
+        return None, 0.0
+    zone, value = max(values.items(), key=lambda item: float(item[1] or 0))
+    return str(zone), round(float(value or 0), 3)
+
+
+def scan_details(payload: object) -> dict[str, object] | None:
+    """A compact 'why did it read like this' view of a stored scan payload."""
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except ValueError:
+            return None
+    if not isinstance(payload, dict):
+        return None
+    lighting = payload.get("lighting") or {}
+    pigment = payload.get("hyperpigmentation_flags") or {}
+    shine = payload.get("oiliness_zones") or {}
+    regions = payload.get("region_metrics") or {}
+    redness_zone, redness = _top_zone(regions.get("redness"))
+    spots_zone, spots = _top_zone(regions.get("blemish"))
+    rough_zone, rough = _top_zone(regions.get("texture"))
+    return {
+        "brightness": lighting.get("brightness"),
+        "glare": lighting.get("glare"),
+        "sharpness": lighting.get("sharpness"),
+        "side_light": lighting.get("side_light"),
+        "cheek_light_difference": lighting.get("cheek_light_difference"),
+        "face_span": payload.get("face_span"),
+        "pigment_assessed": pigment.get("pigment_assessed"),
+        "pigment_severity": pigment.get("severity"),
+        "pigment_zones": pigment.get("affected_zones") or [],
+        "t_zone_shine": shine.get("t_zone_shine_index"),
+        "u_zone_shine": shine.get("u_zone_shine_index"),
+        "roughest_zone": rough_zone,
+        "roughest_value": rough,
+        "redness_zone": redness_zone,
+        "redness_value": redness,
+        "red_spots_zone": spots_zone,
+        "red_spots_value": spots,
+        "used_views": payload.get("used_views") or [],
+        "summary": payload.get("plain_language_summary"),
+    }
+
+
 def user_detail(firebase_uid: str) -> dict[str, object] | None:
     if not store._db_enabled():
         with store._lock:
@@ -247,7 +293,10 @@ def user_detail(firebase_uid: str) -> dict[str, object] | None:
             return {
                 "user": dict(user),
                 "recipes": recipes,
-                "scans": scans,
+                "scans": [
+                    {**scan, "details": scan_details(scan.get("payload"))}
+                    for scan in scans
+                ],
                 "audit": [
                     item
                     for item in _memory_audit
@@ -283,7 +332,8 @@ def user_detail(firebase_uid: str) -> dict[str, object] | None:
         ).fetchall()
         scans = connection.execute(
             """
-            select scan_id, texture_score, pore_visibility, created_at
+            select scan_id, texture_score, pore_visibility, created_at,
+                   payload
             from scans where firebase_uid = %s
             order by created_at desc limit 50
             """,
@@ -331,6 +381,7 @@ def user_detail(firebase_uid: str) -> dict[str, object] | None:
                     "texture_score": scan[1],
                     "pore_visibility": scan[2],
                     "created_at": _iso(scan[3]),
+                    "details": scan_details(scan[4]),
                 }
                 for scan in scans
             ],

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import SiteFooter from './SiteFooter.jsx'
 import SiteHeader from './SiteHeader.jsx'
+import InstallPrompt from './InstallPrompt.jsx'
 import useOnline from '../useOnline.js'
 
 export default function Layout() {
@@ -36,6 +37,7 @@ export default function Layout() {
         <Outlet />
       </main>
       {!hideFooter && <SiteFooter />}
+      <InstallPrompt />
     </>
   )
 }

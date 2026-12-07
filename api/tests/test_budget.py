@@ -69,7 +69,16 @@ def test_real_catalog_has_real_brands_and_prices(monkeypatch) -> None:
         product.brand for product in catalog
     }
     assert all(product.retail_price_ngn > 0 for product in catalog)
-    assert all(product.barcode for product in catalog)
+    assert all(
+        product.barcode
+        for product in catalog
+        if not product.id.startswith("budget-")
+    )
+    assert all(
+        product.source_url
+        for product in catalog
+        if product.id.startswith("budget-")
+    )
 
     result = select_routine(
         skin_type="normal",
@@ -99,13 +108,28 @@ def test_budget_below_minimum_reports_shortfall() -> None:
     result = select_routine(
         skin_type="combination",
         concerns=["hyperpigmentation"],
-        budget_ngn=15_000,
+        budget_ngn=8_000,
     )
     assert result["feasible"] is False
     assert result["minimum_viable_ngn"] == 15_630
-    assert result["shortfall_ngn"] == 630
-    assert "630" in result["message"]
+    assert result["shortfall_ngn"] == 7_630
+    assert "7,630" in result["message"]
     assert result["treatment_included"] is False
+
+
+def test_budget_starter_allows_two_steps_without_spf() -> None:
+    result = select_routine(
+        skin_type="combination",
+        concerns=[],
+        budget_ngn=10_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["starter"] is True
+    assert result["missing_slots"] == ["sunscreen"]
+    categories = {product["slot"] for product in result["products"]}
+    assert categories == {"Cleanser", "Moisturizer"}
+    assert result["totals"]["due_today_ngn"] == result["total_ngn"] + 2_000
 
 
 def test_treatment_gap_at_20000() -> None:
@@ -149,12 +173,12 @@ def test_dry_skin_minimum_uses_partner_price() -> None:
     result = select_routine(
         skin_type="dry",
         concerns=["hyperpigmentation"],
-        budget_ngn=25_000,
+        budget_ngn=10_000,
     )
     assert result["minimum_viable_ngn"] == 26_350
     assert result["retail_minimum_ngn"] == 29_500
     assert result["feasible"] is False
-    assert result["shortfall_ngn"] == 1_350
+    assert result["shortfall_ngn"] == 16_350
 
 
 def test_free_preview_hides_products() -> None:
@@ -574,3 +598,245 @@ def test_owned_brands_cover_slots_and_remove_their_cost() -> None:
     assert any(
         "already own" in note.lower() for note in result["notes"]
     )
+
+
+REAL_CATALOG = (
+    Path(__file__).resolve().parents[1]
+    / "app"
+    / "data"
+    / "products.json"
+)
+
+
+def use_real_catalog(monkeypatch) -> None:
+    settings = get_settings()
+    monkeypatch.setattr(settings, "catalog_path", REAL_CATALOG)
+    load_catalog.cache_clear()
+
+
+def test_real_starter_at_5k_skips_sunscreen(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=5_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["starter"] is True
+    assert result["missing_slots"] == ["sunscreen"]
+    assert {product["slot"] for product in result["products"]} == {
+        "Cleanser",
+        "Moisturizer",
+    }
+    assert result["total_ngn"] <= 5_000
+    assert result["full_minimum_ngn"] == 9_945
+    assert "Budget starter" in result["message"]
+    assert "4,945" in result["message"]
+
+
+def test_vaseline_only_for_dry_normal_sensitive(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    dry = select_routine(
+        skin_type="dry",
+        concerns=[],
+        budget_ngn=5_000,
+        include_products=True,
+    )
+    oily = select_routine(
+        skin_type="oily",
+        concerns=[],
+        budget_ngn=5_000,
+        include_products=True,
+    )
+    dry_brands = {product["brand"] for product in dry["products"]}
+    oily_brands = {product["brand"] for product in oily["products"]}
+    assert "Vaseline" in dry_brands
+    assert "Vaseline" not in oily_brands
+    for skin_type in ("normal", "sensitive"):
+        result = select_routine(
+            skin_type=skin_type,
+            concerns=[],
+            budget_ngn=5_000,
+            include_products=True,
+        )
+        brands = {product["brand"] for product in result["products"]}
+        assert "Vaseline" in brands
+    for skin_type in ("combination",):
+        result = select_routine(
+            skin_type=skin_type,
+            concerns=[],
+            budget_ngn=5_000,
+            include_products=True,
+        )
+        brands = {product["brand"] for product in result["products"]}
+        assert "Vaseline" not in brands
+
+
+def test_10k_normal_gets_a_full_routine_with_spf(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=10_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["starter"] is False
+    assert {product["slot"] for product in result["products"]} == {
+        "Cleanser",
+        "Moisturizer",
+        "Sunscreen",
+    }
+    assert result["total_ngn"] <= 10_000
+    sunscreen = next(
+        product
+        for product in result["products"]
+        if product["slot"] == "Sunscreen"
+    )
+    assert sunscreen["brand"] == "NIVEA"
+    assert sunscreen["vendor_type"] == "official_store"
+
+
+def test_10k_oily_reports_small_gap_to_full(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    result = select_routine(
+        skin_type="oily",
+        concerns=[],
+        budget_ngn=10_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["starter"] is True
+    assert result["total_ngn"] == 4_000
+    assert result["full_minimum_ngn"] == 10_605
+    assert "605" in result["message"]
+
+
+def test_high_budget_upgrades_products(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=60_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["starter"] is False
+    assert result["total_ngn"] > 35_000
+    brands = {product["brand"] for product in result["products"]}
+    assert "CeraVe" in brands
+    assert "NIVEA" in brands
+    assert "Dove" not in brands
+    assert all(
+        product["vendor_type"] == "official_store"
+        for product in result["products"]
+    )
+
+
+def test_retired_sunscreen_sellers_are_not_selected(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    catalog = load_catalog()
+    retired = {
+        product.id
+        for product in catalog
+        if product.id in {"budget-estelin-spf50", "budget-disaar-spf50"}
+    }
+    assert retired == {"budget-estelin-spf50", "budget-disaar-spf50"}
+    for product in catalog:
+        if product.id in retired:
+            assert product.in_stock is False
+
+
+def test_15k_acne_gets_a_budget_serum(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    result = select_routine(
+        skin_type="combination",
+        concerns=["acne"],
+        budget_ngn=15_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["starter"] is False
+    assert result["treatment_included"] is True
+    assert result["total_ngn"] <= 15_000
+    treatment = next(
+        product
+        for product in result["products"]
+        if product["slot"] == "Targeted step"
+    )
+    assert "Niacinamide" in treatment["name"] or "Salicylic" in treatment["name"]
+
+
+def test_dry_skin_gets_hydration_serum_at_15k(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    result = select_routine(
+        skin_type="dry",
+        concerns=[],
+        budget_ngn=15_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["treatment_included"] is True
+    treatment = next(
+        product
+        for product in result["products"]
+        if product["slot"] == "Targeted step"
+    )
+    assert "Hyaluronic" in treatment["name"]
+
+
+def test_no_serum_without_a_matching_need(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    result = select_routine(
+        skin_type="normal",
+        concerns=[],
+        budget_ngn=15_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["treatment_included"] is False
+
+
+def test_preview_budget_endpoint_exposes_starter_fields() -> None:
+    client = TestClient(app)
+    response = client.post(
+        "/api/v1/recipe/preview-budget",
+        json={
+            "skin_type": "combination",
+            "concerns": [],
+            "budget_ngn": 10_000,
+            "include_products": True,
+        },
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["starter"] is True
+    assert data["missing_slots"] == ["sunscreen"]
+    assert data["full_minimum_ngn"] == 15_630
+    assert data["feasible"] is True
+    assert {product["slot"] for product in data["products"]} == {
+        "Cleanser",
+        "Moisturizer",
+    }
+
+
+def test_sensitive_skin_gets_barrier_serum_at_15k(monkeypatch) -> None:
+    use_real_catalog(monkeypatch)
+    result = select_routine(
+        skin_type="sensitive",
+        concerns=[],
+        budget_ngn=15_000,
+        include_products=True,
+    )
+    assert result["feasible"] is True
+    assert result["starter"] is False
+    assert result["treatment_included"] is True
+    assert result["total_ngn"] <= 15_000
+    treatment = next(
+        product
+        for product in result["products"]
+        if product["slot"] == "Targeted step"
+    )
+    assert "Hyaluronic" in treatment["name"]
+    assert "barrier" in result["treatment_reason"].lower()

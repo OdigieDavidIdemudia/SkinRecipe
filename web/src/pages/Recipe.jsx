@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { getReferralSummary, lookupRecipe } from '../api.js'
 import GuidanceLinks from '../components/GuidanceLinks.jsx'
 import SharePanel from '../components/SharePanel.jsx'
+import ReminderCard from '../components/ReminderCard.jsx'
 import { clearRecipe, readRecipe, saveRecipe } from '../lib/recipeStore.js'
 import {
   copyCategoryForRecipe,
@@ -16,6 +17,12 @@ import { formatNaira } from '../lib/format.js'
 import { readOnboarding } from '../lib/onboarding.js'
 import { consultationLabels, sensitivityLabels } from '../lib/options.js'
 import { downloadRecipePdf } from '../lib/recipePdf.js'
+import {
+  clearBought,
+  markBought,
+  readPurchases,
+  refillInfo,
+} from '../lib/purchases.js'
 import { ArrowRightIcon, CheckIcon } from '../components/Icons.jsx'
 
 const SKIN_LABELS = {
@@ -24,6 +31,14 @@ const SKIN_LABELS = {
   combination: 'combination',
   normal: 'normal',
   sensitive: 'sensitive',
+}
+
+function refillLabel(entry) {
+  const info = refillInfo(entry)
+  if (!info) return ''
+  return new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'short' }).format(
+    info.refill,
+  )
 }
 
 // Only allow https buy links from stores we have checked.
@@ -80,6 +95,11 @@ export default function Recipe() {
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
   const [badge, setBadge] = useState(null)
+  const [purchases, setPurchases] = useState(() => readPurchases(null))
+
+  useEffect(() => {
+    setPurchases(readPurchases(user?.uid))
+  }, [user?.uid])
 
   const recipeId = params.get('id')
   const status = bundle?.status || 'paid'
@@ -201,6 +221,14 @@ export default function Recipe() {
   const productsSubtotal = totals.discounted_ngn
   const savings = Number(totals.savings_ngn) || 0
   const totalToStart = free ? productsSubtotal : totals.due_today_ngn
+  const linkedProducts = products.filter((product) =>
+    safeBuyUrl(product.buy_url),
+  )
+  const hasOnlyOfficialStores =
+    linkedProducts.length > 0 &&
+    linkedProducts.every(
+      (product) => product.vendor_type === 'official_store',
+    )
   const firstName =
     onboarding.name?.trim().split(' ')[0] ||
     user?.name?.split(' ')[0] ||
@@ -235,7 +263,11 @@ export default function Recipe() {
       <div className="recipe-hero">
         <div>
           <p className="recipe-kicker">
-            {free ? 'Free recipe' : 'Your unlocked routine'}
+            {recipe.starter
+              ? 'Budget starter routine'
+              : free
+                ? 'Free recipe'
+                : 'Your unlocked routine'}
           </p>
           <h1>Your SkinRecipe</h1>
           <p className="recipe-lede">
@@ -274,6 +306,49 @@ export default function Recipe() {
 
       {recipe.treatment_reason && (
         <p className="recipe-reason">{recipe.treatment_reason}</p>
+      )}
+
+      {recipe.season === 'harmattan' && recipe.season_notes?.length > 0 && (
+        <section className="season-card" aria-labelledby="season-title">
+          <div className="season-card-head">
+            <h2 id="season-title">Harmattan tweak</h2>
+            <span>November to February</span>
+          </div>
+          <p>
+            The dry, dusty air pulls water out of your skin, so this routine
+            adjusts for the season.
+          </p>
+          <ul>
+            {recipe.season_notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {recipe.starter && (
+        <div className="recipe-starter" role="status">
+          <strong>Budget starter routine</strong>
+          <p>
+            Your budget covers the first steps. Sunscreen is missing from this
+            routine, so add SPF 30+ as soon as you can. Until then, keep
+            strong actives out and stay out of long sun.
+            {recipe.full_minimum_ngn != null && (
+              <>
+                {' '}
+                The full routine with SPF starts at{' '}
+                {formatNaira(recipe.full_minimum_ngn)}, which is{' '}
+                {formatNaira(
+                  Math.max(
+                    0,
+                    recipe.full_minimum_ngn - Number(recipe.budget_ngn || 0),
+                  ),
+                )}{' '}
+                more than this budget.
+              </>
+            )}
+          </p>
+        </div>
       )}
 
       <div className="recipe-grid">
@@ -337,7 +412,9 @@ export default function Recipe() {
 
       <section className="recipe-panel" aria-labelledby="products-title">
         <div className="recipe-panel-head">
-          <h2 id="products-title">What is in the routine</h2>
+          <h2 id="products-title">
+            {recipe.starter ? 'Starter products' : 'What is in the routine'}
+          </h2>
           <span>{products.length} products</span>
         </div>
         <ul className="recipe-products">
@@ -365,6 +442,28 @@ export default function Recipe() {
                     <CheckIcon /> Official brand store
                   </span>
                 )}
+                {!product.price_source?.startsWith('user_owned') &&
+                  (purchases[product.id || product.name] ? (
+                    <span className="bought-line">
+                      Bought · refill around{' '}
+                      {refillLabel(purchases[product.id || product.name])}{' '}
+                      <button
+                        type="button"
+                        className="inline-link"
+                        onClick={() => setPurchases(clearBought(user?.uid, product))}
+                      >
+                        Undo
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="bought-button"
+                      onClick={() => setPurchases(markBought(user?.uid, product))}
+                    >
+                      I bought this
+                    </button>
+                  ))}
               </div>
               {product.price_source?.startsWith('user_owned') ? (
                 <span className="recipe-product-own">Using your own</span>
@@ -383,7 +482,10 @@ export default function Recipe() {
                       rel="noopener noreferrer sponsored"
                       aria-label={`Buy ${product.name} from ${product.vendor}`}
                     >
-                      Buy now <ArrowRightIcon />
+                      {product.vendor_type === 'search'
+                        ? 'Find on Jumia'
+                        : 'Buy now'}{' '}
+                      <ArrowRightIcon />
                     </a>
                   )}
                 </div>
@@ -391,6 +493,17 @@ export default function Recipe() {
             </li>
           ))}
         </ul>
+
+        {recipe.starter && (
+          <div className="recipe-missing-step">
+            <strong>Sunscreen is not included</strong>
+            <p>
+              Add a broad-spectrum SPF 30+ or higher when your budget allows.
+              It is the step that protects the progress from the rest of the
+              routine.
+            </p>
+          </div>
+        )}
 
         <dl className="recipe-totals">
           {savings > 0 && (
@@ -426,11 +539,15 @@ export default function Recipe() {
         </p>
         {products.some((product) => safeBuyUrl(product.buy_url)) && (
           <div className="authentic-note">
-            <strong>Avoid fake products</strong>
+            <strong>
+              {hasOnlyOfficialStores
+                ? 'Avoid fake products'
+                : 'Check the seller before you buy'}
+            </strong>
             <p>
-              Our Buy links go to the brand’s official store, not random
-              sellers. Wherever you shop, check the NAFDAC number on the pack,
-              and be careful with prices that look too cheap.
+              {hasOnlyOfficialStores
+                ? 'Our Buy links go to the brand’s official store, not random sellers. Wherever you shop, check the NAFDAC number on the pack, and be careful with prices that look too cheap.'
+                : 'Some picks are Jumia marketplace listings or search results. Check the seller rating and the NAFDAC number on the pack, and be careful with prices that look too cheap.'}
             </p>
             <p className="form-hint">
               SkinRecipe may earn a small commission when you buy through these
@@ -476,6 +593,8 @@ export default function Recipe() {
           Scan again
         </button>
       </div>
+
+      <ReminderCard plan={plan} timeline={timeline} />
 
       <SharePanel
         title="Know someone who needs a routine?"

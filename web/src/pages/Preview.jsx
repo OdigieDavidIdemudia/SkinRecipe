@@ -30,6 +30,7 @@ import {
   pickCopy,
   progressMatchForScan,
 } from '../lib/copyBank.js'
+import { SCAN_CANNOT, SCAN_CHECKS, topZone } from '../lib/scanReading.js'
 import { useScan } from '../state/ScanContext.jsx'
 import { useAuth } from '../state/AuthContext.jsx'
 import { useAuthDialog } from '../state/AuthDialogContext.jsx'
@@ -48,11 +49,22 @@ const PORE_WORDS = {
   high: 'High',
 }
 
-const PORE_DESCRIPTIONS = {
-  low: 'Pores are not prominent in this reading.',
-  moderate: 'Pores are slightly visible around the nose and inner cheeks.',
-  high: 'Pores are clearly visible around the nose and inner cheeks.',
+function poreDescriptionFor(level, zone) {
+  const where = zone ? `, most on your ${zone}` : ''
+  if (level === 'low') return 'Pores are not prominent in this reading.'
+  if (level === 'moderate') return `Pores are slightly visible${where}.`
+  if (level === 'high') return `Pores are clearly visible${where}.`
+  return 'No pore reading was returned.'
 }
+
+// What the user can tell us that the photo cannot show.
+const BOTHER_OPTIONS = [
+  { key: 'acne', label: 'Breakouts' },
+  { key: 'hyperpigmentation', label: 'Dark spots' },
+  { key: 'barrier_repair', label: 'Dryness or redness' },
+  { key: 'dullness', label: 'Dull or uneven skin' },
+  { key: 'anti_aging', label: 'Fine lines' },
+]
 
 const PIGMENT_WORDS = {
   none: 'None found',
@@ -94,10 +106,11 @@ function textureWord(score) {
   return 'Uneven'
 }
 
-function textureDescription(score) {
+function textureDescription(score, zone) {
   if (score >= 70) return 'The surface reads as relatively smooth in this light.'
-  if (score >= 55) return 'The surface reads as slightly uneven in this light.'
-  return 'The surface reads as uneven in this light.'
+  const where = zone ? `, most on your ${zone}` : ''
+  if (score >= 55) return `The surface reads as slightly uneven${where}.`
+  return `The surface reads as uneven${where}.`
 }
 
 function shineWord(tZone, uZone) {
@@ -108,13 +121,13 @@ function shineWord(tZone, uZone) {
 
 function initialBudget(value) {
   const amount = Number(value)
-  if (!Number.isFinite(amount) || amount <= 0) return 30000
+  if (!Number.isFinite(amount) || amount <= 0) return 15000
   return Math.min(100000, Math.max(0, Math.round(amount / 1000) * 1000))
 }
 
 export default function Preview() {
   const navigate = useNavigate()
-  const { result, profile, clear } = useScan()
+  const { result, profile, setProfile, clear } = useScan()
   const [onboarding] = useState(() => readOnboarding())
   const sensitivities = sensitivityLabels(onboarding.sensitivities)
   if (onboarding.otherSensitivity) {
@@ -321,9 +334,20 @@ export default function Preview() {
     PORE_WORDS[result.pore_visibility] ||
     result.pore_visibility ||
     'Not available'
-  const poreDescription =
-    PORE_DESCRIPTIONS[result.pore_visibility] ||
-    'No pore reading was returned.'
+  const roughest = topZone(result.region_metrics?.texture)
+  const poreZone = topZone(result.region_metrics?.pores)
+  const poreDescription = poreDescriptionFor(
+    result.pore_visibility,
+    poreZone?.label,
+  )
+  const concerns = profile?.concerns || []
+
+  function toggleBother(key) {
+    const next = concerns.includes(key)
+      ? concerns.filter((item) => item !== key)
+      : [...concerns, key]
+    setProfile({ ...(profile || {}), concerns: next })
+  }
   const toneText = toneBand
     ? toneLine || TONE_COPY[toneBand]
     : 'We could not read your tone confidently in this light. Which feels closest?'
@@ -352,13 +376,16 @@ export default function Preview() {
   const unclaimedRewards = (referral?.rewards || []).filter(
     (reward) => reward.status === 'READY_TO_CLAIM',
   )
+  const starterRoutine = Boolean(budgetResult?.starter)
   const unlockLabel = rewardFree
     ? 'Use my free referral recipe'
     : friendApplied
       ? `Pay ${formatNaira(unlockPrice)} and open my routine`
       : rewardDiscount
         ? `Pay ${formatNaira(unlockPrice)} and open my routine`
-        : `Pay ${formatNaira(2000)} and open my routine`
+        : starterRoutine
+          ? 'Pay ₦2,000 for my budget starter'
+          : `Pay ${formatNaira(2000)} and open my routine`
 
   function chooseTone(value) {
     setToneChoice(value)
@@ -523,7 +550,7 @@ export default function Preview() {
           </p>
           <p className="reading-word">{textureWord(result.texture_score)}</p>
           <Meter value={result.texture_score} label="Smoothness score" />
-          <p>{textureDescription(result.texture_score)}</p>
+          <p>{textureDescription(result.texture_score, roughest?.label)}</p>
         </div>
 
         <div className="reading-findings">
@@ -574,11 +601,14 @@ export default function Preview() {
           <section className="finding">
             <h2>Breakouts</h2>
             <p className="finding-word">
-              {BREAKOUT_WORDS[profile?.breakouts] || 'Not reported'}
+              {BREAKOUT_WORDS[profile?.breakouts] ||
+                (concerns.includes('acne') ? 'They bother you' : 'Not reported')}
             </p>
             <p>
               {BREAKOUT_TEXT[profile?.breakouts] ||
-                'You can add this before your next scan so the routine stays gentle.'}
+                (concerns.includes('acne')
+                  ? 'You told us breakouts bother you, so the routine includes a step for them and stays gentle.'
+                  : 'If breakouts bother you, choose “Breakouts” below so the routine covers them.')}
             </p>
             <p className="form-hint">This comes from what you told us, not the photo.</p>
           </section>
@@ -592,6 +622,58 @@ export default function Preview() {
           )}
         </div>
       </div>
+
+      <section className="scan-scope" aria-labelledby="scan-scope-title">
+        <div className="scan-scope-head">
+          <h2 id="scan-scope-title">What this scan checks</h2>
+          <span className="scan-scope-tag">Early version</span>
+        </div>
+        <div className="scan-scope-grid">
+          <div>
+            <p className="scan-scope-label">Reads from your photos</p>
+            <ul className="scan-scope-list scan-scope-list--yes">
+              {SCAN_CHECKS.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="scan-scope-label">Cannot see yet</p>
+            <ul className="scan-scope-list scan-scope-list--no">
+              {SCAN_CANNOT.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <p className="form-hint">
+          We are still tuning the scan on more skin tones and lighting. Light,
+          makeup and filters change the result.
+        </p>
+
+        <fieldset className="scan-bother">
+          <legend>What bothers you most?</legend>
+          <p className="form-hint">
+            Tell us, even if the scan did not show it. Your routine below
+            updates.
+          </p>
+          <div className="chip-grid">
+            {BOTHER_OPTIONS.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                className={`chip${
+                  concerns.includes(option.key) ? ' is-selected' : ''
+                }`}
+                aria-pressed={concerns.includes(option.key)}
+                onClick={() => toggleBother(option.key)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      </section>
 
       <SharePanel
         title="Show a friend your reading"
@@ -620,7 +702,9 @@ export default function Preview() {
         >
           {firebaseEnabled && !user
             ? 'Sign in to unlock'
-            : 'Unlock my routine'}{' '}
+            : starterRoutine
+              ? 'Unlock my starter'
+              : 'Unlock my routine'}{' '}
           <ArrowRightIcon />
         </button>
         <Link className="button button--secondary" to="/scan" onClick={clear}>
@@ -633,8 +717,12 @@ export default function Preview() {
       <Dialog
         open={payOpen}
         onOpenChange={setPayOpen}
-        title="Open your full routine"
-        description="Morning and night steps, real products that fit your budget, and a realistic timeline."
+        title={starterRoutine ? 'Open your starter routine' : 'Open your full routine'}
+        description={
+          starterRoutine
+            ? 'Your budget covers the first two steps. Sunscreen is the next thing to add.'
+            : 'Morning and night steps, real products that fit your budget, and a realistic timeline.'
+        }
         closeLabel="Not yet"
         returnFocusRef={unlockButtonRef}
       >
@@ -660,6 +748,18 @@ export default function Preview() {
             )}{' '}
             The products are separate and already fit your budget.
           </p>
+          {starterRoutine && (
+            <p className="unlock-promo">
+              Budget starter: sunscreen is missing.
+              {budgetResult?.full_minimum_ngn != null && (
+                <>
+                  {' '}
+                  The full routine with SPF starts at{' '}
+                  {formatNaira(budgetResult.full_minimum_ngn)}.
+                </>
+              )}
+            </p>
+          )}
           {unclaimedRewards.length ? (
             <p className="form-hint">
               You have {unclaimedRewards.length} referral reward

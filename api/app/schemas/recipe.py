@@ -153,6 +153,9 @@ class BudgetPreview(BaseModel):
     minimum_viable_ngn: int | None
     retail_minimum_ngn: int | None = None
     feasible: bool
+    starter: bool = False
+    missing_slots: list[str] = Field(default_factory=list)
+    full_minimum_ngn: int | None = None
     shortfall_ngn: int
     treatment_threshold_ngn: int | None
     treatment_included: bool
@@ -176,6 +179,8 @@ class BudgetPreview(BaseModel):
     reconciled_skin_type: str | None = None
     diagnostic_flags: list[str] = Field(default_factory=list)
     max_weekly_active_frequency: int | None = None
+    season: str | None = None
+    season_notes: list[str] = Field(default_factory=list)
     barrier_priority: bool = False
     spf_enforced: bool = False
     blocked_combinations: list[str] = Field(default_factory=list)

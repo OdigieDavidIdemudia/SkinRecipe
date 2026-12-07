@@ -16,6 +16,11 @@ import {
 import { formatNaira } from '../lib/format.js'
 import { useAuth } from '../state/AuthContext.jsx'
 
+function fmt(value, digits = 3) {
+  const number = Number(value)
+  return value == null || !Number.isFinite(number) ? '—' : number.toFixed(digits)
+}
+
 function dateLabel(value) {
   if (!value) return '—'
   return new Intl.DateTimeFormat('en-NG', {
@@ -261,7 +266,7 @@ export default function Admin() {
             />
             <Stat
               label="Revenue"
-              value={summary.revenue_ngn ? formatNaira(summary.revenue_ngn) : '?0'}
+              value={summary.revenue_ngn ? formatNaira(summary.revenue_ngn) : '₦0'}
               hint="Paid recipe fees"
             />
             <Stat
@@ -329,7 +334,7 @@ export default function Admin() {
                     <td>{item.name || '—'}</td>
                     <td>{dateLabel(item.created_at)}</td>
                     <td>{item.recipe_count}</td>
-                    <td>{formatNaira(item.paid_ngn) || '?0'}</td>
+                    <td>{formatNaira(item.paid_ngn) || '₦0'}</td>
                     <td>
                       {item.disabled_at ? (
                         <span className="admin-pill is-disabled">suspended</span>
@@ -393,9 +398,32 @@ export default function Admin() {
                   ) : (
                     <ul className="admin-list">
                       {detail.scans.slice(0, 5).map((scan) => (
-                        <li key={scan.scan_id}>
-                          <span>{dateLabel(scan.created_at)}</span>
-                          <strong>Texture {scan.texture_score ?? '—'}</strong>
+                        <li key={scan.scan_id} className="admin-scan">
+                          <div className="admin-scan-head">
+                            <span>{dateLabel(scan.created_at)}</span>
+                            <strong>Texture {scan.texture_score ?? '—'}</strong>
+                            <span>Pores {scan.pore_visibility || '—'}</span>
+                          </div>
+                          {scan.details && (
+                            <details className="admin-scan-details">
+                              <summary>Why it read this way</summary>
+                              <dl className="admin-facts">
+                                <div><dt>Side light</dt><dd>{scan.details.side_light ? `Yes (${fmt(scan.details.cheek_light_difference)})` : 'No'}</dd></div>
+                                <div><dt>Brightness / glare</dt><dd>{fmt(scan.details.brightness)} / {fmt(scan.details.glare)}</dd></div>
+                                <div><dt>Sharpness</dt><dd>{fmt(scan.details.sharpness, 1)}</dd></div>
+                                <div><dt>Face size</dt><dd>{fmt(scan.details.face_span)} (min 0.22)</dd></div>
+                                <div><dt>Dark spots</dt><dd>{scan.details.pigment_assessed === false ? 'Not assessed (light)' : `${scan.details.pigment_severity || '—'} ${(scan.details.pigment_zones || []).join(', ')}`}</dd></div>
+                                <div><dt>Shine T / cheeks</dt><dd>{fmt(scan.details.t_zone_shine)} / {fmt(scan.details.u_zone_shine)}</dd></div>
+                                <div><dt>Roughest area</dt><dd>{scan.details.roughest_zone || '—'} ({fmt(scan.details.roughest_value)})</dd></div>
+                                <div><dt>Most redness</dt><dd>{scan.details.redness_zone || '—'} ({fmt(scan.details.redness_value)})</dd></div>
+                                <div><dt>Most red spots</dt><dd>{scan.details.red_spots_zone || '—'} ({fmt(scan.details.red_spots_value)})</dd></div>
+                                <div><dt>Views used</dt><dd>{(scan.details.used_views || []).join(', ') || 'single photo'}</dd></div>
+                              </dl>
+                              {scan.details.summary && (
+                                <p className="admin-empty">{scan.details.summary}</p>
+                              )}
+                            </details>
+                          )}
                         </li>
                       ))}
                     </ul>

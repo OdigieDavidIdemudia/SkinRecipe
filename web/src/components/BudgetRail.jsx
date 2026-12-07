@@ -37,7 +37,13 @@ export default function BudgetRail({
 
   function slotStatus(slot) {
     if (!result) return loading ? 'Checking…' : '—'
-    if (slot.required) return slot.covered ? 'Covered' : 'Not yet'
+    if (slot.required) {
+      if (slot.covered) return 'Covered'
+      if (result.starter && result.missing_slots?.includes(slot.key)) {
+        return 'Add next'
+      }
+      return 'Not yet'
+    }
     if (!result.feasible) return 'Not yet'
     if (result.treatment_included) return 'Included'
     if (result.treatment_gap_ngn) {
@@ -58,6 +64,10 @@ export default function BudgetRail({
       : result
         ? 'budget-status--ok'
         : ''
+  const starterGap =
+    result?.starter && result.full_minimum_ngn != null
+      ? Math.max(0, result.full_minimum_ngn - budget)
+      : null
 
   return (
     <section className="budget-rail" aria-labelledby="budget-title">
@@ -66,7 +76,12 @@ export default function BudgetRail({
           <h2 id="budget-title">What can you spend?</h2>
           <p>We keep the routine inside this number.</p>
         </div>
-        <p className="budget-amount">{formatNaira(budget) || '₦0'}</p>
+        <p className="budget-amount">
+          {result?.starter && (
+            <span className="budget-starter-badge">Starter</span>
+          )}
+          {formatNaira(budget) || '₦0'}
+        </p>
       </div>
 
       <div className="budget-rail-control">
@@ -111,7 +126,8 @@ export default function BudgetRail({
       <div className="budget-legend" aria-hidden="true">
         {minimumPct !== null && (
           <span>
-            <i className="budget-key budget-key--min" /> Basics from{' '}
+            <i className="budget-key budget-key--min" />{' '}
+            {result.starter ? 'Starter from' : 'Routine from'}{' '}
             {formatNaira(result.minimum_viable_ngn)}
           </span>
         )}
@@ -130,6 +146,14 @@ export default function BudgetRail({
       >
         {statusMessage}
       </p>
+
+      {starterGap !== null && (
+        <p className="budget-starter-gap">
+          The full routine with SPF starts at{' '}
+          {formatNaira(result.full_minimum_ngn)}. Add{' '}
+          {formatNaira(starterGap)} when you can.
+        </p>
+      )}
 
       {error && (
         <div className="error-panel" role="alert">

@@ -11,6 +11,7 @@ import {
 import { formatNaira } from '../lib/format.js'
 import { consultationLabels } from '../lib/options.js'
 import { downloadRecipePdf } from '../lib/recipePdf.js'
+import { runningLow } from '../lib/purchases.js'
 import { useAuth } from '../state/AuthContext.jsx'
 
 function productNames(routine) {
@@ -171,6 +172,7 @@ export default function MyRecipes() {
   }
 
   const firstName = user?.name?.split(' ')[0]
+  const lowItems = runningLow(user?.uid)
   const readyRewards = (referral?.milestones || []).filter(
     (item) => item.reward?.status === 'READY_TO_CLAIM',
   )
@@ -216,6 +218,42 @@ export default function MyRecipes() {
           <dd>{referral?.badge?.title || 'None yet'}</dd>
         </div>
       </dl>
+
+      {lowItems.length > 0 && (
+        <section className="running-low" aria-labelledby="running-low-title">
+          <h2 id="running-low-title">Running low soon</h2>
+          <ul>
+            {lowItems.map((item) => (
+              <li key={item.key}>
+                <div>
+                  <strong>
+                    {item.brand} {item.name}
+                  </strong>
+                  <span>
+                    {item.daysLeft <= 0
+                      ? 'Probably finished by now'
+                      : `About ${item.daysLeft} day${item.daysLeft === 1 ? '' : 's'} left`}
+                  </span>
+                </div>
+                {item.buy_url?.startsWith('https://') ? (
+                  <a
+                    className="button button--primary button--small"
+                    href={item.buy_url}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                  >
+                    Buy again
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <p className="form-hint">
+            Estimated from when you tapped “I bought this” and typical daily
+            use. Saved on this phone only.
+          </p>
+        </section>
+      )}
 
       {referralError && (
         <div className="error-panel" role="alert">
