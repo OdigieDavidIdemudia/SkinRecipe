@@ -10,8 +10,27 @@ import {
 } from '../lib/install.js'
 
 const DISMISS_KEY = 'skinrecipe-install-dismissed-at'
+const FIRST_SEEN_KEY = 'skinrecipe-install-first-seen'
 const DISMISS_DAYS = 30
+const DELAY_MS = 5 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
+const ELIGIBLE_PATHS = new Set(['/', '/recipes'])
+
+function firstSeenAt() {
+  try {
+    const stored = Number(sessionStorage.getItem(FIRST_SEEN_KEY) || 0)
+    if (stored > 0) return stored
+    const now = Date.now()
+    sessionStorage.setItem(FIRST_SEEN_KEY, String(now))
+    return now
+  } catch {
+    return Date.now()
+  }
+}
+
+function canShowHere(pathname) {
+  return ELIGIBLE_PATHS.has(pathname)
+}
 
 function recentlyDismissed() {
   try {
@@ -32,32 +51,50 @@ function rememberDismissal() {
 
 export default function InstallPrompt() {
   const { pathname } = useLocation()
+  const [ready, setReady] = useState(false)
   const [open, setOpen] = useState(false)
   const [ios, setIos] = useState(false)
   const [fallback, setFallback] = useState(false)
   const [installing, setInstalling] = useState(false)
 
   useEffect(() => {
-    if (pathname !== '/' || isInstalled() || recentlyDismissed()) return
-
-    function reveal() {
-      if (isInstalled()) return
-      setIos(isIosSafari())
-      setOpen(true)
+    if (isInstalled() || recentlyDismissed()) return
+    const elapsed = Date.now() - firstSeenAt()
+    const remaining = Math.max(0, DELAY_MS - elapsed)
+    if (remaining === 0) {
+      setReady(true)
+      return
     }
+    const timer = window.setTimeout(() => setReady(true), remaining)
+    return () => window.clearTimeout(timer)
+  }, [])
 
-    const unsubscribe = subscribeInstall(() => {
-      if (canPromptInstall()) reveal()
-    })
-    const timer = window.setTimeout(() => {
-      if (canPromptInstall() || isIosSafari()) reveal()
-    }, 3000)
+  useEffect(() => {
+    if (!ready || open) return
+    if (!canShowHere(pathname)) return
+    if (isInstalled() || recentlyDismissed()) return
+    if (!canPromptInstall() && !isIosSafari()) return
+    setIos(isIosSafari())
+    setOpen(true)
+  }, [ready, pathname, open])
 
-    return () => {
-      window.clearTimeout(timer)
-      unsubscribe()
-    }
-  }, [pathname])
+  useEffect(
+    () =>
+      subscribeInstall(() => {
+        if (
+          ready &&
+          !open &&
+          canShowHere(pathname) &&
+          canPromptInstall() &&
+          !isInstalled() &&
+          !recentlyDismissed()
+        ) {
+          setIos(false)
+          setOpen(true)
+        }
+      }),
+    [ready, pathname, open],
+  )
 
   useEffect(() => {
     function onInstalled() {
@@ -69,7 +106,7 @@ export default function InstallPrompt() {
   }, [])
 
   useEffect(() => {
-    if (pathname !== '/') setOpen(false)
+    if (!canShowHere(pathname)) setOpen(false)
   }, [pathname])
 
   function dismiss() {
